@@ -1632,14 +1632,14 @@
     if (kind === 'mini') {
       return `<span class="st-ico" aria-hidden="true">${ST_ICON}</span>`
         + `<button type="button" class="st-b" data-st="down" aria-label="Song tempo slower" title="Slower (Shift: by 5)">−</button>`
-        + `<output class="st-val" title="Song tempo: the same in every station"><b>${P.bpm}</b> BPM</output>`
+        + `<label class="st-val" title="Type a tempo (40 to 220) and press Enter"><input type="number" class="st-num" data-stnum min="40" max="220" step="1" inputmode="numeric" value="${P.bpm}" aria-label="Song tempo in BPM"><span>BPM</span></label>`
         + `<button type="button" class="st-b" data-st="up" aria-label="Song tempo faster" title="Faster (Shift: by 5)">+</button>`;
     }
     return `<span class="st-lbl">${ST_ICON}<span>Song tempo</span></span>`
       + `<span class="st-ctl"><button type="button" class="st-b" data-st="down" aria-label="Slower by 1 BPM" title="Slower (Shift: by 5)">−</button>`
       + `<input type="range" class="st-range" data-strange min="40" max="220" step="1" value="${P.bpm}" aria-label="Song tempo in beats per minute">`
       + `<button type="button" class="st-b" data-st="up" aria-label="Faster by 1 BPM" title="Faster (Shift: by 5)">+</button>`
-      + `<output class="st-val"><b>${P.bpm}</b> BPM</output></span>`
+      + `<label class="st-val" title="Type a tempo (40 to 220) and press Enter"><input type="number" class="st-num" data-stnum min="40" max="220" step="1" inputmode="numeric" value="${P.bpm}" aria-label="Song tempo in BPM"><span>BPM</span></label></span>`
       + `<button type="button" class="tapbtn st-tap" data-st="tap" title="Tap along in time to set the tempo">Tap</button>`
       + `<span class="st-speed"><span class="st-sub">Speed</span><span class="seg" role="group" aria-label="Playback speed">${SPEEDS.map((v) => `<button type="button" data-stspeed="${v}" aria-pressed="${v === P.speed}">${SPEED_LABEL[v]}</button>`).join('')}</span></span>`
       + `<small class="st-note"><span class="st-eff">${P.speed === 1 ? '' : SPEED_LABEL[P.speed] + ' speed: you hear ' + Math.round(songEff()) + ' BPM. '}</span>Shared by every station: change it here and the whole song follows.</small>`;
@@ -1650,8 +1650,8 @@
     qsa(document, '[data-songtempo]').forEach((el) => {
       const kind = el.getAttribute('data-songtempo');
       if (!el.querySelector('.st-val')) el.innerHTML = songTempoInner(kind);
-      const v = el.querySelector('.st-val b');
-      if (v) v.textContent = String(P.bpm);
+      const v = el.querySelector('[data-stnum]');
+      if (v && document.activeElement !== v) v.value = String(P.bpm);
       const r = el.querySelector('[data-strange]');
       if (r && +r.value !== P.bpm) r.value = P.bpm;
       qsa(el, '[data-stspeed]').forEach((b) => b.setAttribute('aria-pressed', String(+b.getAttribute('data-stspeed') === P.speed)));
@@ -1708,7 +1708,19 @@
   document.addEventListener('change', (e) => {
     const r = e.target && e.target.closest && e.target.closest('[data-strange]');
     if (r) songTempoChanged();
+    // a typed tempo counts when you press Enter or leave the box
+    const nb = e.target && e.target.closest && e.target.closest('[data-stnum]');
+    if (nb) { const v = parseInt(nb.value, 10); if (Number.isFinite(v)) setSongTempo(v); nb.value = String(P.bpm); paintTempo(); }
   });
+  document.addEventListener('keydown', (e) => {
+    const nb = e.target && e.target.closest && e.target.closest('[data-stnum]');
+    if (!nb) return;
+    if (e.key === 'Enter') { e.preventDefault(); nb.blur(); }
+    else if (e.key === 'Escape') { nb.value = String(P.bpm); nb.blur(); }
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setSongTempo(P.bpm + (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 5 : 1)); nb.value = String(P.bpm); }
+  });
+  document.addEventListener('focusin', (e) => { const nb = e.target && e.target.closest && e.target.closest('[data-stnum]'); if (nb) { try { nb.select(); } catch (er) {} } });
+  document.addEventListener('focusout', (e) => { const nb = e.target && e.target.closest && e.target.closest('[data-stnum]'); if (nb) { const v = parseInt(nb.value, 10); if (Number.isFinite(v) && v !== P.bpm) setSongTempo(v); nb.value = String(P.bpm); } });
   const slotName = (sl) => sl.name + (sl.roman ? ' (' + sl.roman + ')' : '');
   function say(msg) {
     const m = $('progMsg');

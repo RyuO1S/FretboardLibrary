@@ -1473,7 +1473,12 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
 .st-b:hover { border-color: var(--accent); }
 .st-range { width: clamp(110px, 20vw, 220px); accent-color: var(--accent); }
 .st-val { min-width: 86px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.85rem; }
-.st-val b { font-family: var(--font-head); font-size: 1.4rem; color: var(--fg); }
+.st-val { display: inline-flex; align-items: baseline; gap: 4px; cursor: text; }
+.st-num { width: 3.4ch; box-sizing: content-box; padding: 2px 4px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--fg); font-family: var(--font-head); font-size: 1.4rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+.st-num::-webkit-outer-spin-button, .st-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.st-num:not(:focus) { border-bottom: 1px dashed var(--muted); border-radius: 8px 8px 2px 2px; }
+.st-num:hover { border-color: var(--btn-line); background: var(--btn); }
+.st-num:focus { outline: none; border-color: var(--accent); background: var(--panel); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
 .st-tap { min-height: 40px; }
 .st-speed { display: inline-flex; align-items: center; gap: 8px; }
 .st-sub { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
@@ -1483,7 +1488,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
 .songtempo.mini { display: inline-flex; flex-wrap: nowrap; gap: 4px; margin: 0; padding: 3px 4px 3px 9px; border-left-width: 1px; border-radius: 999px; }
 .songtempo.mini .st-b { width: 34px; height: 34px; border-radius: 50%; font-size: 1.15rem; }
 .songtempo.mini .st-val { min-width: 0; padding: 0 3px; font-size: 0.8rem; }
-.songtempo.mini .st-val b { font-size: 1.05rem; }
+.songtempo.mini .st-num { font-size: 1.05rem; width: 3.2ch; padding: 1px 3px; }
 .st-ico { display: grid; }
 .dock-tempo { flex: none; }
 .transport .songtempo { flex: 1 1 100%; margin: 0; }
