@@ -22,6 +22,10 @@
   --accent: #0e7490;
   --accent-fg: #ffffff;
   --accent-soft: #d9eef4;
+  --btn: #ffffff;
+  --btn-line: #b9c3cc;
+  --trk-bass: #4d7c0f;
+  --trk-chords: #6d28d9;
   --icon: #000000;
   --edge: rgba(0, 0, 0, 0.16);
   --board: #2a1c15;
@@ -56,6 +60,10 @@
   --accent: #38bdd8;
   --accent-fg: #04222a;
   --accent-soft: #123039;
+  --btn: #232a31;
+  --btn-line: #3d4751;
+  --trk-bass: #a3e635;
+  --trk-chords: #b69cff;
   --icon: #ffffff;
   --edge: rgba(0, 0, 0, 0.55);
   color-scheme: dark;
@@ -72,6 +80,10 @@
   --accent: #38bdd8;
   --accent-fg: #04222a;
   --accent-soft: #123039;
+  --btn: #232a31;
+  --btn-line: #3d4751;
+  --trk-bass: #a3e635;
+  --trk-chords: #b69cff;
   --icon: #ffffff;
   --edge: rgba(0, 0, 0, 0.55);
   color-scheme: dark;
@@ -334,6 +346,31 @@ button:not(:disabled):active { transform: translateY(2px) scale(0.97); box-shado
 .item[aria-current="true"] { background: var(--accent); color: var(--accent-fg); }
 .item small { color: inherit; opacity: 0.7; font-size: 0.72rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .empty { color: var(--muted); font-size: 0.9rem; padding: 6px 8px; }
+.libcats { position: relative; }
+.libcatbtn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 46px; padding: 6px 12px; border: 2px solid var(--accent); border-radius: 10px; background: var(--accent-soft); color: var(--fg); text-align: left; box-shadow: 0 2px 0 var(--edge); }
+
+.libcatbtn b { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.libcatbtn small, .libcat small { flex: none; min-width: 24px; padding: 1px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 0.75rem; font-weight: 600; text-align: center; }
+.lc-arrow { flex: none; width: 20px; height: 20px; color: var(--accent); transition: transform 0.15s; }
+.libcatbtn[aria-expanded="true"] .lc-arrow { transform: rotate(180deg); }
+.libcatbtn:hover { filter: brightness(1.08); }
+.libcatmenu::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; }
+.libcatbtn b { font-family: var(--font-head); font-size: 1.05rem; }
+.libcatmenu { position: absolute; z-index: 30; top: calc(100% + 4px); left: 0; right: 0; display: grid; gap: 2px; padding: 6px; border: 1px solid var(--btn-line); border-radius: 12px; background: var(--panel); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
+/* sliding open: the panel unrolls from the button, then the choices ease in one after another; it folds back up when it closes */
+.libcatmenu { transform-origin: top center; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-6px); clip-path: inset(0 -30px 100% -30px round 12px); transition: clip-path 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.1s ease, visibility 0s linear 0.28s; }
+.libcatmenu.open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; clip-path: inset(-30px -30px -40px -30px round 12px); transition-delay: 0s; }
+.libcatmenu .libcat { opacity: 0; transform: translateY(-6px); transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.12s; }
+.libcatmenu.open .libcat { opacity: 1; transform: none; transition-delay: calc(40ms + var(--i, 0) * 28ms), calc(40ms + var(--i, 0) * 28ms), 0s; }
+@media (prefers-reduced-motion: reduce) { .libcatmenu, .libcatmenu .libcat, .lc-arrow { transition: none !important; } .libcatmenu, .libcatmenu .libcat { transform: none; } }
+.libcat { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--fg); font-weight: 600; text-align: left; }
+.libcat:hover, .libcat:focus-visible { background: var(--accent-soft); }
+.libcat .lc-tick { flex: none; width: 16px; color: var(--accent); font-weight: 800; }
+.libcat .lc-name { flex: 1 1 auto; min-width: 0; display: grid; }
+.libcat .lc-name i { font-style: normal; font-size: 0.72rem; font-weight: 500; color: var(--amber-text); }
+.libcat[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
+.libcat[aria-pressed="true"] .lc-tick, .libcat[aria-pressed="true"] .lc-name i { color: inherit; }
+.libcat[aria-pressed="true"] small { background: rgba(0, 0, 0, 0.18); color: inherit; }
 
 /* Controls */
 main { display: grid; gap: 16px; min-width: 0; }
@@ -388,9 +425,9 @@ main { display: grid; gap: 16px; min-width: 0; }
 .key { height: 40px; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .key:hover { border-color: var(--accent); }
 .key[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.seg { display: inline-flex; border: 1px solid var(--btn-line); border-radius: 8px; overflow: hidden; background: var(--btn); }
 .seg button { border: 0; background: transparent; padding: 7px 12px; }
-.seg button + button { border-left: 1px solid var(--line); }
+.seg button + button { border-left: 1px solid var(--btn-line); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); }
 select { padding: 8px 12px; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); max-width: 100%; }
 /* the open list of a menu: always dark text on a light list, or light text on a dark one (never white on white) */
@@ -528,9 +565,9 @@ option:checked { background-color: var(--accent-soft); color: var(--fg); }
 .tempo-row input[type="range"] { width: clamp(130px, 28vw, 240px); accent-color: var(--accent); }
 .bpmout { min-width: 64px; font-family: var(--font-head); font-weight: 700; font-variant-numeric: tabular-nums; }
 .eff { color: var(--muted); font-size: 0.78rem; min-height: 1.1em; }
-.ib { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--line); border-radius: 7px; background: var(--bg); color: var(--fg); box-shadow: 0 2px 0 var(--edge); }
+.ib { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--btn-line); border-radius: 7px; background: var(--btn); color: var(--fg); box-shadow: 0 2px 0 var(--edge); }
 .ib:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
-.tapbtn { padding: 8px 16px; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-weight: 600; box-shadow: 0 2px 0 var(--edge); }
+.tapbtn { padding: 8px 16px; min-height: 40px; border: 1px solid var(--btn-line); border-radius: 10px; background: var(--btn); font-weight: 600; box-shadow: 0 2px 0 var(--edge); }
 .tapbtn.strong { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 .tapbtn:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
 .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
@@ -691,6 +728,7 @@ button.pcell { cursor: pointer; }
 .recbar .check { padding-bottom: 0; font-size: 0.88rem; }
 .tapbtn.rec { color: #c0262d; border-color: #c0262d; }
 .tapbtn.rec.live { background: #c0262d; color: #fff; }
+:root:not([data-theme="light"]) .tapbtn.rec:not(.live) { color: #ff7b7b; border-color: #ff7b7b; }
 .recstate { color: var(--muted); font-size: 0.86rem; font-variant-numeric: tabular-nums; }
 .padwrap { padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 .padhead { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; margin-bottom: 8px; }
@@ -729,7 +767,7 @@ button.pcell { cursor: pointer; }
 .csbtn[aria-pressed="true"] small { color: inherit; opacity: 0.85; }
 .cs-none { margin: 0; color: var(--muted); font-size: 0.86rem; }
 .qbtns { display: flex; flex-wrap: wrap; gap: 6px; }
-.qbtn { min-width: 46px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-weight: 600; box-shadow: 0 2px 0 var(--edge); }
+.qbtn { min-width: 46px; padding: 6px 10px; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--btn); font-weight: 600; box-shadow: 0 2px 0 var(--edge); }
 .qbtn:hover { border-color: var(--accent); }
 .qbtn[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.32); }
 /* Shapes that open under a chord list */
@@ -757,10 +795,12 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 :root:not(.alltabs) .app[data-tab="keys"] [data-tab-of]:not([data-tab-of="keys"]),
 :root:not(.alltabs) .app[data-tab="progression"] [data-tab-of]:not([data-tab-of="progression"]),
 :root:not(.alltabs) .app[data-tab="listen"] [data-tab-of]:not([data-tab-of="listen"]),
-:root:not(.alltabs) .app[data-tab="improv"] [data-tab-of]:not([data-tab-of="improv"]) { display: none !important; }
+:root:not(.alltabs) .app[data-tab="improv"] [data-tab-of]:not([data-tab-of="improv"]),
+:root:not(.alltabs) .app[data-tab="lessons"] [data-tab-of]:not([data-tab-of="lessons"]) { display: none !important; }
 :root:not(.alltabs) .app:not([data-tab="fretboard"]) .layout { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 700px) { .tabs { flex-wrap: wrap; } .layoutsw { margin-left: 0; width: 100%; justify-content: flex-end; order: -1; } }
-@media (max-width: 520px) { .tabs button[role="tab"] { flex: 1 1 0; min-width: 0; justify-content: center; flex-wrap: wrap; gap: 2px 4px; padding: 7px 4px; font-size: 0.8rem; line-height: 1.15; text-align: center; border-radius: 14px; } .tabic { width: 100%; height: 20px; } .tabcount { min-width: 18px; padding: 1px 5px; } }
+/* phones: six tabs in two rows of three, so every name fits */
+@media (max-width: 520px) { .tabs button[role="tab"] { flex: 1 1 calc(33.333% - 6px); min-width: 0; min-height: 44px; justify-content: center; gap: 6px; padding: 7px 6px; font-size: 0.82rem; line-height: 1.15; text-align: center; border-radius: 12px; } .tabic { flex: none; width: 18px; height: 18px; } .tabcount { min-width: 18px; padding: 1px 5px; } }
 /* Workspace sections that fold away */
 .wsec { border-top: 1px solid var(--line); padding: 4px 0 12px; }
 .wsec > summary { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; cursor: pointer; list-style: none; font-family: var(--font-head); font-weight: 700; font-size: 1.02rem; }
@@ -1422,6 +1462,140 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
 .letab { margin: 0; }
 .letab b { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.04em; }
 .leside #leFret { max-width: 220px; }
+/* ==================== Button hierarchy: one filled Play per station; its essential actions outlined in the accent; every other button raised so it reads as a button ==================== */
+.tapbtn.key, .qbtn.key { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--fg); padding-left: 15px; padding-right: 15px; }
+.tapbtn.lssmall.key { padding: 3px 10px; }
+.tapbtn.key:hover:not(:disabled), .qbtn.key:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent), 0 2px 0 var(--edge); }
+.tapbtn.key.danger { background: #b42318; border-color: #b42318; color: #fff; }
+.pickbtn.key[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.addbtn { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.addbtn:hover { filter: brightness(1.12); }
+
+/* ==================== The song tempo: the same control in every station ==================== */
+.songtempo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 10px 0 12px; padding: 10px 14px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; background: var(--bg); }
+.songtempo:empty { display: none; }
+.st-lbl { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; }
+.st-lbl svg, .st-ico svg { flex: none; width: 16px; height: 16px; color: var(--accent); }
+.st-ctl { display: inline-flex; align-items: center; gap: 6px; }
+.st-b { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--btn-line); border-radius: 10px; background: var(--btn); color: var(--fg); font-size: 1.3rem; font-weight: 700; line-height: 1; box-shadow: 0 2px 0 var(--edge); }
+.st-b:hover { border-color: var(--accent); }
+.st-range { width: clamp(110px, 20vw, 220px); accent-color: var(--accent); }
+.st-val { min-width: 86px; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 0.85rem; }
+.st-val b { font-family: var(--font-head); font-size: 1.4rem; color: var(--fg); }
+.st-tap { min-height: 40px; }
+.st-speed { display: inline-flex; align-items: center; gap: 8px; }
+.st-sub { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.st-speed .seg button { min-height: 40px; padding: 6px 11px; }
+.st-note { flex-basis: 100%; color: var(--muted); font-size: 0.8rem; }
+.st-eff { color: var(--amber-text); font-weight: 700; }
+.songtempo.mini { display: inline-flex; flex-wrap: nowrap; gap: 4px; margin: 0; padding: 3px 4px 3px 9px; border-left-width: 1px; border-radius: 999px; }
+.songtempo.mini .st-b { width: 34px; height: 34px; border-radius: 50%; font-size: 1.15rem; }
+.songtempo.mini .st-val { min-width: 0; padding: 0 3px; font-size: 0.8rem; }
+.songtempo.mini .st-val b { font-size: 1.05rem; }
+.st-ico { display: grid; }
+.dock-tempo { flex: none; }
+.transport .songtempo { flex: 1 1 100%; margin: 0; }
+@media (max-width: 520px) { .dock-tempo .st-ico { display: none; } .st-range { width: 100%; flex: 1 1 120px; } .st-ctl { flex: 1 1 100%; } .songtempo { padding: 10px; } }
+
+/* ==================== Strumming: patterns you can tell apart at a glance, and the type of pattern as two big choices ==================== */
+.rgroup > small { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.rgroup .qbtns { gap: 8px; }
+.qbtn.pchip { display: inline-grid; gap: 1px; justify-items: start; min-width: 112px; min-height: 52px; padding: 7px 12px; border-radius: 10px; text-align: left; }
+.pchip b { font-size: 0.95rem; }
+.pmini { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.88rem; letter-spacing: 0.04em; color: var(--accent); white-space: nowrap; }
+.pchip.mine .pmini { color: var(--amber-text); }
+.pchip[aria-pressed="true"] .pmini { color: inherit; opacity: 0.85; }
+.edtype { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 10px 0 12px; }
+.edtypeb { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 14px; border: 2px solid var(--btn-line); border-radius: 12px; background: var(--btn); color: var(--fg); text-align: left; box-shadow: 0 2px 0 var(--edge); }
+.edtypeb:hover { border-color: var(--accent); }
+.edtype-ic { flex: none; display: grid; place-items: center; min-width: 56px; height: 40px; padding: 0 8px; border-radius: 8px; background: var(--bg); color: var(--accent); font-weight: 800; font-size: 1.05rem; white-space: nowrap; }
+.edtype-t { display: grid; gap: 1px; }
+.edtype-t b { font-size: 1.02rem; }
+.edtype-t small { color: var(--muted); font-size: 0.82rem; }
+.edtypeb[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.edtypeb[aria-pressed="true"] .edtype-ic { background: var(--accent); color: var(--accent-fg); }
+
+/* ==================== Studio tracks: one tab per part ==================== */
+.k-melody { --kc: var(--accent); }
+.k-bass { --kc: var(--trk-bass); }
+.k-chords { --kc: var(--trk-chords); }
+.imtracks { margin: 12px 0 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; }
+.imtrk-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 16px; padding: 8px 10px 0; border-bottom: 1px solid var(--line); }
+.imtrk-bar { display: flex; gap: 4px; min-width: 0; flex: 1 1 auto; overflow-x: auto; scrollbar-width: thin; }
+.imtrk { flex: none; display: flex; align-items: stretch; border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--btn); }
+.imtrk.cur { background: var(--panel); border-color: var(--kc); box-shadow: inset 0 3px 0 var(--kc); }
+.imtrk-go { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 6px 4px 6px 12px; border: 0; background: transparent; color: var(--fg); font-weight: 600; white-space: nowrap; }
+.imtrk-go svg, .imtrk-now svg { flex: none; width: 18px; height: 18px; color: var(--kc); }
+.imtrk-go small { min-width: 24px; padding: 1px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); font-size: 0.75rem; text-align: center; }
+.imtrk.cur .imtrk-go small { background: var(--kc); color: var(--panel); }
+.imtrk-mute { display: grid; place-items: center; width: 38px; padding: 0; border: 0; background: transparent; color: var(--muted); }
+.imtrk-mute svg { width: 18px; height: 18px; }
+.imtrk-mute:hover { color: var(--fg); }
+.imtrk-mute[aria-pressed="true"] { color: #e5484d; }
+.imtrk.muted .imtrk-go b { opacity: 0.55; text-decoration: line-through; }
+.imtrk-add { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 8px; }
+.imtrk-add > span { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.imtrk-opts { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 16px; padding: 10px 12px; background: var(--panel); }
+.imtrk-now { flex-basis: 100%; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.9rem; }
+.imtrk-now b { color: var(--fg); }
+.imtrk-name input { width: 170px; max-width: 100%; }
+.imtrk-vol input { width: 150px; accent-color: var(--kc); }
+.imghost { fill: var(--kc); opacity: 0.3; pointer-events: none; }
+#imSvg.k-bass .imnote:not(.tone):not(.on) rect:first-child { fill: var(--trk-bass); }
+#imSvg.k-chords .imnote:not(.tone):not(.on) rect:first-child { fill: var(--trk-chords); }
+@media (max-width: 520px) { .imtrk-go b { max-width: 9ch; overflow: hidden; text-overflow: ellipsis; } .imtrk-name input, .imtrk-vol input { width: 100%; } .imtrk-name, .imtrk-vol { flex: 1 1 140px; } }
+/* ==================== Lessons tab and demos you can play ==================== */
+.lsnwrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+.lsnwrap .imguide, #imExamples { grid-template-columns: minmax(0, 1fr); }
+.lsn, .lsn .imlesb, .lsn .imexb, .ldemo, .ldneckw { min-width: 0; max-width: 100%; }
+.ldneckw { overflow-x: auto; }
+#imExamples { display: grid; gap: 6px; }
+.lsnhead { margin-bottom: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); border-left: 4px solid var(--accent); background: var(--bg); }
+.lsnhead h2 { margin: 0 0 4px; font-size: 1.4rem; }
+.lsnhead p { margin: 0; color: var(--muted); max-width: 72ch; }
+.lsn > summary { font-size: 1.02rem; }
+.ldemo { margin: 10px 0 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.ldemo.playing { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.ldtop { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 8px; }
+.ldplay { min-width: 150px; }
+.ldnow { display: grid; min-width: 0; flex: 1 1 220px; }
+.ldnow b { font-size: 0.95rem; }
+.ldnow span { color: var(--amber-text); font-weight: 700; font-family: var(--font-head); font-size: 1.15rem; min-height: 1.5em; }
+.ldneckw { margin: 0 -4px; }
+.ldneck { display: block; width: 100%; height: auto; }
+.ldplay svg, .imai-acts .play svg { width: 16px; height: 16px; flex: none; }
+.ldplay, .imai-acts .play { white-space: nowrap; }
+.ldneck .dot.lit circle { filter: drop-shadow(0 0 6px var(--lit-glow)); }
+.ldbars { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.ldbars li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; padding: 6px 8px; border-radius: 8px; border-left: 3px solid transparent; transition: background 0.15s, border-color 0.15s; }
+.ldbars li span { color: var(--muted); font-weight: 700; font-size: 0.8rem; padding-top: 2px; }
+.ldbars li.on { background: var(--accent-soft); border-left-color: var(--accent); }
+.ldbars li.on span { color: var(--accent); }
+/* the improviser */
+.imaiwrap { margin: 4px 0 12px; border: 1px solid var(--line); border-left: 4px solid var(--trk-chords); border-radius: 12px; background: var(--bg); }
+.imaiwrap > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 14px; cursor: pointer; font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; }
+.imaiwrap > summary small { font-family: var(--font-body); font-weight: 500; font-size: 0.85rem; color: var(--muted); }
+.imai-ic { color: var(--trk-chords); }
+.imai { padding: 0 14px 14px; }
+.imai-desc { margin: 0 0 10px; color: var(--muted); font-size: 0.92rem; }
+.imai-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.imai-row input { flex: 1 1 260px; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--btn-line); border-radius: 10px; background: var(--panel); font-size: 1rem; }
+.imai-row input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.imai-ideas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 0 0; }
+.imai-ideas > span { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.imai-out { margin-top: 12px; padding: 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+.imai-heard { margin: 0 0 10px; font-size: 0.92rem; }
+.imai-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 10px; }
+.imai-acts span { color: var(--muted); font-size: 0.85rem; }
+.imai-bars { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.imai-bars li { display: grid; grid-template-columns: minmax(84px, max-content) minmax(0, 1fr); gap: 10px; font-size: 0.92rem; }
+.imai-bars li span { color: var(--accent); font-weight: 700; font-size: 0.8rem; padding-top: 2px; white-space: nowrap; }
+.imai-teach { margin-top: 10px; }
+.imai-teach > summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.imai-teach ul { margin: 8px 0; padding-left: 20px; }
+.imai-teach p { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.imai-note { margin: 10px 0 0; color: var(--muted); font-size: 0.78rem; }
+@media (max-width: 520px) { .imai-bars li, .ldbars li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 .sitegate { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: var(--bg); }
 .sitegate[hidden] { display: none; }
 .gatebox { width: min(380px,100%); display: grid; gap: 12px; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: 0 12px 40px rgba(0,0,0,.18); }
@@ -1499,6 +1673,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
     <button type="button" role="tab" id="tabProg" data-go="progression" aria-selected="false"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="7" width="5.5" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.25" y="7" width="5.5" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="17" y="7" width="5.5" height="10" rx="1.2" fill="currentColor"/><path d="M4.2 4.5h15.5M17.5 2.5l2.2 2-2.2 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.2 20h2.2M11 20h2.2M18.7 20h2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="tablbl">Progression</span> <span class="tabcount" id="tabProgCount"></span></button>
     <button type="button" role="tab" id="tabListen" data-go="listen" aria-selected="false" title="Tuner, chord listener and scale listener"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 11a6 6 0 0 0 12 0M10 17v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.5 7.5c1 1.2 1 3.3 0 4.5M20.8 5.5c2 2.4 2 6.1 0 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="tablbl">Listen</span></button>
     <button type="button" role="tab" id="tabImprov" data-go="improv" aria-selected="false" title="Studio: write and record solos over a backing, scale map, lessons and example solos"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/><path d="M3 4.5l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="currentColor" transform="translate(1 0) scale(0.8)"/></svg><span class="tablbl">Studio</span></button>
+    <button type="button" role="tab" id="tabLessons" data-go="lessons" aria-selected="false" title="Music theory basics, improvising lessons and example solos, each with an example you can hear"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="22" cy="16" r="1.2" fill="currentColor"/></svg><span class="tablbl">Lessons</span></button>
     <div class="layoutsw" role="group" aria-label="Page layout">
       <span>Layout</span>
       <div class="seg"><button type="button" id="layTabs" data-layout="tabs" aria-pressed="true">Tabs</button><button type="button" id="layOne" data-layout="one" aria-pressed="false">One page</button></div>
@@ -1508,6 +1683,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
     <aside class="lib" data-tab-of="fretboard" aria-label="Library">
       <div class="libhead"><span>Library</span><button type="button" class="info" data-info="library" aria-label="About the library">i</button></div>
       <input type="search" id="q" placeholder="Search the library" aria-label="Search the library">
+      <div class="libcats" id="libCats" role="group" aria-label="Library categories"></div>
       <div class="lib-list" id="libList"></div>
     </aside>
     <main>
@@ -1555,7 +1731,8 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
           </div>
           <div class="now" id="now" style="visibility:hidden"><span>♪</span> <b>C</b></div>
           <button type="button" class="tapbtn pinbtn" id="pinBtn" aria-pressed="true" hidden title="Keep the neck in view while you scroll">Neck pinned</button>
-          <button type="button" class="tapbtn pickbtn" id="pickBtn" aria-pressed="false" title="Tap notes on the neck to build a chord from them">Pick notes</button>
+          <button type="button" class="tapbtn pickbtn key" id="pickBtn" aria-pressed="false" title="Tap notes on the neck to build a chord from them">Pick notes</button>
+          <div class="songtempo mini" data-songtempo="mini" role="group" aria-label="Song tempo, shared by every station"></div>
           <button type="button" class="play" id="playBtn"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg> Play</button>
         </div>
         <div class="neck-scroll"><svg id="neck" role="img" aria-label="Guitar fretboard"></svg></div>
@@ -1610,7 +1787,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
             <button type="button" class="play" id="lsLive" aria-pressed="false">Listen live</button>
             <button type="button" class="tapbtn" data-ls="strum">Listen for my strumming</button>
             <button type="button" class="tapbtn" data-ls="create">Chord creator</button>
-            <label class="tapbtn strong filebtn lsup"><span class="lsupi"></span>Upload a clip<input type="file" id="lsFile" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.webm,.caf,.mov,.mp4"></label>
+            <label class="tapbtn key filebtn lsup"><span class="lsupi"></span>Upload a clip<input type="file" id="lsFile" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.webm,.caf,.mov,.mp4"></label>
           </div>
         </div>
         <div class="lstypes"><span>Listen for</span><div class="seg" id="lsTypes" role="group" aria-label="Chord types to listen for"></div><button type="button" class="theorylink" data-info="lsacc">Tips for better results</button></div>
@@ -1658,7 +1835,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
           </div>
           <div class="lsacts">
             <button type="button" class="play" id="slLive" aria-pressed="false">Listen live</button>
-            <label class="tapbtn strong filebtn">Upload a clip<input type="file" id="slFile" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.webm,.caf,.mov,.mp4"></label>
+            <label class="tapbtn key filebtn">Upload a clip<input type="file" id="slFile" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.webm,.caf,.mov,.mp4"></label>
             <button type="button" class="tapbtn" data-sl="clear">Start over</button>
           </div>
         </div>
@@ -1706,19 +1883,20 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
           </div>
           <div class="lsacts">
             <button type="button" class="play" id="imPlay" aria-pressed="false" title="Play / Stop (Space)">Play</button>
-            <button type="button" class="tapbtn strong" id="imMine" hidden title="Solo over the chords on your Progression tab, in their key, tempo and strumming pattern">Use my progression</button>
+            <button type="button" class="tapbtn key" id="imMine" hidden title="Solo over the chords on your Progression tab, in their key, tempo and strumming pattern">Use my progression</button>
             <button type="button" class="tapbtn" id="imSuggest">Suggest a start</button>
             <button type="button" class="tapbtn" id="imUndo" data-kbtitle="Undo (Mod+Z)">Undo</button>
             <button type="button" class="tapbtn" id="imClear">Clear</button>
           </div>
         </div>
         <div class="imlesson" id="imLesson" hidden></div>
+        <div class="songtempo" data-songtempo="full" role="group" aria-label="Song tempo, shared by every station"></div>
+        <details class="imaiwrap" data-sec="imai" open><summary><span class="imai-ic" aria-hidden="true">✦</span> Improvise for me <small>describe an idea, get a track and an explanation</small></summary><div class="imai" id="imAi"></div></details>
         <div class="row imctl" id="imCtl">
           <label class="field"><span>Key</span><select id="imKey"></select></label>
           <label class="field"><span>Scale</span><select id="imScale"></select></label>
           <label class="field imbk"><span>Backing</span><select id="imBacking"></select></label>
           <label class="field"><span>Times</span><select id="imReps"></select></label>
-          <label class="field"><span>BPM</span><input type="number" id="imBpm" min="40" max="220" step="1"></label>
           <div class="field"><span>Backing sound</span><div class="seg" id="imStyle"></div></div>
           <div class="field"><span>Grid</span><div class="seg" id="imGrid"></div></div>
           <div class="field"><span>Note length</span><div class="seg" id="imLen"></div></div>
@@ -1740,11 +1918,12 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
           <button type="button" class="info" data-info="imrec" aria-label="About recording your guitar">i</button>
           <p class="imrecmsg" id="imRecMsg" role="status">Play your guitar into the solo: notes land on the grid from the cursor (click the chord ruler to move it).</p>
         </div>
+        <div class="imtracks" id="imTracks"></div>
         <div class="imforms" id="imForms" role="group" aria-label="Chord shapes of the backing, bar by bar"></div>
         <div class="imroll" id="imRoll"></div>
         <p class="imsum" id="imSum" role="status"></p>
         <div class="imout">
-          <div class="imneckw"><div class="label">On the neck</div><div class="neck-scroll"><svg id="imNeck" role="img" aria-label="Your solo on the fretboard"></svg></div></div>
+          <div class="imneckw"><div class="label" id="imNeckLbl">On the neck</div><div class="neck-scroll"><svg id="imNeck" role="img" aria-label="Your solo on the fretboard"></svg></div></div>
           <div class="imtabw"><div class="label">Tab <button type="button" class="tapbtn lssmall" id="imCopy">Copy</button></div><pre class="imtab" id="imTab"></pre></div>
         </div>
         <div class="row imsaverow"><label class="field"><span>Name</span><input type="text" id="imName" maxlength="40" placeholder="My solo"></label><button type="button" class="tapbtn strong" id="imSaveBtn">Save solo</button><button type="button" class="tapbtn" id="midiImBtn" aria-expanded="false" title="Download your solo, chords and bass as a MIDI file for your DAW"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-3px;margin-right:5px"><path d="M12 4v11M7 10l5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>MIDI for your DAW</button><div class="imsaved" id="imSaved"></div></div>
@@ -1768,18 +1947,27 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         <div class="maptogether" id="mapTogether"></div>
       </section>
 
-      <section class="panel" id="imLearnPanel" data-tab-of="improv" aria-label="Learn to improvise">
-        <div class="h2row"><h2 style="font-size:1.15rem">Learn to improvise</h2></div>
-        <p class="hint">Nine short steps, from three notes to a whole solo. Each one opens in the Studio with a backing and a small task.</p>
+
+      <div class="lsnwrap" id="lessonsWrap" data-tab-of="lessons">
+      <section class="panel" id="lsnPanel" data-tab-of="lessons" aria-label="Music theory basics">
+        <div class="lsnhead"><div><h2>Lessons</h2><p>Start with the basics of music theory, then learn to improvise. Every lesson has an example you can play: the notes light up on the neck as they sound, and the words follow along.</p></div></div>
+        <div class="h2row"><h2 style="font-size:1.15rem">Part 1 · Music theory basics</h2></div>
+        <p class="hint">Eight short ideas everything on this site is built on, from the twelve notes to rhythm.</p>
+        <div class="imguide" id="lsnTheory"></div>
+      </section>
+      <section class="panel" id="imLearnPanel" data-tab-of="lessons" aria-label="Learn to improvise">
+        <div class="h2row"><h2 style="font-size:1.15rem">Part 2 · Learn to improvise</h2></div>
+        <p class="hint">Nine short steps, from three notes to a whole solo. Play each example to hear the idea, then try it yourself in the Studio.</p>
         <div class="imguide" id="imGuide"></div>
         <p class="imsrc">Based on: <a href="https://online.berklee.edu/courses/basic-improvisation" target="_blank" rel="noopener">Berklee Online, Basic Improvisation</a> (lesson order: few notes, call and response, rhythm, motifs, chord tones, approach notes) · <a href="https://hub.yamaha.com/music-educators/prof-dev/teaching-tips/off-the-page-part-2" target="_blank" rel="noopener">Yamaha Music Educators: Off the page</a> (melodies built on chord tones) · <a href="https://www.musicteachermagazine.co.uk/content/quick-tips/quick-tips-for-teaching-improvisation-to-beginners" target="_blank" rel="noopener">Music Teacher: improvisation for beginners</a> (imitation, restrictions) · <a href="https://elissamilne.com/2016/02/16/5-brilliant-ways-to-begin-teaching-improvisation-to-beginners/" target="_blank" rel="noopener">Elissa Milne: first improvisation games</a> · <a href="https://www.premierguitar.com/beyond-blues-how-to-use-guide-tones" target="_blank" rel="noopener">Premier Guitar: guide tones</a></p>
       </section>
 
-      <section class="panel" id="imExPanel" data-tab-of="improv" aria-label="Example solos">
-        <div class="h2row"><h2 style="font-size:1.15rem">Example solos, bar by bar</h2></div>
-        <p class="hint">Short solos written for this site in four styles, with what every bar does. Open one in the Studio to hear it, see it on the neck and change it.</p>
+      <section class="panel" id="imExPanel" data-tab-of="lessons" aria-label="Example solos">
+        <div class="h2row"><h2 style="font-size:1.15rem">Part 3 · Example solos, bar by bar</h2></div>
+        <p class="hint">Short solos written for this site in four styles, with what every bar does. Play one here: each bar’s explanation lights up as it plays. Open it in the Studio to change it.</p>
         <div id="imExamples"></div>
       </section>
+      </div>
 
       <section class="panel" id="progPanel" data-tab-of="progression" aria-label="Progression workspace">
         <div class="board-head" style="margin-bottom:10px">
@@ -1807,19 +1995,9 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         <details class="wsec" data-sec="chords" open>
           <summary><span>Your chords</span><small id="secChordsSum"></small><button type="button" class="info" data-info="workspace" aria-label="About your chords">i</button></summary>
           <div class="playsub" id="playSub">
-            <div class="playsubhead"><h3>Tempo and playback</h3><small id="secPlaySum"></small><button type="button" class="info" data-info="playback" aria-label="About tempo and playback">i</button></div>
+            <div class="playsubhead"><h3>Song tempo and playback</h3><small id="secPlaySum"></small><button type="button" class="info" data-info="playback" aria-label="About tempo and playback">i</button></div>
           <div class="transport">
-          <div class="field tempo"><span>Tempo</span>
-            <div class="tempo-row">
-              <button type="button" class="ib" id="bpmDown" aria-label="Slower by 1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-              <input type="range" id="bpm" min="40" max="220" step="1" value="96" aria-label="Tempo in beats per minute">
-              <button type="button" class="ib" id="bpmUp" aria-label="Faster by 1 BPM"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-              <output id="bpmOut" class="bpmout" for="bpm"></output>
-              <button type="button" class="tapbtn" id="tapBtn" title="Tap along to set the tempo">Tap</button>
-            </div>
-            <small class="eff" id="effOut"></small>
-          </div>
-          <div class="field"><span>Speed</span><div class="seg" id="speedSeg" role="group" aria-label="Playback speed"></div></div>
+          <div class="songtempo" data-songtempo="full" role="group" aria-label="Song tempo, shared by every station"></div>
             <label class="field playstyle"><span>Strumming pattern</span><select id="playStyle" aria-label="Strumming pattern for all chords"></select></label>
             <label class="check"><input type="checkbox" id="loop"> Loop</label>
             <label class="check"><input type="checkbox" id="click"> Click track</label>
@@ -1865,7 +2043,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
           <summary><span>Strumming and picking pattern</span><small id="secRhythmSum"></small><button type="button" class="info" data-info="patterns" aria-label="About strumming patterns">i</button></summary>
           <div class="field rhythms">
             <div class="rtools">
-              <button type="button" class="tapbtn strong" id="rNew">+ New pattern</button>
+              <button type="button" class="tapbtn key" id="rNew">+ New pattern</button>
               <button type="button" class="tapbtn" id="rPad">Strum pad and record</button>
               <button type="button" class="tapbtn" id="rFile">From your guitar (live or recording)</button>
               <span class="rshow">Show:</span>
@@ -1873,6 +2051,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
               <label class="check"><input type="checkbox" data-view="chart" checked> Strum chart</label>
               <label class="check"><input type="checkbox" data-view="tips" checked> Tips</label>
             </div>
+            <div class="songtempo" data-songtempo="full" role="group" aria-label="Song tempo, shared by every station"></div>
             <div id="styleSeg" role="group" aria-label="Strumming pattern"></div>
           </div>
           <div class="rhythmview" id="rhythmView"></div>
@@ -1951,6 +2130,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
   <div class="dock-in">
     <button type="button" class="dock-go" id="dockGo">Progression</button>
     <div class="dock-strip" id="dockStrip" hidden></div>
+    <div class="songtempo mini dock-tempo" data-songtempo="mini" role="group" aria-label="Song tempo, shared by every station"></div>
     <button type="button" class="play dock-play" id="dockPlay">Play</button>
   </div>
 </div>
@@ -5083,6 +5263,39 @@ if (typeof module !== 'undefined') {
     if (!c) return;
     pluckAt(midi, c.currentTime + delay, dur);
   }
+  // a round electric-bass voice for the Studio's bass tracks (the guitar samples stop at low E)
+  function bassAt(midi, when, dur, vol, dest) {
+    const c = audio();
+    if (!c) return;
+    const t = Math.max(when, c.currentTime);
+    if (!keepListening) stopListeningForSound();
+    selfSoundUntil = Math.max(selfSoundUntil, Date.now() + (t - c.currentTime + Math.min(dur, 2) + 0.25) * 1000);
+    const f = 440 * Math.pow(2, (midi - 69) / 12);
+    const v = vol || 0.4;
+    const out = c.createGain();
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.Q.value = 0.9;
+    lp.frequency.setValueAtTime(1500, t);
+    lp.frequency.exponentialRampToValueAtTime(380, t + 0.3);
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.linearRampToValueAtTime(v, t + 0.008);
+    out.gain.exponentialRampToValueAtTime(v * 0.55, t + 0.2);
+    out.gain.setTargetAtTime(0.0001, t + Math.max(0.12, dur), 0.05);
+    out.connect(lp);
+    lp.connect(dest || busNode(c));
+    [['sawtooth', 1, 0.3], ['sine', 1, 0.9], ['sine', 0.5, 0.3]].forEach(([type, mult, g0]) => {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.value = f * mult;
+      g.gain.value = g0;
+      osc.connect(g);
+      g.connect(out);
+      osc.start(t);
+      osc.stop(t + dur + 0.45);
+    });
+  }
 
   /* ---------- note highlight ---------- */
   let timers = [];
@@ -5173,11 +5386,112 @@ if (typeof module !== 'undefined') {
   }
 
   /* ---------- rendering ---------- */
+  // the library's categories: one click shows just that part of the list (a search always looks through everything)
+  const LIB_CATS = [
+    { id: 'scales', name: 'Scales', groups: ['Scales'] },
+    { id: 'modes', name: 'Modes', groups: ['Modes'] },
+    { id: 'dom', name: 'Dominant', groups: ['Dominant scales'] },
+    { id: 'arps', name: 'Arpeggios', groups: ['Arpeggios'] },
+    { id: 'diat', name: 'Diatonic', groups: ['Diatonic triads, major key', 'Diatonic 7ths, major key', 'Diatonic 7ths, minor key'] },
+    { id: 'drop', name: 'Drop 2 & 3', groups: ['Drop 2 voicings', 'Drop 3 voicings'] },
+    { id: 'all', name: 'All', groups: null },
+  ];
+  const libCatOf = (id) => { const e = ENTRIES.find((x) => x.id === id); const c = e && LIB_CATS.find((k) => k.groups && k.groups.includes(e.group)); return c ? c.id : 'all'; };
+  let LIBCAT = '';
+  try { LIBCAT = localStorage.getItem('fretboard-libcat') || ''; } catch (e) {}
+  let libSeenId = null;
+  let LIBOPEN = false, libByHover = false, libHoverT = 0;
+  // with a mouse, hovering over the button opens the list; leaving it closes it again
+  (() => {
+    const box = $('libCats');
+    if (!box || !box.addEventListener) return;
+    box.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(libHoverT);
+      if (!LIBOPEN) { libByHover = true; libCatShow(true); }
+    });
+    box.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(libHoverT);
+      libHoverT = setTimeout(() => { if (LIBOPEN) { libByHover = false; libCatShow(false); } }, 280);
+    });
+  })();
+  const libCatCount = (c) => (c.groups ? ENTRIES.filter((e) => c.groups.includes(e.group)).length : ENTRIES.length);
+  // one button with an arrow; tap it to see the other categories
+  function renderLibCats() {
+    const box = $('libCats');
+    if (!box) return;
+    const searching = !!S.q.trim();
+    const cur = LIB_CATS.find((c) => c.id === LIBCAT) || LIB_CATS[LIB_CATS.length - 1];
+    const here = libCatOf(S.id);
+    const label = searching ? 'Searching every category' : cur.name;
+    box.innerHTML = `<button type="button" class="libcatbtn" id="libCatBtn" data-libcatopen aria-haspopup="true" aria-expanded="${LIBOPEN}" aria-controls="libCatMenu" title="Change the category"><b>${esc(label)}</b>${searching ? '' : `<small>${libCatCount(cur)}</small>`}<svg class="lc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
+      + `<div class="libcatmenu${LIBOPEN ? ' open' : ''}" id="libCatMenu" role="group" aria-label="Library categories">`
+      + LIB_CATS.map((c, i) => `<button type="button" class="libcat" style="--i:${i}" data-libcat="${c.id}" aria-pressed="${!searching && c.id === LIBCAT}"><span class="lc-tick" aria-hidden="true">${!searching && c.id === LIBCAT ? '✓' : ''}</span><span class="lc-name">${esc(c.name)}${c.id === here && c.groups ? '<i>on the neck now</i>' : ''}</span><small>${libCatCount(c)}</small></button>`).join('')
+      + `</div>`;
+  }
+  function libCatShow(open, focus) {
+    LIBOPEN = open;
+    // the list stays in the page and slides open or folds away (a fresh render would skip the animation)
+    const menu = $('libCatMenu'), btn = $('libCatBtn');
+    if (menu && btn && menu.classList) {
+      void menu.offsetHeight;
+      menu.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    } else renderLibCats();
+    if (focus) {
+      const el = open ? document.querySelector('#libCatMenu [aria-pressed="true"]') || document.querySelector('#libCatMenu .libcat') : $('libCatBtn');
+      if (el && el.focus) el.focus();
+    }
+  }
+  function libCatClick(t) {
+    if (t.closest('[data-libcatopen]')) {
+      // opened by hovering: a click keeps it open; otherwise a click opens or closes it
+      if (LIBOPEN && libByHover) { libByHover = false; return true; }
+      libByHover = false;
+      libCatShow(!LIBOPEN, true);
+      return true;
+    }
+    const b = t.closest('[data-libcat]');
+    if (!b) {
+      if (LIBOPEN && !t.closest('#libCats')) libCatShow(false);   // a tap anywhere else closes the list
+      return false;
+    }
+    LIBCAT = b.getAttribute('data-libcat');
+    LIBOPEN = false;
+    try { localStorage.setItem('fretboard-libcat', LIBCAT); } catch (e) {}
+    if (S.q) { S.q = ''; const q = $('q'); if (q) q.value = ''; }
+    renderLibrary();
+    const list = $('libList');
+    if (list) list.scrollTop = 0;
+    const btn = $('libCatBtn');
+    if (btn && btn.focus) btn.focus();
+    return true;
+  }
+  document.addEventListener('keydown', (e) => {
+    if (!LIBOPEN) return;
+    if (e.key === 'Escape') { e.preventDefault(); libCatShow(false, true); return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const items = Array.from(document.querySelectorAll('#libCatMenu .libcat'));
+      const i = items.indexOf(document.activeElement);
+      if (!items.length) return;
+      e.preventDefault();
+      const n = e.key === 'ArrowDown' ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1);
+      items[n].focus();
+    }
+  });
   function renderLibrary() {
     const q = S.q.trim().toLowerCase();
+    // open on the category of what is shown on the neck, and follow it when it changes from somewhere else
+    if (!LIBCAT || !LIB_CATS.some((c) => c.id === LIBCAT)) LIBCAT = libCatOf(S.id);
+    if (libSeenId !== null && libSeenId !== S.id) { const c = libCatOf(S.id); const cur = LIB_CATS.find((k) => k.id === LIBCAT); if (cur && cur.groups && c !== LIBCAT) LIBCAT = c; }
+    libSeenId = S.id;
+    const cat = LIB_CATS.find((c) => c.id === LIBCAT);
+    renderLibCats();
     const groups = new Map();
     for (const e of ENTRIES) {
       if (q && !(e.name + ' ' + e.group + ' ' + e.sym + ' ' + e.f).toLowerCase().includes(q)) continue;
+      if (!q && cat && cat.groups && !cat.groups.includes(e.group)) continue;
       if (!groups.has(e.group)) groups.set(e.group, []);
       groups.get(e.group).push(e);
     }
@@ -5771,11 +6085,12 @@ if (typeof module !== 'undefined') {
       // strum it, then play it note by note, up and back down
       const order = upDown(midis.map((m, i) => i));
       midis.forEach((m, i) => pluck(m, i * 0.07, 2.2));
-      order.forEach((i, k) => pluck(midis[i], 2.0 + k * 0.3, 1.0));
-      end = 2.0 + order.length * 0.3 + 1;
+      const st = noteStep();
+      order.forEach((i, k) => pluck(midis[i], 2.0 + k * st, Math.max(0.5, st * 3)));
+      end = 2.0 + order.length * st + 1;
       const same = (i) => (el) => (attr(el, 'data-s') === v.strings[i] && attr(el, 'data-f') === v.frets[i] ? 'lit' : '');
       v.tones.forEach((tone, i) => light(i * 70, 1900 - i * 70, same(i), tone.name, fmtLabel(tone.label)));
-      order.forEach((i, k) => light(2000 + k * 300, 280, same(i), v.tones[i].name, fmtLabel(v.tones[i].label)));
+      order.forEach((i, k) => light(2000 + k * st * 1000, st * 930, same(i), v.tones[i].name, fmtLabel(v.tones[i].label)));
     } else if (vm.sel) {
       // a chosen pattern plays as a sequence: lowest note to highest and back down, even when a chord is highlighted on it
       const seen = new Set();
@@ -5789,12 +6104,13 @@ if (typeof module !== 'undefined') {
           return true;
         });
       const seq = upDown(up);
+      const st = noteStep();
       seq.forEach((d, i) => {
-        pluck(midiFor(d.s, d.f), i * 0.2, 0.7);
+        pluck(midiFor(d.s, d.f), i * st, Math.max(0.5, st * 3));
         const pick = (el) => (attr(el, 'data-s') === d.s && attr(el, 'data-f') === d.f ? 'lit' : attr(el, 'data-pc') === d.note.pc ? 'echo' : '');
-        light(i * 200, 180, pick, d.note.name, fmtLabel(d.note.label));
+        light(i * st * 1000, st * 900, pick, d.note.name, fmtLabel(d.note.label));
       });
-      end = seq.length * 0.2 + 0.8;
+      end = seq.length * st + 0.8;
     } else if (vm.chord) {
       let prev = 48 + ((((vm.chord.tones[0].pc - 48) % 12) + 12) % 12) - 1;
       const midis = vm.chord.tones.map((t) => {
@@ -5809,23 +6125,25 @@ if (typeof module !== 'undefined') {
       const upList = midis.map((m, i) => ({ m, t: tones[i] })).concat(oct > midis[midis.length - 1] ? [{ m: oct, t: tones[0] }] : []);
       const seq = upDown(upList);
       midis.forEach((m, i) => pluck(m, i * 0.07, 2.2));
-      seq.forEach((n, k) => pluck(n.m, 2.0 + k * 0.3, 1.0));
-      end = 2.0 + seq.length * 0.3 + 1;
+      const st = noteStep();
+      seq.forEach((n, k) => pluck(n.m, 2.0 + k * st, Math.max(0.5, st * 3)));
+      end = 2.0 + seq.length * st + 1;
       const pickFor = (m, pc) => (el) => (attr(el, 'data-midi') === m ? 'lit' : attr(el, 'data-pc') === pc ? 'echo' : '');
       tones.forEach((t, i) => light(i * 70, 1900 - i * 70, pickFor(midis[i], t.pc), t.name, fmtLabel(t.label)));
-      seq.forEach((n, k) => light(2000 + k * 300, 280, pickFor(n.m, n.t.pc), n.t.name, fmtLabel(n.t.label)));
+      seq.forEach((n, k) => light(2000 + k * st * 1000, st * 930, pickFor(n.m, n.t.pc), n.t.name, fmtLabel(n.t.label)));
     } else {
       const rootPc = vm.pat.notes[0].pc;
       const base = 48 + ((((rootPc - 48) % 12) + 12) % 12);
       const up = vm.pat.notes.map((n) => base + n.semis).sort((a, b) => a - b);
       up.push(base + 12);
       const seq = upDown(up);
-      seq.forEach((m, i) => pluck(m, i * 0.28, 0.9));
-      end = seq.length * 0.28 + 0.8;
+      const st = noteStep();
+      seq.forEach((m, i) => pluck(m, i * st, Math.max(0.5, st * 3)));
+      end = seq.length * st + 0.8;
       seq.forEach((m, i) => {
         const note = vm.pat.notes.find((n) => n.pc === m % 12);
         const pick = (el) => (attr(el, 'data-midi') === m ? 'lit' : attr(el, 'data-pc') === m % 12 ? 'echo' : '');
-        light(i * 280, 250, pick, note.name, fmtLabel(note.label));
+        light(i * st * 1000, st * 900, pick, note.name, fmtLabel(note.label));
       });
     }
     busy = true;
@@ -5856,6 +6174,92 @@ if (typeof module !== 'undefined') {
   const SPEED_LABEL = { 0.5: '½×', 0.75: '¾×', 1: '1×', 1.5: '1.5×', 2: '2×' };
 
   const beatSec = () => 60 / (P.bpm * P.speed);
+
+  /* ---------- one song tempo: the fretboard, the strumming patterns, the progression, the Studio and the scale map all play at it ---------- */
+  const songEff = () => P.bpm * P.speed;              // what you actually hear (tempo x speed)
+  const noteStep = () => 60 / songEff() / 2;          // an 8th note at the song tempo
+  const ST_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 3h6l4 18H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 15l5-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 16.5h9" stroke="currentColor" stroke-width="1.4" opacity="0.6"/></svg>';
+  function songTempoInner(kind) {
+    if (kind === 'mini') {
+      return `<span class="st-ico" aria-hidden="true">${ST_ICON}</span>`
+        + `<button type="button" class="st-b" data-st="down" aria-label="Song tempo slower" title="Slower (Shift: by 5)">−</button>`
+        + `<output class="st-val" title="Song tempo: the same in every station"><b>${P.bpm}</b> BPM</output>`
+        + `<button type="button" class="st-b" data-st="up" aria-label="Song tempo faster" title="Faster (Shift: by 5)">+</button>`;
+    }
+    return `<span class="st-lbl">${ST_ICON}<span>Song tempo</span></span>`
+      + `<span class="st-ctl"><button type="button" class="st-b" data-st="down" aria-label="Slower by 1 BPM" title="Slower (Shift: by 5)">−</button>`
+      + `<input type="range" class="st-range" data-strange min="40" max="220" step="1" value="${P.bpm}" aria-label="Song tempo in beats per minute">`
+      + `<button type="button" class="st-b" data-st="up" aria-label="Faster by 1 BPM" title="Faster (Shift: by 5)">+</button>`
+      + `<output class="st-val"><b>${P.bpm}</b> BPM</output></span>`
+      + `<button type="button" class="tapbtn st-tap" data-st="tap" title="Tap along in time to set the tempo">Tap</button>`
+      + `<span class="st-speed"><span class="st-sub">Speed</span><span class="seg" role="group" aria-label="Playback speed">${SPEEDS.map((v) => `<button type="button" data-stspeed="${v}" aria-pressed="${v === P.speed}">${SPEED_LABEL[v]}</button>`).join('')}</span></span>`
+      + `<small class="st-note"><span class="st-eff">${P.speed === 1 ? '' : SPEED_LABEL[P.speed] + ' speed: you hear ' + Math.round(songEff()) + ' BPM. '}</span>Shared by every station: change it here and the whole song follows.</small>`;
+  }
+  const songTempoHtml = (kind) => `<div class="songtempo${kind === 'mini' ? ' mini' : ''}" data-songtempo="${kind}" role="group" aria-label="Song tempo, shared by every station">${songTempoInner(kind)}</div>`;
+  // fill empty slots once, then update the numbers in place (so a slider being dragged, or a focused button, is never replaced)
+  function paintTempo() {
+    qsa(document, '[data-songtempo]').forEach((el) => {
+      const kind = el.getAttribute('data-songtempo');
+      if (!el.querySelector('.st-val')) el.innerHTML = songTempoInner(kind);
+      const v = el.querySelector('.st-val b');
+      if (v) v.textContent = String(P.bpm);
+      const r = el.querySelector('[data-strange]');
+      if (r && +r.value !== P.bpm) r.value = P.bpm;
+      qsa(el, '[data-stspeed]').forEach((b) => b.setAttribute('aria-pressed', String(+b.getAttribute('data-stspeed') === P.speed)));
+      const ef = el.querySelector('.st-eff');
+      if (ef) ef.textContent = P.speed === 1 ? '' : SPEED_LABEL[P.speed] + ' speed: you hear ' + Math.round(songEff()) + ' BPM. ';
+      el.classList.toggle('slow', P.speed !== 1);
+    });
+  }
+  // everything that shows or plays the tempo catches up
+  function songTempoChanged() {
+    paintTempo();
+    try {
+      const beats = P.slots.reduce((a, s) => a + s.beats, 0), eff = songEff(), n = P.slots.length;
+      const ps = $('progSum');
+      if (ps && n) ps.textContent = n + (n === 1 ? ' chord' : ' chords') + ' · ' + beats + ' beats · ' + (beats % 4 === 0 ? beats / 4 + (beats === 4 ? ' bar' : ' bars') : 'about ' + (beats / 4).toFixed(1) + ' bars') + ' · ' + Math.round((beats * 60) / eff) + ' s at ' + Math.round(eff) + ' BPM';
+      const sp = $('secPlaySum');
+      if (sp) sp.textContent = P.bpm + ' BPM · ' + SPEED_LABEL[P.speed] + (P.loop ? ' · loop' : '') + (P.click ? ' · click' : '');
+    } catch (e) {}
+    try { imSave(); imRetime(); } catch (e) {}
+    try { syncDock(); } catch (e) {}
+  }
+  function setSongTempo(bpm, speed) {
+    const nb = bpm === null || bpm === undefined ? P.bpm : Math.max(40, Math.min(220, Math.round(+bpm || P.bpm)));
+    const ns = speed === null || speed === undefined || SPEEDS.indexOf(speed) < 0 ? P.speed : speed;
+    if (nb === P.bpm && ns === P.speed) { paintTempo(); return; }
+    P.bpm = nb; P.speed = ns;
+    saveProg();
+    songTempoChanged();
+  }
+  let tempoQueued = false;
+  const tempoSoon = () => { if (tempoQueued) return; tempoQueued = true; setTimeout(() => { tempoQueued = false; songTempoChanged(); }, 0); };
+  function tempoClick(t, e) {
+    const b = t.closest('[data-st],[data-stspeed]');
+    if (!b || !b.closest('[data-songtempo]')) return false;
+    const sp = b.getAttribute('data-stspeed');
+    if (sp) { setSongTempo(null, +sp); return true; }
+    const a = b.getAttribute('data-st');
+    if (a === 'down' || a === 'up') setSongTempo(P.bpm + (a === 'up' ? 1 : -1) * (e && e.shiftKey ? 5 : 1));
+    else if (a === 'tap') {
+      taps.push(Date.now());
+      if (taps.length > 8) taps.shift();
+      const v = tempoFromTaps(taps);
+      if (v) setSongTempo(v);
+    }
+    return true;
+  }
+  document.addEventListener('input', (e) => {
+    const r = e.target && e.target.closest && e.target.closest('[data-strange]');
+    if (!r) return;
+    P.bpm = Math.max(40, Math.min(220, Math.round(+r.value || 96)));
+    saveProg();
+    paintTempo();
+  });
+  document.addEventListener('change', (e) => {
+    const r = e.target && e.target.closest && e.target.closest('[data-strange]');
+    if (r) songTempoChanged();
+  });
   const slotName = (sl) => sl.name + (sl.roman ? ' (' + sl.roman + ')' : '');
   function say(msg) {
     const m = $('progMsg');
@@ -5979,9 +6383,9 @@ if (typeof module !== 'undefined') {
     const ck = (id, on, label) => `<label class="check"><input type="checkbox" data-mx="${id}"${on ? ' checked' : ''}> ${label}</label>`;
     const seg2 = `<div class="field"><span>Chords</span><div class="seg">${[['played', 'As played (strumming pattern)'], ['held', 'Held, one block per chord']].map(([v, l]) => `<button type="button" data-mxheld="${v}" aria-pressed="${(v === 'held') === MX.held}">${l}</button>`).join('')}</div></div>`;
     const bpm = kind === 'im' ? IM.bpm : P.bpm;
-    const parts = kind === 'im' ? 'solo, chords and bass' : 'chords and bass';
+    const parts = kind === 'im' ? 'Studio tracks, chords and bass' : 'chords and bass';
     box.innerHTML = `<h3>MIDI for your DAW</h3>`
-      + `<div class="row">${kind === 'im' ? ck('solo', MX.solo, 'Solo') + ck('chords', MX.chords, 'Chords') : ''}${seg2}${ck('bass', MX.bass, 'Bass line (the roots)')}`
+      + `<div class="row">${kind === 'im' ? ck('solo', MX.solo, 'My Studio tracks (' + IM.tracks.filter((tr) => tr.notes.length && !tr.mute).length + ')') + ck('chords', MX.chords, 'Backing chords') : ''}${seg2}${ck('bass', MX.bass, kind === 'im' ? 'Backing bass (the roots)' : 'Bass line (the roots)')}`
       + (kind === 'prog' ? `<label class="field"><span>Times through</span><select data-mxreps>${[1, 2, 4].map((n) => `<option value="${n}"${MX.reps === n ? ' selected' : ''}>${n === 1 ? 'Once' : n === 2 ? 'Twice' : '4 times'}</option>`).join('')}</select></label>` : '') + `</div>`
       + `<div class="midigo"><button type="button" class="tapbtn strong" data-mxgo="${kind}">Download the MIDI file</button><button type="button" class="tapbtn" data-mxclose>Close</button></div>`
       + `<p>A standard MIDI file with your ${parts}: drag it into Ableton, Logic, FL Studio, Cubase, Reaper, GarageBand or any other DAW. Inside: the tempo (${bpm} BPM), the time signature, the key, every chord name as a marker on the timeline, and one track per part with guitar and bass sounds you can swap for your own instruments.</p>`
@@ -6006,7 +6410,8 @@ if (typeof module !== 'undefined') {
     const parts = chordParts(chords, IM.bpm, { held: MX.held });
     const k = imKeyMode();
     const tracks = [];
-    if (MX.solo && IM.notes.length) tracks.push({ name: 'Solo', channel: 1, program: 27, notes: IM.notes.map((n) => ({ tick: n.step * MIDI_PPQ / IM.grid, dur: Math.max(30, n.len * MIDI_PPQ / IM.grid - 12), midi: n.midi, vel: Math.round((n.v || 0.8) * 120) })) });
+    const CH = [1, 3, 4, 5, 6, 7, 8, 10];
+    if (MX.solo) IM.tracks.forEach((tr, i) => { if (!tr.notes.length || tr.mute) return; tracks.push({ name: tr.name, channel: CH[i % CH.length], program: tr.kind === 'bass' ? 33 : tr.kind === 'chords' ? 25 : 27, notes: tr.notes.map((n) => ({ tick: n.step * MIDI_PPQ / IM.grid, dur: Math.max(30, n.len * MIDI_PPQ / IM.grid - 12), midi: n.midi, vel: Math.round((n.v || 0.8) * 120) })) }); });
     if (MX.chords) tracks.push({ name: 'Chords', channel: 0, program: 25, notes: parts.chords });
     if (MX.bass) tracks.push({ name: 'Bass', channel: 2, program: 33, notes: parts.bass });
     if (!tracks.length) return null;
@@ -6552,7 +6957,8 @@ if (typeof module !== 'undefined') {
   function ideaPack() {
     const used = new Set([P.style].concat(P.slots.map((s) => s.style)));
     const o = { v: 1, p: { b: P.bpm, st: P.style, c: (P.customs || []).filter((r) => used.has(r.id)), s: P.slots.map((s) => [s.name, s.beats, s.frets, Number.isInteger(s.bass) ? s.bass : -1, s.style || '', s.tones.map((t) => [t.name, t.pc, t.label])]) } };
-    if (IM.notes.length) o.im = { k: IM.key, sc: IM.scale, bk: IM.backing, bpm: IM.bpm, g: IM.grid, sty: IM.style, r: IM.reps, nm: IM.name || '', n: IM.notes.map((n) => [n.step, n.len, n.midi, Math.round((n.v || 0.8) * 100)]) };
+    const packN = (list) => list.map((n) => [n.step, n.len, n.midi, Math.round((n.v || 0.8) * 100)]);
+    if (IM.tracks.some((tr) => tr.notes.length)) o.im = { k: IM.key, sc: IM.scale, bk: IM.backing, bpm: IM.bpm, g: IM.grid, sty: IM.style, r: IM.reps, nm: IM.name || '', n: packN(IM.tracks[0].notes), t: IM.tracks.map((tr) => [tr.name, tr.kind, tr.mute ? 1 : 0, packN(tr.notes)]) };
     return b64u(JSON.stringify(o));
   }
   function ideaUnpack(s) {
@@ -6564,6 +6970,9 @@ if (typeof module !== 'undefined') {
       if (o.im && Array.isArray(o.im.n)) {
         im = { key: ((o.im.k | 0) % 12 + 12) % 12, scale: IM_SCALES.some((x) => x[0] === o.im.sc) ? o.im.sc : 'Minor pentatonic', backing: typeof o.im.bk === 'string' ? o.im.bk : 'mine', bpm: Math.max(40, Math.min(220, o.im.bpm | 0 || 92)), grid: o.im.g === 4 ? 4 : 2, style: ['strum', 'hold', 'mine', 'off'].includes(o.im.sty) ? o.im.sty : 'strum', reps: [1, 2, 3, 4].includes(o.im.r) ? o.im.r : 1, name: String(o.im.nm || '').slice(0, 40),
           notes: o.im.n.slice(0, 2000).filter((n) => Array.isArray(n) && n.every((x) => Number.isInteger(x))).map((n) => ({ step: Math.max(0, n[0]), len: Math.max(1, Math.min(64, n[1])), midi: Math.max(24, Math.min(100, n[2])), v: Math.max(0.1, Math.min(1, n[3] / 100)) })) };
+        const unN = (a) => (Array.isArray(a) ? a : []).slice(0, 2000).filter((n) => Array.isArray(n) && n.every((x) => Number.isInteger(x))).map((n) => ({ step: Math.max(0, n[0]), len: Math.max(1, Math.min(64, n[1])), midi: Math.max(24, Math.min(100, n[2])), v: Math.max(0.1, Math.min(1, n[3] / 100)) }));
+        if (Array.isArray(o.im.t) && o.im.t.length) im.tracks = o.im.t.slice(0, 8).filter((x) => Array.isArray(x)).map((x) => ({ name: String(x[0] || '').slice(0, 24), kind: ['melody', 'bass', 'chords'].includes(x[1]) ? x[1] : 'melody', mute: !!x[2], notes: unN(x[3]) }));
+        if (im.tracks && !im.notes.length) im.notes = im.tracks.reduce((a, tr) => a.concat(tr.notes), []);
       }
       return { prog, im };
     } catch (e) { return null; }
@@ -6814,10 +7223,7 @@ if (typeof module !== 'undefined') {
     $('progSum').textContent = n
       ? n + (n === 1 ? ' chord' : ' chords') + ' · ' + beats + ' beats · ' + (beats % 4 === 0 ? beats / 4 + (beats === 4 ? ' bar' : ' bars') : 'about ' + (beats / 4).toFixed(1) + ' bars') + ' · ' + secs + ' s at ' + Math.round(eff) + ' BPM'
       : '';
-    $('bpm').value = P.bpm;
-    $('bpmOut').textContent = P.bpm + ' BPM';
-    $('effOut').textContent = P.speed === 1 ? '' : SPEED_LABEL[P.speed] + ' speed = ' + Math.round(eff) + ' BPM';
-    seg('speedSeg', 'speed', SPEEDS.map((v) => [v, SPEED_LABEL[v]]), P.speed);
+    paintTempo();
     renderPatterns();
     if (!PL.on) renderRhythm(P.style, -1);
     $('loop').checked = P.loop;
@@ -6852,8 +7258,24 @@ if (typeof module !== 'undefined') {
   }
   syncCustoms();
   const allRhythms = () => RHYTHMS.concat(CUSTOM_RHYTHMS);
+  // a pattern in a few symbols, one group per beat: ↓ ↓↑ ·↑ ↓↑
+  function patternMini(r) {
+    if (r.picks) {
+      const g = r.grid || 2, n = Math.min(r.picks.length, g * 4);
+      const out = [];
+      for (let i = 0; i < n; i += g) out.push(r.picks.slice(i, i + g).map((m) => (m ? (m & (m - 1) ? '‖' : '•') : '·')).join(''));
+      return 'fingers ' + out.join(' ');
+    }
+    if (r.id === 'hold') return '↓ let it ring';
+    if (r.id === 'arp') return 'B 3 2 1 2 3';
+    if (!r.steps) return '';
+    const g = r.grid || 2, n = Math.min(r.steps.length, g * (r.beats || 4));
+    const out = [];
+    for (let i = 0; i < n; i += g) out.push(r.steps.slice(i, i + g).split('').map((c) => (c === '.' ? '·' : RSYM[c] || c)).join(''));
+    return esc(out.join(' '));
+  }
   function renderPatterns() {
-    const btn = (r) => `<button type="button" class="qbtn${r.custom ? ' mine' : ''}" data-seg="pstyle" data-v="${r.id}" aria-pressed="${r.id === P.style}" title="${esc(r.hint)}">${esc(r.name)}</button>`;
+    const btn = (r) => `<button type="button" class="qbtn pchip${r.custom ? ' mine' : ''}" data-seg="pstyle" data-v="${r.id}" aria-pressed="${r.id === P.style}" title="${esc(r.hint)}"><b>${esc(r.name)}</b><span class="pmini" aria-hidden="true">${patternMini(r)}</span></button>`;
     const groups = [];
     if (CUSTOM_RHYTHMS.length) groups.push({ name: 'My patterns', items: CUSTOM_RHYTHMS.slice() });
     if (VIEW.sugg) RHYTHMS.forEach((r) => { let g = groups.find((x) => x.name === r.group); if (!g) groups.push(g = { name: r.group, items: [] }); g.items.push(r); });
@@ -6912,9 +7334,11 @@ if (typeof module !== 'undefined') {
     const barc = (i) => (i && i % (ED.grid * 4) === 0 ? ' bar' : '');
     const pick = ED.mode === 'pick';
     let h = `<div class="rv-head"><b>${ED.id ? 'Edit pattern' : 'New pattern'}</b><span>${pick ? 'Tap the strings in the order you pick them, or tap the neck: each column is one step, and strings in the same column sound together.' : 'Pick a stroke below, then tap the boxes. Tap a box again to clear it.'}</span></div>`
+      + `<div class="edtype" role="group" aria-label="Type of pattern">`
+      + `<button type="button" class="edtypeb" data-ed="mode" data-v="strum" aria-pressed="${!pick}"><span class="edtype-ic" aria-hidden="true">↓↑</span><span class="edtype-t"><b>Strumming</b><small>Down and up strokes across the strings</small></span></button>`
+      + `<button type="button" class="edtypeb" data-ed="mode" data-v="pick" aria-pressed="${pick}"><span class="edtype-ic" aria-hidden="true">p i m</span><span class="edtype-t"><b>Fingerstyle</b><small>Pick single strings, some at the same time</small></span></button></div>`
       + `<div class="row ed-row">`
       + `<label class="field"><span>Name</span><input type="text" id="edName" maxlength="40" value="${esc(ED.name).replace(/"/g, '&quot;')}" autocomplete="off"></label>`
-      + `<div class="field"><span>Type</span><div class="seg">${segb('mode', 'strum', 'Strumming', !pick)}${segb('mode', 'pick', 'Fingerstyle (pick strings)', pick)}</div></div>`
       + `<label class="field"><span>Length</span><select id="edBeats">${[1, 2, 3, 4, 5, 6, 7, 8, 12, 16].map((b) => `<option value="${b}"${b === ED.beats ? ' selected' : ''}>${b} ${b === 1 ? 'beat' : 'beats'}</option>`).join('')}</select></label>`
       + `<div class="field"><span>Subdivision</span><div class="seg">${segb('grid', 2, '8ths', ED.grid === 2)}${segb('grid', 3, 'Triplets', ED.grid === 3)}${segb('grid', 4, '16ths', ED.grid === 4)}</div></div>`
       + (ED.grid === 2 ? `<div class="field"><span>Feel</span><div class="seg">${segb('swing', 0, 'Straight', !ED.swing)}${segb('swing', 1, 'Swing', ED.swing)}</div></div>` : '')
@@ -6977,7 +7401,8 @@ if (typeof module !== 'undefined') {
       + `<div class="gtrlive" id="gtrLive"${GTR.on ? '' : ' hidden'}><div class="gtrmain"><div class="gtrmeter"><i id="gtrLevel"></i></div><div class="gtrdots" id="gtrDots"></div><p class="gtrinfo" id="gtrInfo">Listening… start strumming on beat 1.</p><p class="gtrchord" id="gtrChord"></p></div><button type="button" class="lsmini gtrmini" id="gtrMini" data-ls="circle" title="Open in the Key explorer"></button></div>`
       + `<p class="recstate" id="txState" role="status">${esc(ED.txMsg)}</p>`
       + `<p class="hint2">The sound never leaves your device. Pages shown inside the Claude app cannot use the microphone; there, choose a recording instead.</p></div></details>`
-      + `<div class="ed-actions"><button type="button" class="tapbtn" id="edHear">Hear it</button><button type="button" class="tapbtn" id="edClear">Clear boxes</button>`
+      + songTempoHtml('full')
+      + `<div class="ed-actions"><button type="button" class="tapbtn key" id="edHear">Hear it</button><button type="button" class="tapbtn" id="edClear">Clear boxes</button>`
       + `<button type="button" class="tapbtn strong" id="edSave">${ED.id ? 'Save changes' : 'Save pattern'}</button><button type="button" class="tapbtn" id="edCancel">Close</button></div>`;
     box.innerHTML = h;
     const more = $('edMore');
@@ -8536,7 +8961,8 @@ if (typeof module !== 'undefined') {
         const notes = buildPattern(e, +root, S.flats).notes;
         const base = 48 + +root;
         const up = notes.map((n) => base + n.semis).sort((a, b) => a - b).concat([base + 12]);
-        up.concat(up.slice(0, -1).reverse()).forEach((m, k) => pluck(m, k * 0.22, 0.8));
+        const st = noteStep();
+        up.concat(up.slice(0, -1).reverse()).forEach((m, k) => pluck(m, k * st, Math.max(0.5, st * 2.5)));
       }
       return true;
     }
@@ -8749,17 +9175,69 @@ if (typeof module !== 'undefined') {
   // Backings: your progression, or a familiar one in any key. Notes: a list of {step, len, midi} on an 8th or 16th grid.
   const IM_SCALES = [['Minor pentatonic', 'Scales'], ['Blues', 'Scales'], ['Major pentatonic', 'Scales'], ['Major (Ionian)', 'Scales'], ['Natural minor (Aeolian)', 'Scales'], ['Dorian', 'Modes'], ['Mixolydian', 'Modes'], ['Harmonic minor', 'Scales'], ['Melodic minor', 'Scales'], ['Phrygian dominant', 'Dominant scales'], ['Bebop dominant', 'Dominant scales']];
   const imScaleEntry = (name) => { const p = IM_SCALES.find((x) => x[0] === name) || IM_SCALES[0]; return byName(p[1], p[0]) || ENTRIES[0]; };
-  const IM = { reps: 1, key: 9, scale: 'Minor pentatonic', backing: 'blues', seventh: true, style: 'strum', grid: 2, len: 2, tool: 'draw', snap: true, chromatic: false, notes: [], bpm: 92, loop: true, limit: null, lesson: null, name: '', undo: [], sel: -1, labels: 'note', map: {}, myBlock: [], mapBlock: 'all', mapDir: 'up', mapAll: false, mapLabels: 'note', mapView: 'close' };
+  const IM = { reps: 1, key: 9, scale: 'Minor pentatonic', backing: 'blues', seventh: true, style: 'strum', grid: 2, len: 2, tool: 'draw', snap: true, chromatic: false, loop: true, limit: null, lesson: null, name: '', sel: -1, labels: 'note', map: {}, myBlock: [], mapBlock: 'all', mapDir: 'up', mapAll: false, mapLabels: 'note', mapView: 'close' };
   try { if (localStorage.getItem('fretboard-mapview') === 'whole') IM.mapView = 'whole'; } catch (e) {}
+  /* ----- Studio tracks: a melody, a bass line, chords… each on its own tab, all playing together over the backing ----- */
+  const IM_KINDS = {
+    melody: { name: 'Melody', lo: 52, hi: 79, hint: 'a solo, a riff or a sung line' },
+    bass: { name: 'Bass', lo: 28, hi: 55, hint: 'the low part: roots, fifths and walks' },
+    chords: { name: 'Chords', lo: 48, hi: 74, hint: 'notes stacked into chords or a second guitar' },
+  };
+  const IM_TRACK_MAX = 8;
+  const IM_TRK_ICON = {
+    melody: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="16.5" cy="16" r="2.6" fill="currentColor"/></svg>',
+    bass: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c3-1 5-3 6-6m0 0 8-8m-8 8 2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M15 4l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="17" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    chords: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 3v18M15 3v18M4 9h16M4 15h16" stroke="currentColor" stroke-width="1.2" opacity="0.6"/><circle cx="9" cy="9" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="15" r="2" fill="currentColor"/></svg>',
+  };
+  const IM_SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const IM_MUTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  let imTid = 1;
+  function imNewTrack(kind, name, notes) {
+    const k = IM_KINDS[kind] ? kind : 'melody';
+    return { id: imTid++, kind: k, name: String(name || IM_KINDS[k].name).slice(0, 24), notes: notes || [], mute: false, vol: 1, undo: [], redo: [] };
+  }
+  const imCleanNotes = (a) => (Array.isArray(a) ? a : []).filter((n) => n && Number.isInteger(n.step) && Number.isInteger(n.len) && Number.isInteger(n.midi)).map((n) => Object.assign({}, n));
+  function imTracksFrom(list, notes) {
+    const out = [];
+    if (Array.isArray(list)) list.slice(0, IM_TRACK_MAX).forEach((t) => {
+      if (!t || typeof t !== 'object') return;
+      const tr = imNewTrack(t.kind, t.name, imCleanNotes(t.notes));
+      tr.mute = !!t.mute;
+      tr.vol = Number.isFinite(+t.vol) ? Math.max(0, Math.min(1.5, +t.vol)) : 1;
+      out.push(tr);
+    });
+    if (!out.length) out.push(imNewTrack('melody', 'Melody', imCleanNotes(notes)));
+    return out;
+  }
+  const imTracksOut = () => IM.tracks.map((t) => ({ name: t.name, kind: t.kind, mute: t.mute, vol: t.vol, notes: t.notes }));
+  IM.tracks = [imNewTrack('melody', 'Melody')];
+  IM.cur = 0;
+  const imTrack = () => IM.tracks[Math.max(0, Math.min(IM.tracks.length - 1, IM.cur | 0))];
+  // IM.notes, IM.undo and IM.redo always mean the track you are editing; IM.bpm is the song tempo
+  Object.defineProperty(IM, 'notes', { configurable: true, enumerable: true, get: () => imTrack().notes, set: (v) => { imTrack().notes = Array.isArray(v) ? v : []; } });
+  Object.defineProperty(IM, 'undo', { configurable: true, enumerable: true, get: () => imTrack().undo, set: (v) => { imTrack().undo = Array.isArray(v) ? v : []; } });
+  Object.defineProperty(IM, 'redo', { configurable: true, enumerable: true, get: () => imTrack().redo, set: (v) => { imTrack().redo = Array.isArray(v) ? v : []; } });
+  Object.defineProperty(IM, 'bpm', { configurable: true, enumerable: true, get: () => P.bpm, set: (v) => { const n = Math.max(40, Math.min(220, Math.round(+v || P.bpm))); if (n !== P.bpm) { P.bpm = n; saveProg(); tempoSoon(); } } });
+  // the first melody track (made if there is none): lessons and examples write there
+  function imMelodyTrack() {
+    let i = IM.tracks.findIndex((t) => t.kind === 'melody');
+    if (i < 0) { IM.tracks.unshift(imNewTrack('melody', 'Melody')); i = 0; }
+    IM.cur = i;
+  }
   const IMP = { on: false, out: null, timer: 0, raf: 0, start: 0, next: 0, loopDur: 0, lastNote: -1 };
   const IREC = { on: false, mc: null, stream: null, src: null, proc: null, sink: null, data: null, n: 0, sr: 48000, frames: [], hopAt: 0, timer: 0, raf: 0, mcAt: null, songMc: 0, from: 0, endStep: 0, take: [], out: null, count: 1, hear: 'click', replace: true, noise: null };
   try { const sv = JSON.parse(localStorage.getItem('fretboard-irec') || 'null'); if (sv) { IREC.count = [0, 1, 2].includes(sv.count) ? sv.count : 1; IREC.hear = ['click', 'backing', 'none'].includes(sv.hear) ? sv.hear : 'click'; IREC.replace = sv.replace !== false; } } catch (e) {}
   try {
     const sv = JSON.parse(localStorage.getItem('fretboard-improv') || 'null');
-    if (sv && Array.isArray(sv.notes)) Object.assign(IM, { key: sv.key | 0, scale: sv.scale || IM.scale, backing: sv.backing || IM.backing, seventh: sv.seventh !== false, style: sv.style || 'strum', grid: sv.grid === 4 ? 4 : 2, bpm: sv.bpm || 92, notes: sv.notes.filter((n) => Number.isInteger(n.step) && Number.isInteger(n.len) && Number.isInteger(n.midi)), name: sv.name || '', reps: sv.reps || 1, map: sv.map && typeof sv.map === 'object' ? sv.map : {} });
+    if (sv && (Array.isArray(sv.notes) || Array.isArray(sv.tracks))) {
+      // (the tempo is the song's, kept with the progression)
+      Object.assign(IM, { key: sv.key | 0, scale: sv.scale || IM.scale, backing: sv.backing || IM.backing, seventh: sv.seventh !== false, style: sv.style || 'strum', grid: sv.grid === 4 ? 4 : 2, name: sv.name || '', reps: sv.reps || 1, map: sv.map && typeof sv.map === 'object' ? sv.map : {} });
+      IM.tracks = imTracksFrom(sv.tracks, sv.notes);
+      IM.cur = Math.max(0, Math.min(IM.tracks.length - 1, sv.cur | 0));
+    }
   } catch (e) {}
   const IM_FRESH = (() => { try { return !localStorage.getItem('fretboard-improv'); } catch (e) { return false; } })();
-  const imSave = () => { try { localStorage.setItem('fretboard-improv', JSON.stringify({ key: IM.key, scale: IM.scale, backing: IM.backing, seventh: IM.seventh, style: IM.style, grid: IM.grid, bpm: IM.bpm, notes: IM.notes, name: IM.name, reps: IM.reps, map: IM.map || {} })); } catch (e) {} };
+  const imSave = () => { try { localStorage.setItem('fretboard-improv', JSON.stringify({ key: IM.key, scale: IM.scale, backing: IM.backing, seventh: IM.seventh, style: IM.style, grid: IM.grid, bpm: IM.bpm, notes: IM.notes, name: IM.name, reps: IM.reps, map: IM.map || {}, tracks: imTracksOut(), cur: IM.cur })); } catch (e) {} };
   // note names spelled for the Studio's key (A major: C♯, not D♭; F major: B♭, not A♯)
   const IM_MINORISH = ['Minor pentatonic', 'Blues', 'Natural minor (Aeolian)', 'Dorian', 'Harmonic minor', 'Melodic minor', 'Phrygian'];
   const imNames = () => {
@@ -8799,7 +9277,8 @@ if (typeof module !== 'undefined') {
     imBarScales().forEach((x) => x && x.forEach((pc) => pcs.add(pc)));
     const used = new Set(IM.notes.map((n) => n.midi));
     (IREC.take || []).forEach((n) => used.add(n.midi));
-    let lo = 52, hi = 79;
+    const K = IM_KINDS[imTrack().kind] || IM_KINDS.melody;
+    let lo = K.lo, hi = K.hi;
     IM.notes.forEach((n) => { lo = Math.min(lo, n.midi); hi = Math.max(hi, n.midi); });
     const rows = [];
     for (let m = hi; m >= lo; m--) {
@@ -8861,6 +9340,7 @@ if (typeof module !== 'undefined') {
     g += `<rect class="imvlane" x="${IM_LW}" y="${RH + 4}" width="${total * cw}" height="${IM_VEL}"/><text class="imdeg" x="${IM_LW - 6}" y="${RH + 28}" text-anchor="end">Velocity</text>`;
     const rowOf = new Map(rows.map((r, i) => [r.midi, i]));
     const sel = IM.selIds || new Set();
+    g += imGhosts(rowOf, cw);
     IM.notes.forEach((n, i) => {
       const ri = rowOf.get(n.midi);
       if (ri === undefined) return;
@@ -8877,7 +9357,7 @@ if (typeof module !== 'undefined') {
     g += `<path class="imcursor" d="M${cx - 6} 0 L${cx + 6} 0 L${cx} 9 Z"/><line class="imcursorl" x1="${cx}" y1="0" x2="${cx}" y2="${RH}"/>`;
     g += `<rect class="immarq" id="imMarq" x="0" y="0" width="0" height="0" style="display:none"/>`;
     g += `<line class="imhead" id="imHead" x1="${IM_LW}" y1="0" x2="${IM_LW}" y2="${RH}" style="display:none"/>`;
-    box.innerHTML = `<svg id="imSvg" class="tool-${IM.tool === 'draw' ? 'pencil' : IM.tool}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="application" aria-label="Piano roll: ${rows.length} notes high by ${total} steps. Pencil draws, pointer selects; drag notes to move, drag their right edge to resize.">${g}</svg>`;
+    box.innerHTML = `<svg id="imSvg" class="tool-${IM.tool === 'draw' ? 'pencil' : IM.tool} k-${imTrack().kind}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="application" aria-label="Piano roll: ${rows.length} notes high by ${total} steps. Pencil draws, pointer selects; drag notes to move, drag their right edge to resize.">${g}</svg>`;
     IM.view = { rows: rows.map((r) => r.midi), total, cw, RH };
     if (!IMP.on && !IREC.on) imFormsMark();
     // the scale map follows the bar the cursor is in
@@ -8905,7 +9385,7 @@ if (typeof module !== 'undefined') {
     e.preventDefault();
     try { $('imRoll').setPointerCapture(e.pointerId); } catch (err) {}
     IM.selIds = IM.selIds || new Set();
-    if (h.keys) { const m = h.rows[h.ri]; if (m !== undefined) pluck(m, 0, 0.7); return; }   // the note names are a keyboard
+    if (h.keys) { const m = h.rows[h.ri]; if (m !== undefined) imHear(m, 0, 0.7); return; }   // the note names are a keyboard
     if (h.ruler) { IM.cursor = Math.max(0, Math.min(h.total - 1, Math.round(h.fstep))); renderImRoll(); IMD = { mode: 'cursor' }; return; }
     if (h.vel) { IMD = { mode: 'vel', before: JSON.stringify(IM.notes) }; imVelAt(h); return; }
     const g = t.closest('[data-id]');
@@ -8917,7 +9397,7 @@ if (typeof module !== 'undefined') {
       if (!h.inRows || h.rows[h.ri] === undefined) return;
       const placed = imPlaceMotif(mo, h.step, h.rows[h.ri]);
       IM.selIds = new Set(placed.map((n) => imId(n)));
-      placed.forEach((n, k) => pluck(n.midi, k * 0.13, 0.4));
+      placed.forEach((n, k) => imHear(n.midi, k * 0.13, 0.4));
       imCommit();
       return;
     }
@@ -8933,7 +9413,7 @@ if (typeof module !== 'undefined') {
       }
       const edge = t.classList && t.classList.contains('imedge');
       IMD = { mode: edge ? 'resize' : 'move', x0: h.x, y0: h.y, ri0: h.ri, before, moved: false, orig: imSelected().map((n) => ({ n, step: n.step, len: n.len, midi: n.midi })), lastPitch: note.midi, dbl: note.id };
-      if (!edge) pluck(note.midi, 0, 0.35);
+      if (!edge) imHear(note.midi, 0, 0.35);
       renderImRoll();
       return;
     }
@@ -8951,7 +9431,7 @@ if (typeof module !== 'undefined') {
     IM.notes.push(n);
     IM.selIds = new Set([n.id]);
     IM.cursor = h.step;
-    pluck(n.midi, 0, 0.5);
+    imHear(n.midi, 0, 0.5);
     IMD = { mode: 'draw', n, start: h.step, before, x0: h.x };
     renderImRoll();
   }
@@ -9002,7 +9482,7 @@ if (typeof module !== 'undefined') {
       });
       if (ds || dRow) IMD.moved = true;
       const lead = IMD.orig[0] && IMD.orig[0].n.midi;
-      if (lead !== IMD.lastPitch) { IMD.lastPitch = lead; pluck(lead, 0, 0.3); }
+      if (lead !== IMD.lastPitch) { IMD.lastPitch = lead; imHear(lead, 0, 0.3); }
       renderImRoll();
     }
   }
@@ -9102,7 +9582,7 @@ if (typeof module !== 'undefined') {
         if (e.shiftKey) n.midi += k === 'ArrowUp' ? 12 : -12;
         else { const ri = rows.indexOf(n.midi); n.midi = ri < 0 ? n.midi + (k === 'ArrowUp' ? 1 : -1) : rows[Math.max(0, Math.min(rows.length - 1, ri + (k === 'ArrowUp' ? -1 : 1)))]; }
       });
-      if (sel.length === 1) pluck(sel[0].midi, 0, 0.35);
+      if (sel.length === 1) imHear(sel[0].midi, 0, 0.35);
       return done();
     }
     return false;
@@ -9207,11 +9687,12 @@ if (typeof module !== 'undefined') {
   /* ----- the solo on the neck, and as tab ----- */
   function imPositions() {
     let hand = 5, prev = null;
+    const up = imTrack().kind === 'bass' ? 12 : 0;
     return IM.notes.map((n) => {
-      if (Number.isInteger(n.s) && Number.isInteger(n.f) && OPEN[n.s] + n.f === n.midi) { if (n.f > 0) hand = hand * 0.5 + n.f * 0.5; prev = { s: n.s, f: n.f }; return prev; }
+      if (!up && Number.isInteger(n.s) && Number.isInteger(n.f) && OPEN[n.s] + n.f === n.midi) { if (n.f > 0) hand = hand * 0.5 + n.f * 0.5; prev = { s: n.s, f: n.f }; return prev; }
       let best = null, bs = Infinity;
       for (let s = 0; s < 6; s++) {
-        const f = n.midi - OPEN[s];
+        const f = n.midi + up - OPEN[s];
         if (f < 0 || f > MAX_FRET) continue;
         const dist = f === 0 ? Math.max(0, hand - 3) * 0.8 + 0.4 : Math.abs(f - hand);
         const sc = dist + (prev ? Math.abs(s - prev.s) * 0.35 : 0);
@@ -9289,7 +9770,7 @@ if (typeof module !== 'undefined') {
     const bars = imBars();
     if (!bars.length) { say('Pick a backing first.'); return; }
     IMP.out = c.createGain(); IMP.out.gain.value = 1; IMP.out.connect(busNode(c));
-    const bs = 60 / IM.bpm;
+    const bs = 60 / songEff();
     IMP.stepDur = bs / IM.grid;
     IMP.loopDur = imTotal(bars) * IMP.stepDur;
     const from = Math.max(0, Math.min(imTotal(bars) - 1, IM.cursor || 0));
@@ -9313,7 +9794,11 @@ if (typeof module !== 'undefined') {
           beat += b.beats;
         });
       }
-      IM.notes.forEach((n) => { const t = t0 + n.step * IMP.stepDur; if (ok(t)) pluckAt(n.midi, t, Math.max(0.25, n.len * IMP.stepDur + 0.15), { vol: 0.3 * (n.v || 0.8), dest: IMP.out }); });
+      IM.tracks.forEach((tr) => {
+        if (tr.mute) return;
+        const g = tr.vol === undefined ? 1 : tr.vol;
+        tr.notes.forEach((n) => { const t = t0 + n.step * IMP.stepDur; if (ok(t)) imVoice(tr.kind, n.midi, t, Math.max(0.25, n.len * IMP.stepDur + 0.15), (n.v || 0.8) * g, IMP.out); });
+      });
       IMP.next = t0 + IMP.loopDur;
     };
     schedule();
@@ -9377,7 +9862,344 @@ if (typeof module !== 'undefined') {
     try { syncDock(); } catch (e) {}
     const b = $('imPlay');
     if (b) { b.innerHTML = (IMP.on ? ICON.stopf + ' Stop' : ICON.playf + ' Play'); b.setAttribute('aria-pressed', String(IMP.on)); }
+    const ap = document.querySelector && document.querySelector('[data-imai="play"]');
+    if (ap) ap.innerHTML = IMP.on ? ICON.stopf + ' Stop' : ICON.playf + ' Play it';
   }
+  /* ----- the track tabs above the roll ----- */
+  function imVoice(kind, midi, when, dur, v, dest) {
+    if (kind === 'bass') bassAt(midi, when, dur, 0.5 * v, dest);
+    else if (kind === 'chords') pluckAt(midi, when, dur, { vol: 0.2 * v, sustain: true, dest });
+    else pluckAt(midi, when, dur, { vol: 0.3 * v, dest });
+  }
+  // hear one note of the track you are editing, in its own sound
+  function imHear(midi, delay, dur) {
+    const c = audio();
+    if (!c) return;
+    imVoice(imTrack().kind, midi, c.currentTime + (delay || 0), dur || 0.5, (imTrack().vol || 1) * 1.1);
+  }
+  function renderImTracks() {
+    const box = $('imTracks');
+    if (!box) return;
+    const tr = imTrack();
+    const tabs = IM.tracks.map((t, i) => `<div class="imtrk k-${t.kind}${i === IM.cur ? ' cur' : ''}${t.mute ? ' muted' : ''}">`
+      + `<button type="button" role="tab" class="imtrk-go" data-imtrk="${i}" aria-selected="${i === IM.cur}" title="Edit ${esc(t.name)}">${IM_TRK_ICON[t.kind]}<b>${esc(t.name)}</b><small>${t.notes.length}</small></button>`
+      + `<button type="button" class="imtrk-mute" data-imtrkmute="${i}" aria-pressed="${t.mute}" aria-label="${t.mute ? 'Unmute' : 'Mute'} ${esc(t.name)}" title="${t.mute ? 'Muted: tap to hear it again' : 'Tap to mute this track'}">${t.mute ? IM_MUTE : IM_SPK}</button></div>`).join('');
+    const add = IM.tracks.length < IM_TRACK_MAX
+      ? `<div class="imtrk-add" role="group" aria-label="Add a track"><span>Add a track:</span>${Object.keys(IM_KINDS).map((k) => `<button type="button" class="tapbtn lssmall key" data-imtrkadd="${k}" title="A new ${IM_KINDS[k].name.toLowerCase()} track: ${esc(IM_KINDS[k].hint)}">+ ${IM_KINDS[k].name}</button>`).join('')}</div>`
+      : `<div class="imtrk-add"><span>${IM_TRACK_MAX} tracks is the most.</span></div>`;
+    const others = IM.tracks.filter((t, i) => i !== IM.cur && !t.mute && t.notes.length).length;
+    box.innerHTML = `<div class="imtrk-top"><div class="imtrk-bar" role="tablist" aria-label="Studio tracks">${tabs}</div>${add}</div>`
+      + `<div class="imtrk-opts k-${tr.kind}"><span class="imtrk-now">${IM_TRK_ICON[tr.kind]}Editing <b>${esc(tr.name)}</b> · ${esc(IM_KINDS[tr.kind].hint)}${others ? ' · faint notes are your other tracks' : ''}</span>`
+      + `<label class="field imtrk-name"><span>Track name</span><input type="text" id="imTrkName" maxlength="24" value="${esc(tr.name).replace(/"/g, '&quot;')}" autocomplete="off"></label>`
+      + `<label class="field imtrk-vol"><span>Volume</span><input type="range" id="imTrkVol" min="0" max="150" step="5" value="${Math.round((tr.vol === undefined ? 1 : tr.vol) * 100)}" aria-label="Volume of ${esc(tr.name)}"></label>`
+      + (IM.tracks.length > 1 ? `<button type="button" class="tapbtn lssmall${IM.trkDel ? ' danger' : ''}" data-imtrkdel>${IM.trkDel ? 'Delete “' + esc(tr.name) + '”? Tap again' : 'Delete track'}</button>` : '')
+      + `</div>`;
+  }
+  function imTrackClick(t) {
+    const go = t.closest('[data-imtrk]');
+    if (go) {
+      const i = +go.getAttribute('data-imtrk');
+      if (i !== IM.cur && IM.tracks[i]) { IM.cur = i; IM.selIds = new Set(); IM.lastClick = null; IM.trkDel = false; imSave(); renderImprov(); }
+      return true;
+    }
+    const mu = t.closest('[data-imtrkmute]');
+    if (mu) {
+      const tr = IM.tracks[+mu.getAttribute('data-imtrkmute')];
+      if (tr) { tr.mute = !tr.mute; imSave(); renderImTracks(); renderImRoll(); imRetime(); }
+      return true;
+    }
+    const ad = t.closest('[data-imtrkadd]');
+    if (ad) {
+      if (IM.tracks.length >= IM_TRACK_MAX) return true;
+      const kind = ad.getAttribute('data-imtrkadd');
+      const same = IM.tracks.filter((x) => x.kind === kind).length;
+      IM.tracks.push(imNewTrack(kind, IM_KINDS[kind].name + (same ? ' ' + (same + 1) : '')));
+      IM.cur = IM.tracks.length - 1; IM.selIds = new Set(); IM.trkDel = false;
+      imSave(); renderImprov(); imRetime();
+      say('New ' + IM_KINDS[kind].name.toLowerCase() + ' track. Draw notes in it, or press ' + imSuggestLabel() + '. Your other tracks keep playing with it.');
+      return true;
+    }
+    if (t.closest('[data-imtrkdel]')) {
+      if (IM.tracks.length < 2) return true;
+      if (!IM.trkDel) { IM.trkDel = true; renderImTracks(); return true; }
+      const gone = IM.tracks.splice(IM.cur, 1)[0];
+      IM.cur = Math.max(0, IM.cur - 1); IM.trkDel = false; IM.selIds = new Set();
+      imSave(); renderImprov(); imRetime();
+      say('Deleted the track “' + gone.name + '”.');
+      return true;
+    }
+    return false;
+  }
+  const imSuggestLabel = () => ({ bass: 'Suggest a bass line', chords: 'Suggest chords' }[imTrack().kind] || 'Suggest a start');
+  // a bass line (root, then the fifth) or block chords (two hits a bar) in every empty bar of the track
+  function imSuggestPart(kind) {
+    const bars = imBars();
+    if (!bars.length) return 0;
+    imPush();
+    const add = [];
+    let made = 0;
+    bars.forEach((b) => {
+      if (!b.tones || !b.tones.length) return;
+      if (IM.notes.some((n) => n.step >= b.start && n.step < b.start + b.steps)) return;
+      const root = b.tones[0].pc;
+      const half = b.steps >= 2 * IM.grid ? Math.floor(b.steps / 2) : b.steps;
+      if (kind === 'bass') {
+        const low = Number.isInteger(b.bass) ? b.bass : root;
+        const r = 36 + (((low - 36) % 12) + 12) % 12;              // C2 to B2
+        const fpc = b.tones.some((t) => t.pc === (root + 7) % 12) ? (root + 7) % 12 : b.tones.some((t) => t.pc === (root + 6) % 12) ? (root + 6) % 12 : root;
+        let f = r + 1; while (f % 12 !== fpc) f++;
+        add.push({ step: b.start, len: half, midi: r, v: 0.9 });
+        if (half < b.steps) add.push({ step: b.start + half, len: b.steps - half, midi: f, v: 0.75 });
+      } else {
+        const pcs = b.tones.slice(0, 4).map((t) => t.pc);
+        const voice = pcs.map((pc) => { let m = 55; while (m % 12 !== pc) m++; return m; });
+        for (let s = b.start; s < b.start + b.steps; s += half) voice.forEach((m) => add.push({ step: s, len: Math.min(half, b.start + b.steps - s), midi: m, v: s === b.start ? 0.75 : 0.6 }));
+      }
+      made++;
+    });
+    IM.notes = IM.notes.concat(add).sort((a, b) => a.step - b.step || b.midi - a.midi);
+    if (!made) IM.undo.pop();
+    return made;
+  }
+  // the other unmuted tracks, faint, behind the one you edit (where their notes fit on its rows)
+  function imGhosts(rowOf, cw) {
+    let g = '';
+    IM.tracks.forEach((tr, ti) => {
+      if (ti === IM.cur || tr.mute) return;
+      tr.notes.forEach((n) => {
+        const ri = rowOf.get(n.midi);
+        if (ri === undefined) return;
+        g += `<rect class="imghost k-${tr.kind}" x="${IM_LW + n.step * cw + 1}" y="${IM_TOP + ri * IM_RH + 4}" width="${Math.max(6, n.len * cw - 2)}" height="${IM_RH - 8}" rx="3"/>`;
+      });
+    });
+    return g;
+  }
+  // if the music is playing, carry on from the same spot with the new tempo, mix or tracks
+  function imRetime() {
+    if (!IMP.on || IREC.on || !ac || !IMP.loopDur) return;
+    const el = ((ac.currentTime - IMP.start) % IMP.loopDur + IMP.loopDur) % IMP.loopDur;
+    const step = Math.floor(el / IMP.stepDur);
+    const keep = IM.cursor;
+    imStop();
+    IM.cursor = step;
+    imPlay();
+    IM.cursor = keep;
+  }
+  /* ==================== The improviser: describe an idea in words, the Studio writes it as a new track and explains it ====================
+     It runs in the page (no server, nothing sent anywhere): it reads the words you use for speed, mood, height, shape and style,
+     then builds phrases from the scale and the chords of the backing the way the lessons teach: questions and answers,
+     chord tones on the strong beats, motifs, space, approach notes. */
+  const AI = { text: '', seed: 1, last: null, trackId: null };
+  const AI_IDEAS = ['slow and sad', 'fast blues lick', 'happy pop melody', 'jazzy, with approach notes', 'call and response', 'funky and short', 'build to a peak', 'a catchy riff that repeats', 'dreamy and high', 'low and dark'];
+  function aiParse(text) {
+    const t = ' ' + String(text || '').toLowerCase() + ' ';
+    const has = (...w) => w.some((x) => t.indexOf(x) >= 0);
+    const o = { energy: 0, mood: 0, reg: 0, contour: 0, style: '', qa: false, motif: false, space: 0, bars: 0, from: 0, approach: false, peak: false, heard: [] };
+    if (has('very fast', 'shred', 'super fast', 'insane')) { o.energy = 2; o.heard.push('very fast'); }
+    else if (has('fast', 'busy', 'quick', 'energetic', 'driving', 'upbeat', 'up-beat', 'lively', 'intense')) { o.energy = 1; o.heard.push('fast'); }
+    else if (has('slow', 'calm', 'chill', 'relax', 'gentle', 'lazy', 'soft', 'ballad', 'peaceful', 'smooth')) { o.energy = -1; o.heard.push('slow'); }
+    if (has('sad', 'dark', 'melanch', 'lonely', 'moody', 'emotional', 'cry', 'heartbreak', 'bitter', 'blue ')) { o.mood = -1; o.heard.push('sad'); }
+    else if (has('happy', 'bright', 'joy', 'uplift', 'cheer', 'hopeful', 'sunny', 'fun ', 'positive', 'playful')) { o.mood = 1; o.heard.push('happy'); }
+    if (has('dreamy', 'floating', 'airy')) { o.reg = 1; o.energy = Math.min(o.energy, -1); o.heard.push('dreamy'); }
+    if (has('high', 'soar', 'scream', 'sky')) { o.reg = 1; o.heard.push('high'); }
+    else if (has('low', 'deep', 'bass', 'heavy')) { o.reg = -1; o.heard.push('low'); }
+    if (has('ends high', 'end high', 'rising', 'climb', 'goes up', 'ascend', 'upward')) { o.contour = 1; o.heard.push('rising'); }
+    else if (has('falling', 'descend', 'ends low', 'end low', 'goes down', 'downward', 'settle')) { o.contour = -1; o.heard.push('falling'); }
+    if (has('build', 'peak', 'climax', 'story', 'whole solo', 'grow')) { o.peak = true; o.heard.push('builds to a peak'); }
+    const styles = [['blues', ['blues', 'bluesy']], ['jazz', ['jazz', 'jazzy', 'bebop', 'swing']], ['rock', ['rock', 'metal', 'hard']], ['country', ['country', 'folk', 'bluegrass']], ['funk', ['funk', 'funky', 'groov']], ['pop', ['pop', 'catchy', 'sing', 'vocal', 'j-pop', 'k-pop', 'anime']], ['latin', ['latin', 'bossa', 'samba']]];
+    for (const [st, ws] of styles) if (has.apply(null, ws)) { o.style = st; o.heard.push(st); break; }
+    if (has('call and response', 'call & response', 'question', 'answer', 'conversation')) { o.qa = true; o.heard.push('question and answer'); }
+    if (has('repeat', 'motif', 'riff', 'hook', 'catchy', 'memorable')) { o.motif = true; o.heard.push('a motif that repeats'); }
+    if (has('space', 'sparse', 'breath', 'rests', 'minimal', 'simple', 'few notes', 'easy')) { o.space = 1; o.heard.push('lots of space'); }
+    else if (has('lots of notes', 'dense', 'non-stop', 'nonstop', 'flurry')) { o.space = -1; o.energy = Math.max(o.energy, 1); o.heard.push('dense'); }
+    if (has('approach', 'chromatic', 'outside')) { o.approach = true; o.heard.push('approach notes'); }
+    if (o.style === 'jazz') o.approach = true;
+    if (o.style === 'funk') o.energy = Math.max(o.energy, 0);
+    const words = { one: 1, two: 2, three: 3, four: 4, six: 6, eight: 8, twelve: 12 };
+    const mb = /(\d+|one|two|three|four|six|eight|twelve)\s*-?\s*bars?/.exec(t);
+    if (mb) { o.bars = words[mb[1]] || +mb[1]; o.heard.push(o.bars + (o.bars === 1 ? ' bar' : ' bars')); }
+    const mf = /(?:from|at|on|starting (?:at|on)?)\s*bar\s*(\d+)/.exec(t);
+    if (mf) { o.from = Math.max(0, +mf[1] - 1); o.heard.push('from bar ' + mf[1]); }
+    if (has('whole', 'entire', 'all of it', 'full')) o.all = true;
+    return o;
+  }
+  // rhythms for one 4-beat bar, in 8ths: [start, length]
+  const AI_RH = {
+    sparse: [[[0, 4], [4, 4]], [[0, 3], [3, 5]], [[0, 2], [4, 4]], [[2, 2], [4, 4]], [[0, 6]], [[1, 3], [4, 4]]],
+    medium: [[[0, 2], [2, 1], [3, 1], [4, 4]], [[0, 1], [1, 1], [2, 2], [4, 2], [6, 2]], [[0, 2], [2, 2], [4, 1], [5, 1], [6, 2]], [[1, 1], [2, 1], [3, 1], [4, 4]], [[0, 1], [1, 2], [3, 1], [4, 4]], [[0, 2], [2, 1], [3, 1], [4, 2], [6, 2]]],
+    busy: [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 1], [3, 1], [4, 2], [6, 1], [7, 1]], [[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 1], [7, 1]]],
+    funk: [[[0, 1], [3, 1], [5, 1], [6, 1]], [[1, 1], [2, 1], [4, 1], [7, 1]], [[0, 1], [2, 1], [3, 1], [6, 2]]],
+  };
+  const AI_DEG = { 0: 'root', 1: '♭9', 2: '9th', 3: 'minor 3rd', 4: '3rd', 5: '4th', 6: '♭5', 7: '5th', 8: '♯5', 9: '6th', 10: '7th', 11: 'major 7th' };
+  function aiImprovise(text, seed) {
+    const o = aiParse(text);
+    const bars = imBars();
+    if (!bars.length) return null;
+    let rs = (seed * 9301 + 49297) % 233280 || 7;
+    const rnd = () => { rs = (rs * 9301 + 49297) % 233280; return rs / 233280; };
+    const pick = (a) => a[Math.floor(rnd() * a.length)];
+    const from = Math.min(o.from, bars.length - 1);
+    const count = Math.max(1, Math.min(bars.length - from, o.bars || (o.all || o.peak ? bars.length - from : Math.min(4, bars.length - from))));
+    const span = bars.slice(from, from + count);
+    let scale = imScaleMidis();
+    if (o.style === 'blues' && !scale.some((m) => m % 12 === (IM.key + 6) % 12)) scale = scale.concat(scale.filter((m) => m % 12 === (IM.key + 7) % 12).map((m) => m - 1)).sort((a, b) => a - b);
+    let center = 66 + o.reg * 7 + (o.mood < 0 ? -2 : o.mood > 0 ? 2 : 0);
+    const lo = center - 9, hi = center + 10;
+    let inRange = scale.filter((m) => m >= lo && m <= hi);
+    if (inRange.length < 5) inRange = scale.slice();
+    const near = (list, m) => (list.length ? list : inRange).reduce((b, x) => (Math.abs(x - m) < Math.abs(b - m) ? x : b), (list.length ? list : inRange)[0]);
+    const g = IM.grid / 2;   // 8ths to steps
+    const notes = [], expl = [];
+    let motif = null, prevEnd = near(inRange, center);
+    const nm = (m) => imNames()[m % 12];
+    span.forEach((b, k) => {
+      const tones = b.tones.map((t) => t.pc), root = b.tones[0].pc;
+      const toneMidis = inRange.filter((m) => tones.includes(m % 12));
+      const bars8 = Math.round(b.steps / g);   // the bar in 8ths
+      // what this bar does
+      const prog = count > 1 ? k / (count - 1) : 0;
+      let role = (o.qa || !o.motif) ? (k % 2 === 0 ? 'q' : 'a') : 'm';
+      if (o.space > 0 && k % 2 === 1) role = 'rest';
+      if (o.peak) role = prog < 0.34 ? 'low' : prog < 0.7 ? 'climb' : k === count - 1 ? 'home' : 'peak';
+      if (k === count - 1 && role !== 'rest' && !o.peak && count > 1) role = o.contour > 0 ? 'q' : 'a';
+      if (role === 'rest' && k === count - 1) role = 'a';
+      let dens = o.energy >= 1 ? 'busy' : o.energy < 0 ? 'sparse' : 'medium';
+      if (o.style === 'funk') dens = 'funk';
+      if (role === 'low') dens = 'sparse'; else if (role === 'climb') dens = 'medium'; else if (role === 'peak') dens = 'busy';
+      if (role === 'rest') { expl.push({ bar: from + k, chord: b.name, text: 'Rest. Space lets the last phrase sink in, and makes the next one land harder.' }); return; }
+      // the rhythm: a motif keeps the rhythm of the first bar
+      let rh = (o.motif && motif) ? motif.rh : pick(AI_RH[dens]);
+      if (o.energy >= 2 && IM.grid === 4) rh = [].concat(...rh.map(([s, l]) => (l === 1 ? [[s, 0.5], [s + 0.5, 0.5]] : [[s, l]])));
+      rh = rh.filter(([s]) => s < bars8);
+      // the shape: where this bar starts and where it should end
+      let dir = role === 'q' ? 1 : role === 'a' ? -1 : role === 'climb' ? 1 : role === 'peak' ? 1 : role === 'home' ? -1 : (rnd() < 0.5 ? 1 : -1);
+      if (o.contour && (role === 'm' || k === count - 1)) dir = o.contour;
+      let local = center + o.contour * 3 * (prog - 0.5) * 2;
+      if (role === 'low') local = center - 5; else if (role === 'climb') local = center + 2; else if (role === 'peak') local = center + 7;
+      const startT = toneMidis.length ? near(toneMidis, k ? (prevEnd + local) / 2 : local) : near(inRange, local);
+      // the target at the end: answers come home (root or 3rd), questions stop on an unsettled chord tone (5th or 3rd, higher)
+      const homeList = inRange.filter((m) => m % 12 === root || m % 12 === (o.mood < 0 ? (root + 3) % 12 : root));
+      const qList = inRange.filter((m) => tones.includes(m % 12) && m % 12 !== root);
+      let target = role === 'a' || role === 'home' ? near(homeList.length ? homeList : toneMidis, startT - 3) : near(qList.length ? qList : toneMidis, startT + 4 * dir);
+      if (role === 'm' && motif) target = null;
+      const n = rh.length;
+      let cur = startT, line = [];
+      if (o.motif && motif) {
+        // repeat the motif, or move it a scale step (a sequence)
+        const shift = k % 2 === 1 ? 0 : (o.contour >= 0 ? 1 : -1) * (k / 2);
+        line = motif.idx.map((ix) => inRange[Math.max(0, Math.min(inRange.length - 1, ix + shift))]);
+      } else {
+        for (let i = 0; i < n; i++) {
+          if (i === 0) { line.push(cur); continue; }
+          if (i === n - 1 && target) { line.push(target); break; }
+          const ix = inRange.indexOf(near(inRange, cur));
+          let step = dir * (rnd() < 0.75 ? 1 : 2);
+          if (o.style === 'jazz' && rnd() < 0.35) step = dir * 2;
+          if ((o.style === 'rock' || o.style === 'blues') && rnd() < 0.2) step = 0;
+          if (rnd() < 0.18) step = -step;   // a turn, so it is not a plain scale run
+          cur = inRange[Math.max(0, Math.min(inRange.length - 1, ix + step))];
+          line.push(cur);
+        }
+        if (o.motif && !motif) motif = { rh, idx: line.map((m) => inRange.indexOf(near(inRange, m))) };
+      }
+      // approach notes: a half step below (or above) the last chord tone
+      let appr = false;
+      if (o.approach && line.length >= 2 && rh.length >= 2) {
+        const last = line[line.length - 1];
+        line[line.length - 2] = last + (rnd() < 0.7 ? -1 : 1);
+        appr = true;
+      }
+      rh.forEach(([s, l], i) => {
+        const m = line[i];
+        if (m === undefined) return;
+        const len = Math.max(1, Math.round(l * g)), st = b.start + Math.round(s * g);
+        notes.push({ step: st, len: o.style === 'funk' ? Math.max(1, Math.round(0.6 * g)) : Math.min(len, b.start + b.steps - st), midi: m, v: i === 0 ? 0.95 : s % 2 === 0 ? 0.85 : 0.72 });
+      });
+      if (o.motif && !motif) motif = { rh, idx: line.map((m) => inRange.indexOf(near(inRange, m))) };
+      const first = line[0], last = line[Math.min(line.length, rh.length) - 1];
+      prevEnd = last;
+      const lastDeg = AI_DEG[((last % 12) - root + 12) % 12], firstDeg = AI_DEG[((first % 12) - root + 12) % 12];
+      const isTone = (m) => tones.includes(m % 12);
+      const what = { q: 'Asks a question', a: 'Answers and comes home', m: k === 0 ? 'States the motif' : k % 2 ? 'Repeats the motif, so it sticks' : 'Moves the motif to new notes (a sequence)', low: 'Starts low and calm', climb: 'Climbs and gets busier', peak: 'The peak: highest and busiest', home: 'Comes back down and lands home' }[role] || 'A phrase';
+      const rhw = { sparse: 'long notes', medium: 'a mix of quarters and 8ths', busy: 'a run of 8ths', funk: 'short, choppy notes off the beat' }[dens];
+      expl.push({ bar: from + k, chord: b.name, text: `${what}: ${rhw}, from ${nm(first)}${isTone(first) ? ' (the ' + firstDeg + ' of ' + b.name + ')' : ''} ${last > first ? 'up' : last < first ? 'down' : 'and back'} to ${nm(last)}${isTone(last) ? ', the ' + lastDeg + ' of ' + b.name : ''}.${appr ? ' The note before it is a half step away: an approach note that slides in.' : ''}${role === 'q' && isTone(last) && last % 12 !== root ? ' Stopping on a note that is not the root leaves it unfinished.' : ''}${(role === 'a' || role === 'home') && last % 12 === root ? ' The root sounds settled, like the end of a sentence.' : ''}` });
+    });
+    notes.sort((a, b) => a.step - b.step || b.midi - a.midi);
+    const out = { o, notes, expl, from, count, span };
+    out.tips = aiTips(o, out);
+    return out;
+  }
+  function aiTips(o, r) {
+    const tips = [];
+    if (r.expl.length > 1) tips.push('Make it yours: keep the rhythm of the first bar and change two of its notes.');
+    if (o.mood < 0) tips.push('For more sadness, hold the minor 3rd (' + imNames()[(IM.key + 3) % 12] + ') longer, or end a phrase on it.');
+    if (o.mood > 0) tips.push('Bright melodies love the 3rd and the 6th of the key: try ending a bar on ' + imNames()[(IM.key + 4) % 12] + ' if the scale has it.');
+    if (o.energy >= 1) tips.push('Fast lines need a landing: put a long note on beat 1 of the next bar so the ear can catch up.');
+    if (o.energy < 0) tips.push('Slow melodies live on expression: on guitar, add a slide into the long notes or a little vibrato.');
+    if (!o.qa && !o.motif && !o.peak) tips.push('Try adding “question and answer”, “repeat the riff” or “build to a peak” to your description.');
+    tips.push('Press Play, then open the Lessons tab to learn the idea behind each bar.');
+    return tips.slice(0, 4);
+  }
+  // put it into a new track (or replace the last idea when you ask for another take)
+  function aiWrite(r) {
+    let i = IM.tracks.findIndex((t) => t.id === AI.trackId);
+    const name = 'Idea: ' + (AI.text.trim().split(/\s+/).slice(0, 3).join(' ') || 'improvised');
+    if (i < 0) {
+      if (IM.tracks.length >= IM_TRACK_MAX) { i = IM.cur; }
+      else { IM.tracks.push(imNewTrack('melody', name)); i = IM.tracks.length - 1; }
+    }
+    const tr = IM.tracks[i];
+    tr.undo.push(JSON.stringify(tr.notes)); tr.redo = [];
+    tr.notes = r.notes.map((n) => Object.assign({}, n));
+    tr.name = name.slice(0, 24); tr.mute = false;
+    AI.trackId = tr.id;
+    IM.cur = i; IM.selIds = new Set();
+    IM.cursor = imBars()[r.from] ? imBars()[r.from].start : 0;
+    imSave();
+  }
+  function renderAi() {
+    const box = $('imAi');
+    if (!box) return;
+    const r = AI.last;
+    const heard = r ? (r.o.heard.length ? r.o.heard.join(' · ') : 'no special words, so a question-and-answer idea') : '';
+    box.innerHTML = `<p class="imai-desc">Describe an idea in your own words. The Studio writes it into a new track over your backing, then explains every bar so you can learn from it and change it.</p>`
+      + `<div class="imai-row"><input type="text" id="imAiText" maxlength="160" value="${esc(AI.text).replace(/"/g, '&quot;')}" placeholder="e.g. a slow, sad melody that ends high" aria-label="Describe the idea" autocomplete="off"><button type="button" class="tapbtn strong" data-imai="go">Improvise</button>${r ? '<button type="button" class="tapbtn key" data-imai="again">Another take</button>' : ''}</div>`
+      + `<div class="imai-ideas"><span>Try:</span>${AI_IDEAS.map((x) => `<button type="button" class="tapbtn lssmall" data-imaiidea="${esc(x)}">${esc(x)}</button>`).join('')}</div>`
+      + (r ? `<div class="imai-out"><p class="imai-heard"><b>I heard:</b> ${esc(heard)}. <b>I wrote:</b> ${r.count} ${r.count === 1 ? 'bar' : 'bars'} from bar ${r.from + 1}, in ${esc(imNames()[IM.key] + ' ' + IM.scale.toLowerCase())}, as the track “${esc((IM.tracks.find((t) => t.id === AI.trackId) || { name: '' }).name)}”.</p>`
+        + `<div class="imai-acts"><button type="button" class="play" data-imai="play">${IMP.on ? ICON.stopf + ' Stop' : ICON.playf + ' Play it'}</button>${AI.trackId ? '<button type="button" class="tapbtn key" data-imai="keep" title="Keep this track; the next idea goes into a new one">Keep this idea</button>' : ''}<span>A new idea replaces this one (Undo brings it back) until you press Keep. Your other tracks play along; mute them on their tabs to hear it alone.</span></div>`
+        + `<ol class="imai-bars">${r.expl.map((x) => `<li><span>Bar ${x.bar + 1} · ${esc(x.chord)}</span>${esc(x.text)}</li>`).join('')}</ol>`
+        + `<details class="imai-teach"><summary>Teach me the ideas behind it</summary><ul>${r.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p>Words you can use: slow, fast, sad, happy, high, low, dreamy, rising, falling, blues, jazz, rock, country, funk, pop, question and answer, repeat the riff, lots of space, approach notes, build to a peak, 2 bars, from bar 5.</p></details></div>` : '')
+      + `<p class="imai-note">The improviser runs inside the site from the words you type and the lessons’ rules; nothing you write is sent anywhere.</p>`;
+  }
+  function aiGo(again) {
+    const inp = $('imAiText');
+    if (inp) AI.text = inp.value;
+    if (!AI.text.trim()) { AI.text = pickIdea(); }
+    AI.seed = again ? AI.seed + 1 : Math.floor(Math.random() * 100000) + 1;
+    AI.again = !!again;
+    imStop();
+    const r = aiImprovise(AI.text, AI.seed);
+    if (!r || !r.notes.length) { say('Pick a backing with chords first.'); return; }
+    AI.last = r;
+    aiWrite(r);
+    renderImprov();
+    say('Improvised ' + r.notes.length + ' notes into “' + imTrack().name + '”. Press Play it to hear them.');
+  }
+  const pickIdea = () => AI_IDEAS[Math.floor(Math.random() * AI_IDEAS.length)];
+  function aiClick(t) {
+    const idea = t.closest('[data-imaiidea]');
+    if (idea) { AI.text = idea.getAttribute('data-imaiidea'); const inp = $('imAiText'); if (inp) inp.value = AI.text; aiGo(false); return true; }
+    const b = t.closest('[data-imai]');
+    if (!b) return false;
+    const a = b.getAttribute('data-imai');
+    if (a === 'go') aiGo(false);
+    else if (a === 'again') aiGo(true);
+    else if (a === 'play') { imPlay(); renderAi(); }
+    else if (a === 'keep') { const tr = IM.tracks.find((x) => x.id === AI.trackId); AI.trackId = null; renderAi(); say('Kept “' + (tr ? tr.name : 'the idea') + '”. Your next idea goes into a new track.'); }
+    return true;
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 'imAiText') { e.preventDefault(); aiGo(false); } });
+  document.addEventListener('input', (e) => { if (e.target && e.target.id === 'imAiText') AI.text = e.target.value; });
   /* ----- the whole panel ----- */
   function renderImprov() {
     const box = $('imCtl');
@@ -9387,7 +10209,6 @@ if (typeof module !== 'undefined') {
     $('imKey').innerHTML = options(IM_KEYNAMES.map((n, i) => [i, n]), IM.key);
     $('imScale').innerHTML = options(IM_SCALES.map((s) => [s[0], s[0]]), IM.scale);
     $('imBacking').innerHTML = options(bk, IM.backing);
-    $('imBpm').value = IM.bpm;
     seg('imGrid', 'imgrid', [['2', '8ths'], ['4', '16ths']], String(IM.grid));
     seg('imStyle', 'imstyle', [['strum', 'Strum'], ['hold', 'Pad']].concat(IM.backing === 'mine' ? [['mine', 'My pattern']] : []).concat([['off', 'Off']]), IM.style === 'mine' && IM.backing !== 'mine' ? 'strum' : IM.style);
     const mb = $('imMine');
@@ -9407,11 +10228,18 @@ if (typeof module !== 'undefined') {
     const lb = $('imLesson');
     if (lb) { lb.hidden = !IM.lesson; lb.innerHTML = IM.lesson ? `<div><b>${esc(IM.lesson.t)}</b> ${esc(IM.lesson.task)}</div>${IM.limit ? '<button type="button" class="tapbtn" data-imlesson="all">Show all notes</button>' : ''}<button type="button" class="tapbtn" data-imlesson="close">Done</button>` : ''; }
     const rp = $('imReps'); if (rp) rp.innerHTML = options([[1, 'Once'], [2, 'Twice'], [3, '3 times'], [4, '4 times']], IM.reps || 1);
+    renderImTracks();
+    renderAi();
+    const sgb = $('imSuggest');
+    if (sgb) sgb.textContent = imSuggestLabel();
+    const nl = $('imNeckLbl');
+    if (nl) nl.textContent = imTrack().kind === 'bass' ? 'On the neck (bass notes shown an octave up, where a guitar plays them)' : 'On the neck';
+    paintTempo();
     renderImForms();
     renderImRoll();
     renderImNeck();
     const tab = $('imTab');
-    if (tab) tab.textContent = imTab() || 'Your solo will appear here as tab once it has notes.';
+    if (tab) tab.textContent = imTab() || 'This track will appear here as tab once it has notes.';
     const sum = $('imSum');
     if (sum) {
       const bars = imBars();
@@ -9444,16 +10272,17 @@ if (typeof module !== 'undefined') {
     const k = a && a.key ? a.key : { tonic: S.hk, mode: S.hm === 'minor' ? 'minor' : 'major' };
     imStop();
     const keepNotes = IM.backing === 'mine';
-    Object.assign(IM, { backing: 'mine', reps: 1, key: k.tonic, scale: k.mode === 'minor' ? 'Natural minor (Aeolian)' : 'Major (Ionian)', bpm: Math.round(P.bpm * P.speed), style: 'mine', limit: null, lesson: null });
+    Object.assign(IM, { backing: 'mine', reps: 1, key: k.tonic, scale: k.mode === 'minor' ? 'Natural minor (Aeolian)' : 'Major (Ionian)', style: 'mine', limit: null, lesson: null });
     if (!keepNotes) { IM.undo.push(JSON.stringify(IM.notes)); IM.notes = []; IM.selIds = new Set(); IM.cursor = 0; }
     imSave();
     renderImprov();
-    if (!quiet) say('The Studio now plays your progression (' + P.slots.map((s) => s.name).join(' ') + ') in ' + imNames()[k.tonic] + ' ' + k.mode + ', at ' + IM.bpm + ' BPM with your strumming pattern.');
+    if (!quiet) say('The Studio now plays your progression (' + P.slots.map((s) => s.name).join(' ') + ') in ' + imNames()[k.tonic] + ' ' + k.mode + ', at the song tempo (' + P.bpm + ' BPM) with your strumming pattern.');
     return true;
   }
   function imLoad(s) {
     imStop();
-    Object.assign(IM, { key: s.key, scale: s.scale, backing: s.backing, seventh: s.seventh !== false, style: s.style || 'strum', grid: s.grid === 4 ? 4 : 2, bpm: s.bpm || 92, notes: (s.notes || []).map((n) => Object.assign({}, n)), name: s.name || '', limit: s.limit || null, chromatic: !!s.chromatic, sel: -1 });
+    Object.assign(IM, { key: s.key, scale: s.scale, backing: s.backing, seventh: s.seventh !== false, style: s.style || 'strum', grid: s.grid === 4 ? 4 : 2, bpm: s.bpm || IM.bpm, name: s.name || '', limit: s.limit || null, chromatic: !!s.chromatic, sel: -1 });
+    if (Array.isArray(s.tracks) && s.tracks.length) { IM.tracks = imTracksFrom(s.tracks); IM.cur = 0; } else { imMelodyTrack(); IM.notes = imCleanNotes(s.notes); }
     if (IM.len > 8) IM.len = 2;
     imSave();
     renderImprov();
@@ -9561,10 +10390,260 @@ if (typeof module !== 'undefined') {
         'Em (iii): B, G and E outline Em. G♯ at the end is a chromatic approach that pulls hard into A.',
         'Am (vi): A held, the root of the minor chord. Landing on vi instead of I gives the bittersweet, "not finished" sound of the royal road.'] },
   ];
+  /* ==================== Lessons: music theory basics and improvising, every idea with an example you can hear and watch ==================== */
+  // a note in a demo: step (8ths), length, pitch, and optionally where it is played (s, f) and what to say while it sounds
+  const LN = (step, len, midi, say, s, f) => { const n = { step, len, midi }; if (say) n.say = say; if (Number.isInteger(s)) { n.s = s; n.f = f; } return n; };
+  const LB = (bar, st, len, midi, say) => LN(bar * 8 + st, len, midi, say);
+  // a chord shape as notes that sound together (strummed a little, low to high)
+  const LCH = (step, len, frets, say) => frets.map((f, s) => (f < 0 ? null : Object.assign(LN(step, len, OPEN[s] + f, s === frets.findIndex((x) => x >= 0) ? say : '', s, f), { off: s * 0.025 }))).filter(Boolean);
+  const keyNameOf = (k) => ([1, 3, 6, 8, 10].includes(k) ? FLAT_NAMES : SHARP_NAMES)[k];
+  // the backing for a demo: a common progression in a key (one chord per bar), like the Studio's
+  function ldChords(prog, key, seventh, bars) {
+    const d = COMMON_PROGS.find((x) => x.id === prog);
+    if (!d) return [];
+    const list = progChords(d, keyNameOf(key), seventh || d.id === 'blues').map((c) => { let sh = null; try { sh = chordShapes(c.tones, 4).best; } catch (e) {} return { name: c.name, tones: c.tones, beats: 4, frets: sh ? sh.frets.slice() : null }; });
+    const out = [];
+    while (out.length < (bars || list.length)) out.push(list[out.length % list.length]);
+    return out;
+  }
+  const LT_BLUES = () => ldChords('blues', 9, true, 4);
+  const LT_THEORY = [
+    { id: 't1', t: '1. The twelve notes', b: '<p>Music uses just <b>12 notes</b>, then they repeat. On a guitar every fret is the next note. The letters A B C D E F G are the <b>natural</b> notes; between most of them sits one more note, called a <b>sharp</b> (♯, one fret up) or a <b>flat</b> (♭, one fret down). <b>B–C</b> and <b>E–F</b> have nothing in between.</p><p>Twelve frets up you reach the same note again, an <b>octave</b> higher: that is why the neck has the double dot at fret 12.</p>',
+      demo: () => ({ bpm: 120, title: 'Up the A string, fret by fret', notes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((f, i) => LN(i, f === 12 ? 4 : 1, 45 + f, f === 12 ? 'A again: an octave higher' : SHARP_NAMES[(9 + f) % 12].replace('#', '♯') + (f ? '' : ' (open string)'), 1, f)),
+        bars: ['Open A, then every fret is the next note: A, A♯, B, C, C♯, D, D♯, E…', '…F, F♯, G, G♯ and A again at fret 12, the octave.'] }),
+      go: ['fretboard', 'e9', 'See all 12 notes on the neck'] },
+    { id: 't2', t: '2. Half steps and whole steps', b: '<p>The distance between notes is counted in <b>steps</b>. One fret is a <b>half step</b> (a semitone), two frets are a <b>whole step</b> (a tone). Scales and chords are just patterns of half and whole steps, which is why the same shape works in every key.</p>',
+      demo: () => ({ bpm: 76, title: 'One fret, then two frets', notes: [LN(0, 2, 48, 'C', 1, 3), LN(2, 2, 49, 'C♯: one fret = a half step', 1, 4), LN(6, 2, 48, 'C', 1, 3), LN(8, 2, 50, 'D: two frets = a whole step', 1, 5), LN(12, 2, 52, 'E', 1, 7), LN(14, 2, 53, 'F: E to F is only a half step', 1, 8)],
+        bars: ['C to C♯: one fret, a half step.', 'C to D: two frets, a whole step. E to F: a half step, with no note between them.'] }),
+      go: ['fretboard', 'e9', 'Open the chromatic scale'] },
+    { id: 't3', t: '3. The major scale', b: '<p>The major scale is the pattern <b>whole, whole, half, whole, whole, whole, half</b> (W W H W W W H). Start it on C and you get C D E F G A B C, the white keys of a piano. Start it on any note and you get that note’s major scale.</p><p>Each note has a number, its <b>degree</b>: C is 1, D is 2, E is 3… Chords and melodies are described with these numbers.</p>',
+      demo: () => ({ bpm: 92, title: 'C major, one octave up and back', notes: [[48, 1, 3, '1 · C'], [50, 1, 5, '2 · D: whole step'], [52, 2, 2, '3 · E: whole step'], [53, 2, 3, '4 · F: half step'], [55, 2, 5, '5 · G: whole step'], [57, 3, 2, '6 · A: whole step'], [59, 3, 4, '7 · B: whole step'], [60, 3, 5, '8 · C: half step, home']].map((x, i) => LN(i, i === 7 ? 4 : 1, x[0], x[3], x[1], x[2]))
+        .concat([[59, 3, 4, '7'], [57, 3, 2, '6'], [55, 2, 5, '5'], [53, 2, 3, '4'], [52, 2, 2, '3'], [50, 1, 5, '2'], [48, 1, 3, '1 · home']].map((x, i) => LN(12 + i, i === 6 ? 4 : 1, x[0], x[3], x[1], x[2]))),
+        bars: ['Up: W W H W W W H.', 'Down again to C, the home note (1).'] }),
+      go: ['fretboard', 'e0', 'Open the major scale'] },
+    { id: 't4', t: '4. Chords: notes stacked in thirds', b: '<p>A <b>chord</b> is three or more notes played together. The basic chord, a <b>triad</b>, takes every other note of the scale: <b>1, 3 and 5</b>. In C that is C, E and G. Every C chord shape on the guitar is just those three notes, repeated on different strings.</p>',
+      demo: () => ({ bpm: 80, title: 'C, E and G, then all together', notes: [LN(0, 2, 48, '1 · C, the root', 1, 3), LN(2, 2, 52, '3 · E, the 3rd', 2, 2), LN(4, 2, 55, '5 · G, the 5th', 3, 0)].concat(LCH(8, 8, [-1, 3, 2, 0, 1, 0], 'Together: the C chord (C E G C E)')),
+        bars: ['One by one: the root, the 3rd and the 5th.', 'All together: an open C chord is C, E, G, C and E.'] }),
+      go: ['keys', null, 'See the chords of C'] },
+    { id: 't5', t: '5. Major or minor: one fret', b: '<p>Move the <b>3rd</b> of a chord down one fret and a <b>major</b> chord becomes <b>minor</b>. That single note decides whether a chord sounds bright or sad. C major is C E G; C minor is C E♭ G.</p>',
+      demo: () => ({ bpm: 80, title: 'C major, then C minor', notes: [LN(0, 1, 48, 'C', 1, 3), LN(1, 1, 52, 'E: the major 3rd', 2, 2), LN(2, 2, 55, 'G', 3, 0)].concat(LCH(4, 4, [-1, 3, 2, 0, 1, 0], 'C major: bright')).concat([LN(8, 1, 48, 'C', 1, 3), LN(9, 1, 51, 'E♭: the minor 3rd, one fret lower', 2, 1), LN(10, 2, 55, 'G', 3, 0)]).concat(LCH(12, 4, [-1, 3, 1, 0, 1, -1], 'C minor: darker')),
+        bars: ['C major: the 3rd is E.', 'C minor: the 3rd drops one fret to E♭.'] }),
+      go: ['keys', null, 'Compare major and minor keys'] },
+    { id: 't6', t: '6. Chords in a key: I, IV, V and vi', b: '<p>Build a triad on every note of the major scale and you get the <b>chords of the key</b>, numbered with Roman numerals: big for major (I, IV, V), small for minor (ii, iii, vi). In C, <b>I</b> is C (home), <b>IV</b> is F, <b>V</b> is G (it wants to go home) and <b>vi</b> is Am (the sad one). Thousands of songs use only these four.</p>',
+      demo: () => ({ bpm: 92, title: 'I – V – vi – IV in C', notes: LCH(0, 8, [-1, 3, 2, 0, 1, 0], 'I · C: home').concat(LCH(8, 8, [3, 2, 0, 0, 0, 3], 'V · G: tension, wants to go home')).concat(LCH(16, 8, [-1, 0, 2, 2, 1, 0], 'vi · Am: the sad relative')).concat(LCH(24, 8, [-1, -1, 3, 2, 1, 1], 'IV · F: open and hopeful')),
+        bars: ['I: C, home.', 'V: G, tension.', 'vi: Am, the minor chord of the key.', 'IV: F, and back to the start.'] }),
+      go: ['progression', null, 'Build a progression'] },
+    { id: 't7', t: '7. The pentatonic box', b: '<p>The <b>pentatonic</b> scale has just 5 notes and none of them clash, which is why most guitarists learn to solo with it first. The <b>A minor pentatonic</b> is A C D E G; at the 5th fret it fits in one hand position, the famous “box”.</p>',
+      demo: () => ({ bpm: 104, root: 9, title: 'A minor pentatonic, 5th position', chords: [0, 1, 2, 3].map(() => ({ name: 'Am', tones: [{ name: 'A', pc: 9, label: '1' }, { name: 'C', pc: 0, label: 'b3' }, { name: 'E', pc: 4, label: '5' }], beats: 4, frets: [5, 7, 7, 5, 5, 5] })),
+        notes: (() => { const up = [[0, 5, 'A · 1'], [0, 8, 'C · ♭3'], [1, 5, 'D · 4'], [1, 7, 'E · 5'], [2, 5, 'G · ♭7'], [2, 7, 'A · 1'], [3, 5, 'C · ♭3'], [3, 7, 'D · 4'], [4, 5, 'E · 5'], [4, 8, 'G · ♭7'], [5, 5, 'A · 1'], [5, 8, 'C · ♭3']]; const seq = up.concat(up.slice(0, -1).reverse()); return seq.map((x, i) => LN(i, i === seq.length - 1 ? 4 : 1, OPEN[x[0]] + x[1], x[2], x[0], x[1])); })(),
+        bars: ['Up the box: two notes on every string.', 'And back down to A, the root.', '', ''] }),
+      go: ['fretboard', 'e5', 'Open the minor pentatonic'] },
+    { id: 't8', t: '8. Beats and rhythm', b: '<p>Music moves on a steady <b>beat</b>, usually counted <b>1 2 3 4</b> (one bar). Split each beat in two and you get <b>8th notes</b>, counted <b>1 & 2 & 3 & 4 &</b>. Notes that start on the “&” instead of the number feel <b>syncopated</b>: that is where the groove comes from.</p>',
+      demo: () => ({ bpm: 90, click: true, title: 'Quarters, 8ths, then off the beat', notes: [0, 2, 4, 6].map((s, i) => LN(s, 2, 57, String(i + 1))).concat([0, 1, 2, 3, 4, 5, 6, 7].map((s) => LN(8 + s, 1, 57, s % 2 ? '&' : String(s / 2 + 1)))).concat([LN(16, 1, 57, '1'), LN(17, 2, 60, '& (off the beat)'), LN(19, 1, 57, '& again'), LN(20, 1, 62, '3'), LN(21, 3, 64, '& held over 4')]),
+        bars: ['Quarter notes: one note on every beat, 1 2 3 4.', '8th notes: two per beat, 1 & 2 & 3 & 4 &.', 'Syncopation: notes that start on the “&” push the groove forward.'] }),
+      go: ['progression', null, 'Try strumming patterns'] },
+  ];
+  // examples for the improvising lessons: short and over the same backing as the lesson
+  const LT_IMPROV_DEMO = [
+    () => ({ bpm: 88, chords: LT_BLUES(), title: 'Three notes, a rest, the same idea again', notes: [LB(0, 0, 2, 69, 'A'), LB(0, 2, 1, 72, 'C'), LB(0, 3, 1, 69, 'A'), LB(0, 4, 4, 64, 'E'), LB(2, 0, 2, 69, 'A'), LB(2, 2, 1, 72, 'C'), LB(2, 3, 1, 69, 'A'), LB(2, 4, 4, 64, 'E'), LB(3, 2, 1, 72, 'C'), LB(3, 3, 1, 69, 'A'), LB(3, 4, 4, 69, 'A: the root')],
+      bars: ['A short idea with only A, C and E.', 'A whole bar of rest: let it breathe.', 'The same idea again: repeating makes it a solo.', 'A small ending that lands on A.'] }),
+    () => ({ bpm: 88, chords: LT_BLUES(), title: 'Two questions, two answers', notes: [LB(0, 0, 1, 64), LB(0, 1, 1, 67), LB(0, 2, 1, 69), LB(0, 3, 3, 72, 'C: stops up high, unsettled'), LB(1, 0, 1, 72), LB(1, 1, 1, 69), LB(1, 2, 2, 67), LB(1, 4, 4, 69, 'A: comes home'), LB(2, 0, 1, 69), LB(2, 1, 1, 72), LB(2, 2, 2, 74), LB(2, 4, 4, 76, 'E: a higher question'), LB(3, 0, 1, 74), LB(3, 1, 1, 72), LB(3, 2, 2, 67), LB(3, 4, 4, 69, 'A: the answer')],
+      bars: ['Question: rises and stops on C.', 'Answer: falls back to A, the root.', 'A new question, higher, ending on E.', 'Its answer, home on A again.'] }),
+    () => ({ bpm: 88, chords: LT_BLUES(), title: 'One note, different rhythms', notes: [LB(0, 0, 1, 69), LB(0, 1, 2, 69), LB(0, 3, 1, 69), LB(0, 4, 2, 69), LB(1, 0, 1, 69), LB(1, 1, 2, 69), LB(1, 3, 1, 69), LB(1, 4, 2, 69), LB(2, 1, 1, 69, 'off the beat'), LB(2, 3, 1, 69), LB(2, 5, 2, 69), LB(3, 0, 1, 72), LB(3, 1, 2, 69), LB(3, 3, 1, 67), LB(3, 4, 4, 69)],
+      bars: ['A rhythm on one note: short, long, short, long.', 'The same rhythm again: now it is a hook.', 'Moved off the beat: same note, new feel.', 'The first rhythm on other notes: C, A, G, A.'] }),
+    () => ({ bpm: 88, chords: LT_BLUES(), title: 'Play, rest, play, rest', notes: [LB(0, 0, 1, 64), LB(0, 1, 1, 67), LB(0, 2, 2, 69), LB(0, 4, 2, 72), LB(0, 6, 2, 69), LB(2, 0, 1, 72), LB(2, 1, 1, 74), LB(2, 2, 2, 76), LB(2, 4, 4, 74)],
+      bars: ['A phrase.', 'Silence: the listener hears what you played.', 'The next phrase lands harder after the space.', 'Silence again.'] }),
+    () => ({ bpm: 96, chords: ldChords('axis', 0, false, 4), title: 'Every bar starts and ends on a chord tone', notes: [LB(0, 0, 2, 64, 'E: 3rd of C'), LB(0, 2, 2, 62), LB(0, 4, 4, 67, 'G: 5th of C'), LB(1, 0, 2, 67, 'G: root of G'), LB(1, 2, 1, 64), LB(1, 3, 1, 62, 'D: 5th of G'), LB(1, 4, 4, 67), LB(2, 0, 2, 69, 'A: root of Am'), LB(2, 2, 1, 67), LB(2, 3, 1, 64), LB(2, 4, 4, 60, 'C: 3rd of Am'), LB(3, 0, 2, 69, 'A: 3rd of F'), LB(3, 2, 1, 67), LB(3, 4, 4, 72, 'C: 5th of F')],
+      bars: ['C: E (3rd) to G (5th).', 'G: G (root), through E, to D (5th).', 'Am: A (root) down to C (3rd).', 'F: A (3rd) up to C (5th).'] }),
+    () => ({ bpm: 96, chords: ldChords('251', 0, true, 3), title: 'Guide tones: F, F, E', notes: [LB(0, 0, 1, 74), LB(0, 1, 1, 72), LB(0, 2, 1, 69), LB(0, 3, 1, 67), LB(0, 4, 4, 65, 'F: 3rd of Dm7'), LB(1, 0, 6, 65, 'F stays: now the 7th of G7'), LB(1, 6, 1, 67), LB(1, 7, 1, 66), LB(2, 0, 8, 64, 'E: 3rd of Cmaj7')],
+      bars: ['Dm7: down to F, its 3rd.', 'G7: F holds over the change; it is now the 7th.', 'Cmaj7: F falls a half step to E, the 3rd.'] }),
+    () => ({ bpm: 96, chords: ldChords('axis', 0, false, 4), title: 'A half step into every chord', notes: [LB(0, 0, 1, 63, 'D♯ (not in the key)'), LB(0, 1, 3, 64, 'into E, 3rd of C'), LB(0, 4, 2, 67), LB(0, 6, 2, 64), LB(1, 0, 1, 70, 'A♯'), LB(1, 1, 3, 71, 'into B, 3rd of G'), LB(1, 4, 4, 67), LB(2, 0, 1, 68, 'G♯'), LB(2, 1, 3, 69, 'into A, root of Am'), LB(2, 4, 4, 72), LB(3, 0, 1, 66, 'F♯, from above'), LB(3, 1, 3, 65, 'into F, root of F'), LB(3, 4, 4, 69)],
+      bars: ['D♯ slides up into E.', 'A♯ slides up into B.', 'G♯ slides up into A.', 'F♯ slides down into F.'] }),
+    () => ({ bpm: 88, chords: LT_BLUES(), title: 'One motif, four ways', notes: [LB(0, 0, 1, 69), LB(0, 1, 1, 72), LB(0, 2, 2, 74), LB(0, 4, 4, 72, 'the motif'), LB(1, 0, 1, 69), LB(1, 1, 1, 72), LB(1, 2, 2, 74), LB(1, 4, 4, 72, 'repeated'), LB(2, 0, 1, 72), LB(2, 1, 1, 74), LB(2, 2, 2, 76), LB(2, 4, 4, 74, 'one step higher'), LB(3, 1, 1, 69), LB(3, 2, 1, 72), LB(3, 3, 2, 74), LB(3, 5, 3, 69, 'later, with a new ending')],
+      bars: ['The motif: A C D C.', 'Repeat it.', 'Sequence: the same shape one scale step higher.', 'Displace it (half a beat later) and change the ending.'] }),
+    () => ({ bpm: 92, chords: LT_BLUES(), title: 'Low and calm → busy and high → home', notes: [LB(0, 0, 2, 57, 'low'), LB(0, 4, 4, 60), LB(1, 0, 1, 64), LB(1, 1, 1, 67), LB(1, 2, 2, 69), LB(1, 4, 1, 67), LB(1, 5, 1, 64), LB(1, 6, 2, 67), LB(2, 0, 1, 72), LB(2, 1, 1, 74), LB(2, 2, 1, 76), LB(2, 3, 1, 79, 'the peak'), LB(2, 4, 1, 76), LB(2, 5, 1, 74), LB(2, 6, 2, 76), LB(3, 0, 2, 74), LB(3, 2, 2, 72), LB(3, 4, 4, 69, 'home on A')],
+      bars: ['Start low and sparse.', 'Climb and get busier.', 'The peak: highest and busiest.', 'Come back down and land on A.'] }),
+  ];
+  const LD = { id: null, timers: [], out: null, specs: {} };
+  // one hand position for a list of notes (notes that say where they are played keep their place)
+  function ldPositions(notes) {
+    let hand = 5, prev = null;
+    return notes.map((n) => {
+      if (Number.isInteger(n.s)) { prev = { s: n.s, f: n.f }; if (n.f > 0) hand = hand * 0.6 + n.f * 0.4; return prev; }
+      let best = null, bs = Infinity;
+      for (let s = 0; s < 6; s++) {
+        const f = n.midi - OPEN[s];
+        if (f < 0 || f > MAX_FRET) continue;
+        const sc = (f === 0 ? Math.max(0, hand - 3) * 0.8 + 0.4 : Math.abs(f - hand)) + (prev ? Math.abs(s - prev.s) * 0.35 : 0);
+        if (sc < bs) { bs = sc; best = { s, f }; }
+      }
+      if (best && best.f > 0) hand = hand * 0.7 + best.f * 0.3;
+      prev = best;
+      return best;
+    });
+  }
+  function ldDrawNeck(id) {
+    const spec = LD.specs[id];
+    const svg = document.querySelector('[data-ldneck="' + id + '"]');
+    if (!spec || !svg) return;
+    const pos = spec.pos;
+    const seen = new Map();
+    pos.forEach((p, i) => { if (p && !seen.has(p.s + ':' + p.f)) seen.set(p.s + ':' + p.f, { s: p.s, f: p.f, midi: spec.notes[i].midi }); });
+    const places = Array.from(seen.values());
+    const fr = places.map((p) => p.f);
+    let rf = fr.length ? Math.max(0, Math.min.apply(null, fr) - 1) : 0, rt = fr.length ? Math.min(MAX_FRET, Math.max.apply(null, fr) + 1) : 12;
+    if (rt - rf < 6) { rt = Math.min(MAX_FRET, rf + 6); rf = Math.max(0, rt - 6); }
+    // fill the width: show more frets around the notes until the neck reaches the right edge (at a comfortable height)
+    const xa = (f) => (f <= 0 ? 0 : Math.max(0, fx(f - 1) - 6)), xb = (f) => (f >= MAX_FRET ? VBW : fx(f) + 8);
+    const cw = (svg.parentNode && svg.parentNode.clientWidth) || 0;
+    if (cw > 0) {
+      const want = VBH * cw / 250;
+      while (xb(rt) - xa(rf) < want && (rf > 0 || rt < MAX_FRET)) { if (rt < MAX_FRET) rt++; if (xb(rt) - xa(rf) < want && rf > 0) rf--; }
+    }
+    const root = spec.root === undefined ? spec.notes[0].midi % 12 : spec.root;
+    const dots = places.map((p) => ({ s: p.s, f: p.f, note: { pc: p.midi % 12, name: SHARP_NAMES[p.midi % 12].replace('#', '♯'), label: '' }, chordRoot: p.midi % 12 === root }));
+    const x0 = xa(rf), x1 = xb(rt);
+    svg.setAttribute('viewBox', x0.toFixed(1) + ' 0 ' + (x1 - x0).toFixed(1) + ' ' + VBH);
+    svg.style.minWidth = Math.round((x1 - x0) * 0.55) + 'px';
+    svg.setAttribute('data-ldw', String(cw));
+    const keep = S.labels; S.labels = 'note';
+    svg.innerHTML = boardSvg(dots, []);
+    S.labels = keep;
+  }
+  function ldSpec(id) {
+    if (LD.specs[id]) return LD.specs[id];
+    let spec = null;
+    const t = LT_THEORY.find((x) => x.id === id);
+    if (t) spec = t.demo();
+    else if (/^i\d+$/.test(id)) spec = LT_IMPROV_DEMO[+id.slice(1)]();
+    else if (/^x/.test(id)) {
+      const e = IM_EXAMPLES.find((x) => 'x' + x.id === id);
+      if (e) spec = { bpm: e.set.bpm || 92, chords: ldChords(e.set.backing, e.set.key, e.set.seventh, (e.set.reps || 1) * (COMMON_PROGS.find((d) => d.id === e.set.backing) || { steps: [] }).steps.length), notes: e.notes.map((n) => Object.assign({}, n)), bars: e.bars, root: e.set.key, title: e.t };
+    }
+    if (!spec) return null;
+    spec.notes.sort((a, b) => a.step - b.step || a.midi - b.midi);
+    spec.pos = ldPositions(spec.notes);
+    const last = spec.notes.reduce((m, n) => Math.max(m, n.step + n.len), 0);
+    spec.barsN = Math.max(spec.chords ? spec.chords.length : 0, Math.ceil(last / 8), (spec.bars || []).filter(Boolean).length);
+    LD.specs[id] = spec;
+    return spec;
+  }
+  function ldDemoHtml(id, opts) {
+    const spec = ldSpec(id);
+    if (!spec) return '';
+    const caps = (spec.bars || []).map((c, i) => (c ? `<li data-ldbar="${i}"><span>${spec.chords && spec.chords[i] ? esc(spec.chords[i].name) : 'Bar ' + (i + 1)}</span>${opts && opts.html ? c : esc(c)}</li>` : '')).join('');
+    return `<div class="ldemo" data-ld="${id}"><div class="ldtop"><button type="button" class="play ldplay" data-ldplay="${id}" aria-pressed="false">${ICON.playf} Play example</button><div class="ldnow" aria-live="polite"><b>${esc(spec.title || 'Example')}</b><span>Press play to hear it and watch the neck.</span></div></div>`
+      + `<div class="neck-scroll ldneckw"><svg class="ldneck" data-ldneck="${id}" role="img" aria-label="The example on the fretboard"></svg></div>`
+      + (caps ? `<ol class="ldbars">${caps}</ol>` : '') + `</div>`;
+  }
+  function ldStop() {
+    LD.timers.forEach(clearTimeout);
+    LD.timers = [];
+    const c = ac;
+    if (LD.out && c) { const o = LD.out; try { o.gain.setTargetAtTime(0.0001, c.currentTime, 0.04); } catch (e) {} setTimeout(() => { try { o.disconnect(); } catch (e) {} }, 500); }
+    LD.out = null;
+    if (LD.id) {
+      const box = document.querySelector('[data-ld="' + LD.id + '"]');
+      if (box) {
+        const b = box.querySelector('[data-ldplay]');
+        if (b) { b.innerHTML = ICON.playf + ' Play example'; b.setAttribute('aria-pressed', 'false'); }
+        qsa(box, '.dot').forEach((d) => d.classList.remove('lit'));
+        qsa(box, '[data-ldbar]').forEach((li) => li.classList.remove('on'));
+        box.classList.remove('playing');
+      }
+    }
+    LD.id = null;
+  }
+  function ldPlay(id) {
+    if (LD.id === id) { ldStop(); return; }
+    ldStop();
+    try { if (PL.on) stopProg(); } catch (e) {}
+    try { if (IMP.on) imStop(); } catch (e) {}
+    const spec = ldSpec(id), c = audio();
+    if (!spec || !c) return;
+    const box = document.querySelector('[data-ld="' + id + '"]');
+    if (!box) return;
+    if (!box.querySelector('.dot')) ldDrawNeck(id);
+    LD.id = id;
+    LD.out = c.createGain(); LD.out.gain.value = 1; LD.out.connect(busNode(c));
+    const out = LD.out, bs = 60 / spec.bpm, sd = bs / 2, t0 = c.currentTime + 0.15, bar = 4 * bs;
+    // the backing, softly, one chord a bar
+    (spec.chords || []).forEach((ch, i) => {
+      if (!ch || !ch.tones) return;
+      let plan = null;
+      try { plan = slotPlan({ name: ch.name, tones: ch.tones, beats: 4, frets: ch.frets }, 'hold', bs, i * 4); } catch (e) { plan = null; }
+      if (plan) plan.notes.forEach((n) => pluckAt(n.midi, t0 + i * bar + n.t, n.dur, { vol: n.vol * 0.4, sustain: true, dest: out, cut: n.cut }));
+    });
+    if (spec.click) for (let b = 0; b < spec.barsN * 4; b++) {
+      const t = t0 + b * bs, o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = b % 4 ? 1000 : 1500; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(b % 4 ? 0.07 : 0.11, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.08);
+    }
+    const now = box.querySelector('.ldnow span');
+    const dotAt = (p) => (p ? box.querySelector('.dot[data-s="' + p.s + '"][data-f="' + p.f + '"]') : null);
+    const later = (ms, fn) => LD.timers.push(setTimeout(() => { if (LD.id === id) fn(); }, Math.max(0, ms)));
+    const lead = (t0 - c.currentTime) * 1000;
+    spec.notes.forEach((n, i) => {
+      const t = t0 + n.step * sd + (n.off || 0), dur = Math.max(0.3, n.len * sd + 0.12);
+      pluckAt(n.midi, t, dur, { vol: 0.32 * (n.v || 0.85), sustain: n.len >= 4, dest: out });
+      const p = spec.pos[i];
+      later(lead + (n.step * sd + (n.off || 0)) * 1000, () => {
+        const d = dotAt(p);
+        if (d) d.classList.add('lit');
+        if (now && (n.say || !n.off)) now.textContent = n.say || SHARP_NAMES[n.midi % 12].replace('#', '♯');
+      });
+      later(lead + (n.step + n.len) * sd * 1000 - 30, () => { const d = dotAt(p); if (d) d.classList.remove('lit'); });
+    });
+    for (let b = 0; b < spec.barsN; b++) later(lead + b * bar * 1000, () => { qsa(box, '[data-ldbar]').forEach((li) => li.classList.toggle('on', +li.getAttribute('data-ldbar') === b)); });
+    const end = spec.barsN * bar;
+    later(lead + end * 1000 + 300, () => { if (now) now.textContent = 'Press play to hear it again.'; ldStop(); });
+    const pb = box.querySelector('[data-ldplay]');
+    if (pb) { pb.innerHTML = ICON.stopf + ' Stop'; pb.setAttribute('aria-pressed', 'true'); }
+    box.classList.add('playing');
+  }
+  function renderLessons() {
+    const th = $('lsnTheory');
+    if (th) th.innerHTML = LT_THEORY.map((l, i) => `<details class="imles lsn"${i === 0 ? ' open' : ''} data-lsn="${l.id}"><summary>${esc(l.t)}</summary><div class="imlesb">${l.b}${ldDemoHtml(l.id)}<div class="lsbtns"><button type="button" class="tapbtn key" data-lgo="${l.go[0]}${l.go[1] ? ':' + l.go[1] : ''}">${esc(l.go[2])} →</button></div></div></details>`).join('');
+    renderImLearn();
+    // draw the necks of the lessons that are open; the others draw when they are opened
+    qsa(document, '#lessonsWrap details[open] [data-ldneck]').forEach((s) => ldDrawNeck(s.getAttribute('data-ldneck')));
+  }
+  function lessonClick(t) {
+    const pl = t.closest('[data-ldplay]');
+    if (pl) { ldPlay(pl.getAttribute('data-ldplay')); return true; }
+    const go = t.closest('[data-lgo]');
+    if (go) {
+      const [tab, ent] = go.getAttribute('data-lgo').split(':');
+      ldStop();
+      if (ent && ENTRIES.some((e) => e.id === ent)) { S.id = ent; S.key = ent === 'e5' ? 9 : 0; S.chord = 'none'; S.pat = 'all'; try { render(); } catch (e) {} }
+      setTab(tab);
+      return true;
+    }
+    return false;
+  }
+  // a new window width: redraw the necks already drawn (not the one playing)
+  let ldResizeT = 0;
+  if (window.addEventListener) window.addEventListener('resize', () => {
+    clearTimeout(ldResizeT);
+    ldResizeT = setTimeout(() => qsa(document, '[data-ldneck][data-ldw]').forEach((svg) => {
+      const id = svg.getAttribute('data-ldneck'), w = (svg.parentNode && svg.parentNode.clientWidth) || 0;
+      if (id !== LD.id && w && Math.abs(w - +svg.getAttribute('data-ldw')) > 40) ldDrawNeck(id);
+    }), 200);
+  });
+  document.addEventListener('toggle', (e) => {
+    const d = e.target;
+    if (!d || !d.open || !d.querySelector || !d.closest || !d.closest('#lessonsWrap')) return;
+    const s = d.querySelector('[data-ldneck]');
+    if (s && !s.querySelector('.dot')) ldDrawNeck(s.getAttribute('data-ldneck'));
+  }, true);
   function imApply(cfg) {
     imStop();
-    Object.assign(IM, { limit: null, chromatic: false, snap: true, reps: 1 }, cfg);
-    IM.notes = (cfg.notes || []).map((n) => Object.assign({}, n));
+    const rest = Object.assign({}, cfg);
+    delete rest.notes; delete rest.tracks;
+    Object.assign(IM, { limit: null, chromatic: false, snap: true, reps: 1 }, rest);
+    // a saved song brings all its tracks; a lesson or an example goes into the melody track
+    if (Array.isArray(cfg.tracks) && cfg.tracks.length) { IM.tracks = imTracksFrom(cfg.tracks); IM.cur = 0; }
+    else { imMelodyTrack(); IM.notes = (cfg.notes || []).map((n) => Object.assign({}, n)); }
     if (cfg.grid === 4) IM.grid = 4; else IM.grid = 2;
     IM.sel = -1;
     IM.selIds = new Set();
@@ -9576,11 +10655,11 @@ if (typeof module !== 'undefined') {
   function renderImLearn() {
     const g = $('imGuide');
     if (g) {
-      g.innerHTML = IM_LESSONS.map((l, i) => `<details class="imles"${i === 0 ? ' open' : ''}><summary>${esc(l.t)}</summary><div class="imlesb">${l.b}<p class="imtask"><b>Try it:</b> ${esc(l.task)}</p><button type="button" class="tapbtn strong" data-imlesson="${i}">Try it in the Studio</button></div></details>`).join('');
+      g.innerHTML = IM_LESSONS.map((l, i) => `<details class="imles lsn"${i === 0 ? ' open' : ''}><summary>${esc(l.t)}</summary><div class="imlesb">${l.b}${ldDemoHtml('i' + i)}<p class="imtask"><b>Your turn:</b> ${esc(l.task)}</p><button type="button" class="tapbtn strong" data-imlesson="${i}">Try it in the Studio</button></div></details>`).join('');
     }
     const ex = $('imExamples');
     if (ex) {
-      ex.innerHTML = IM_EXAMPLES.map((e) => `<details class="imex"><summary><b>${esc(e.t)}</b><small>${esc(e.sub)}</small></summary><div class="imexb"><ol class="imbars">${e.bars.map((t, i) => `<li><span>Bar ${i + 1}</span>${esc(t)}</li>`).join('')}</ol><div class="lsbtns"><button type="button" class="tapbtn strong" data-imex="${e.id}">Open in the Studio</button></div></div></details>`).join('');
+      ex.innerHTML = IM_EXAMPLES.map((e) => `<details class="imex lsn"><summary><b>${esc(e.t)}</b><small>${esc(e.sub)}</small></summary><div class="imexb">${ldDemoHtml('x' + e.id)}<div class="lsbtns"><button type="button" class="tapbtn key" data-imex="${e.id}">Open in the Studio to change it</button></div></div></details>`).join('');
     }
   }
   function imClick(t, e) {
@@ -9588,6 +10667,7 @@ if (typeof module !== 'undefined') {
     if (t.closest('#mapNeck') && !t.closest('[data-mapdot]')) return true;
     const zm = t.closest('[data-imzoom]');
     if (zm) { IM.zoom = Math.max(0.5, Math.min(2.5, (IM.zoom || 1) * (zm.getAttribute('data-imzoom') === 'in' ? 1.25 : 0.8))); renderImRoll(); return true; }
+    if (imTrackClick(t)) return true;
     const tool = t.closest('[data-imtool]');
     if (tool) { IM.tool = tool.getAttribute('data-imtool'); renderImprov(); return true; }
     const sg = t.closest('[data-seg^="im"]');
@@ -9611,19 +10691,23 @@ if (typeof module !== 'undefined') {
     if (t.closest('#imMine')) { imUseMine(); return true; }
     if (t.closest('#imUndo')) { if (IM.undo.length) { IM.redo = IM.redo || []; IM.redo.push(JSON.stringify(IM.notes)); IM.notes = JSON.parse(IM.undo.pop()); imSave(); renderImprov(); } return true; }
     if (t.closest('#imClear')) { if (IM.notes.length) { imPush(); IM.notes = []; imSave(); renderImprov(); } return true; }
-    if (t.closest('#imSuggest')) { const n = imSuggest(); imSave(); renderImprov(); say(n ? 'Added a question and an answer to ' + n * 2 + ' empty bars. Change any note you like.' : 'No empty pair of bars left. Clear some bars first.'); return true; }
+    if (t.closest('#imSuggest')) {
+      const kind = imTrack().kind;
+      if (kind !== 'melody') { const n = imSuggestPart(kind); imSave(); renderImprov(); imRetime(); say(n ? (kind === 'bass' ? 'Added a bass line (root, then the fifth) to ' : 'Added chords to ') + n + (n === 1 ? ' empty bar' : ' empty bars') + '. Change any note you like.' : 'Every bar of this track already has notes. Clear some first.'); return true; }
+      const n = imSuggest(); imSave(); renderImprov(); imRetime(); say(n ? 'Added a question and an answer to ' + n * 2 + ' empty bars. Change any note you like.' : 'No empty pair of bars left. Clear some bars first.'); return true;
+    }
     if (t.closest('#imCopy')) {
       const txt = imTab();
       try { navigator.clipboard.writeText(txt).then(() => flash('Tab copied'), () => flash('Select the tab and copy it')); } catch (err) { flash('Select the tab and copy it'); }
       return true;
     }
     if (t.closest('#imSaveBtn')) {
-      if (!IM.notes.length) { say('Put some notes in first.'); return true; }
+      if (!IM.tracks.some((tr) => tr.notes.length)) { say('Put some notes in first.'); return true; }
       let list = [];
       try { list = JSON.parse(localStorage.getItem('fretboard-solos') || '[]'); } catch (err) {}
       const name = (IM.name || '').trim() || 'My solo ' + (list.length + 1);
       list = list.filter((s) => s.name !== name);
-      list.push({ name, key: IM.key, scale: IM.scale, backing: IM.backing, seventh: IM.seventh, style: IM.style, grid: IM.grid, bpm: IM.bpm, reps: IM.reps, chromatic: IM.chromatic, notes: IM.notes });
+      list.push({ name, key: IM.key, scale: IM.scale, backing: IM.backing, seventh: IM.seventh, style: IM.style, grid: IM.grid, bpm: IM.bpm, reps: IM.reps, chromatic: IM.chromatic, notes: IM.notes, tracks: imTracksOut() });
       try { localStorage.setItem('fretboard-solos', JSON.stringify(list.slice(-30))); } catch (err) {}
       IM.name = name; renderImSaved(); flash('Saved “' + name + '”');
       return true;
@@ -9638,8 +10722,10 @@ if (typeof module !== 'undefined') {
       if (v === 'close') { IM.lesson = null; IM.limit = null; renderImprov(); return true; }
       if (v === 'all') { IM.limit = null; renderImprov(); return true; }
       const l = IM_LESSONS[+v];
+      ldStop();
       imApply(Object.assign(l.setup(), { bpm: 88, grid: 2 }));
       IM.lesson = l;
+      setTab('improv');
       renderImprov();
       focusIn('#imPanel');
       return true;
@@ -9647,7 +10733,7 @@ if (typeof module !== 'undefined') {
     const ex = t.closest('[data-imex]');
     if (ex) {
       const e2 = IM_EXAMPLES.find((x) => x.id === ex.getAttribute('data-imex'));
-      if (e2) { imApply(Object.assign({}, e2.set, { notes: e2.notes, name: e2.t })); IM.lesson = { t: e2.t, task: 'Press Play to hear it. Then change it: move a note, delete a bar, or add your own answer.' }; renderImprov(); focusIn('#imPanel'); }
+      if (e2) { ldStop(); imApply(Object.assign({}, e2.set, { notes: e2.notes, name: e2.t })); IM.lesson = { t: e2.t, task: 'Press Play to hear it. Then change it: move a note, delete a bar, or add your own answer.' }; setTab('improv'); renderImprov(); focusIn('#imPanel'); }
       return true;
     }
     return false;
@@ -9656,7 +10742,8 @@ if (typeof module !== 'undefined') {
     if (id === 'imKey') { IM.key = +v; }
     else if (id === 'imScale') IM.scale = v;
     else if (id === 'imBacking') { if (v === 'mine') { imUseMine(); return true; } IM.backing = v; if (IM.style === 'mine') IM.style = 'strum'; }
-    else if (id === 'imBpm') IM.bpm = Math.max(40, Math.min(220, +v || 92));
+    else if (id === 'imTrkName') { imTrack().name = String(v || '').trim().slice(0, 24) || IM_KINDS[imTrack().kind].name; imSave(); renderImTracks(); return true; }
+    else if (id === 'imTrkVol') { imTrack().vol = Math.max(0, Math.min(1.5, (+v || 0) / 100)); imSave(); imRetime(); return true; }
     else if (id === 'imSnap') IM.snap = !!el.checked;
     else if (id === 'imChrom') IM.chromatic = !!el.checked;
     else if (id === 'imLoop') IM.loop = !!el.checked;
@@ -10048,7 +11135,7 @@ if (typeof module !== 'undefined') {
   function mapHear(cells) {
     const c = audio();
     if (!c || !cells.length) return;
-    const d = Math.min(0.32, 60 / (IM.bpm || 92) / 2);
+    const d = noteStep();
     if (!IMP.on) mapLiveClear();
     cells.forEach((x, k) => pluckAt(x.midi, c.currentTime + 0.05 + k * d, d * 1.6, { vol: 0.3 }));
     mapLiveSchedule(cells.map((x, k) => ({ midi: x.midi, s: x.s, f: x.f, when: c.currentTime + 0.05 + k * d, dur: d * 0.95 })));
@@ -10167,7 +11254,7 @@ if (typeof module !== 'undefined') {
     if (mc.state !== 'running') { try { await mc.resume(); } catch (e) {} }
     const total = imTotal(bars);
     const from = Math.max(0, Math.min(total - 1, IM.cursor || 0));
-    const bs = 60 / IM.bpm, stepDur = bs / IM.grid;
+    const bs = 60 / songEff(), stepDur = bs / IM.grid;
     const countBeats = IREC.count * (bars[0].beats || 4);
     const maxSec = countBeats * bs + (total - from) * stepDur + 3;
     Object.assign(IREC, { on: true, mc, stream, sr: mc.sampleRate, data: new Float32Array(Math.ceil(mc.sampleRate * Math.min(240, maxSec))), n: 0, frames: [], hopAt: 0, take: [], from, endStep: total, stepDur, mcAt: null });
@@ -10204,6 +11291,10 @@ if (typeof module !== 'undefined') {
         const plan = slotPlan(slot, IM.style === 'mine' ? (b.style || P.style) : IM.style === 'hold' ? 'hold' : 'strum', bs, beat);
         plan.notes.forEach((n) => { const t = songAc + (b.start - from) * stepDur + n.t; if (t >= songAc - 0.01) pluckAt(n.midi, t, n.dur, { vol: n.vol * 0.5, sustain: true, dest: IREC.out, cut: n.cut }); });
         beat += b.beats;
+      });
+      IM.tracks.forEach((tr, ti) => {
+        if (ti === IM.cur || tr.mute) return;
+        tr.notes.forEach((n) => { const t = songAc + (n.step - from) * stepDur; if (t >= songAc - 0.01 && n.step < (IREC.endStep || Infinity)) imVoice(tr.kind, n.midi, t, Math.max(0.25, n.len * stepDur + 0.15), (n.v || 0.8) * (tr.vol === undefined ? 1 : tr.vol) * 0.8, IREC.out); });
       });
       keepListening = false;
     }
@@ -10796,11 +11887,7 @@ if (typeof module !== 'undefined') {
     saveProg();
     renderProg();
   }
-  function setBpm(v) {
-    P.bpm = Math.max(40, Math.min(220, Math.round(v)));
-    saveProg();
-    renderProg();
-  }
+  function setBpm(v) { setSongTempo(v); }
 
   /* player: schedules a little ahead on the audio clock so the timing stays steady, and a timer lights the chord that is sounding */
   function startProg() {
@@ -11590,12 +12677,12 @@ if (typeof module !== 'undefined') {
     } },
     scalemap: { t: 'The scale map', tour: 'studio', b: '<p>Every chord in your backing gets its own list of scales that fit it, best first. The labels say why:</p><ul><li><b>In the key</b>: the notes of the song\u2019s key, played from the chord\u2019s root. Chord-scale theory gives each chord of a major key its mode: I Ionian, ii Dorian, iii Phrygian, IV Lydian, V Mixolydian, vi Aeolian, vii Locrian. You never leave the key, so it always works.</li><li><b>Easy</b>: pentatonic scales and other safe choices. Pentatonics have no half steps, so nothing rubs.</li><li><b>Blues</b>: minor pentatonic or blues scale over a dominant 7th: the minor 3rd against the chord\u2019s major 3rd is the blues sound, on purpose.</li><li><b>Borrowed</b>: the chord comes from the parallel key (for example F minor in C major), so its notes do too.</li><li><b>Leads on</b>: a chord that pulls to the next one (like E7 going to A minor) takes that chord\u2019s harmonic minor.</li><li><b>Colour</b> and <b>Tension</b>: other scales that hold the chord\u2019s notes with a different flavour, or with extra tension that wants to resolve.</li></ul><p><b>On the neck</b>: <b>big amber dots</b> are the notes of the chord playing, the safest notes to land on, and the <b>amber square</b> is its root. <b>Small blue dots</b> are the other scale notes: pass through them. A <b>green ring</b> marks a note of the next chord (aim for it at the change), and a <b>white dot</b> at a corner shows a finger of your chord shape. The key above the neck switches the green rings and white dots on and off. The lit box is one hand position; pick another, or <b>All positions</b> for every note of the scale. <b>View</b> switches between a close-up of your hand position and the <b>whole fretboard</b> (all 22 frets, with the notes outside your position faded). Hover over any dot to read what it is. While the Studio plays, the map follows the bar that is sounding, and <b>each solo note lights up on the neck as it sounds</b>; <b>Hear the scale</b> and <b>Hear block</b> light their notes one by one too.</p><p><b>Building blocks</b>: pieces of the position (string pairs, low or high strings, only the chord notes) or your own block of tapped notes. Add one at the cursor; the cursor moves on, so the next block joins on. Change scale when the chord changes, or keep one scale across several chords: the map shows which notes change.</p><p><b>Into the next chord</b> shows the notes both chords share, where the chord\u2019s 3rd and 7th move (often a half step), and adds a short run that lands on a note of the next chord right on the change.</p><p>Sources: Open Music Theory (chord-scale theory, modal mixture), Gary Burton for Berklee Online (jazz scales), Yamaha (pentatonics, Dorian), Premier Guitar (mixing major and minor pentatonics), Berklee Online (guide tones).</p>' },
     imrec: { t: 'Record your guitar', b: '<p>Play single notes into your microphone and they appear in the Studio as notes you can edit, just like recording a guitar into a DAW in MIDI.</p><ul><li>Click the chord ruler to put the cursor where you want to start, then press <b>Record guitar</b>. After the count-in, play.</li><li><b>While recording, hear</b>: a click (a short tick with no pitch, so it is never mistaken for a note), the backing (wear headphones, or the microphone hears the backing too), or nothing.</li><li>Each note snaps to the grid (8ths or 16ths), so small timing slips are tidied up. Recording stops at the end of the backing, or press Stop.</li><li>It hears one note at a time: chords and notes left ringing under the next one can confuse it. Mute the strings you are not playing.</li><li><b>Replace notes where I play</b> clears what was there before; untick it to add a layer. Undo removes the whole take.</li></ul><p>The microphone only works on your own hosted copy of the site or on localhost, not in a preview inside the Claude app.</p>' },
-    improv: { t: 'The Studio', tour: 'studio', b: '<p>A small <b>melody DAW</b> on top of a backing. <b>Use my progression</b> plays the chords from your Progression tab, in their key, tempo and strumming pattern, and the roll follows when you change them. Pick a key, a scale and a backing (your own progression, a 12-bar blues or a famous progression), then:</p><ul><li><b>Pencil</b>: click to add a note, click and drag to draw a long one. <b>Drag</b> a note to move it (up or down changes the pitch), drag its <b>right edge</b> to resize, <b>double-click</b> to delete, <b>Alt/Option-drag</b> to copy. The <b>Pointer</b> (or Shift-drag) draws a box to select several notes. Click the chord ruler to set where Play starts; drag in the velocity lane to make notes louder or softer.</li><li><b>Keys</b>: Delete removes the selection, arrows move it (Shift: by a bar or an octave), Ctrl/Cmd+C, X, V, D copy, cut, paste (at the cursor) and duplicate, Ctrl/Cmd+Z undo, Shift+Ctrl/Cmd+Z redo, Ctrl/Cmd+A selects all, Space plays, B switches pencil/pointer. Click a note name on the left to hear it.</li><li><b>Ideas</b>: pick one (Three up, Question, Answer, Approach note…) and tap where it should start. It is built from the scale you chose, and its last note lands on a chord tone if that box is ticked.</li><li><b>Tinted rows</b> are the notes of the chord playing at that moment: the strongest notes to land on. Amber is the chord\'s root.</li><li><b>Suggest a start</b> fills empty bars with a question and an answer to edit.</li></ul><p>Play loops it with the backing. Your solo also appears on the neck and as tab (copy it), and you can save it. <b>Record guitar</b> plays your own guitar into the roll, and the <b>Scale map</b> below shows which scales fit each chord and lets you build the solo from pieces of them.</p><p><b>MIDI for your DAW</b> downloads the solo, the chords and a bass line as a MIDI file, with the tempo, key and chord names, so you can sketch an idea here and finish it in Ableton, Logic, FL Studio or any other DAW.</p>' },
+    improv: { t: 'The Studio', tour: 'studio', b: '<p>A small <b>melody DAW</b> on top of a backing. <b>Use my progression</b> plays the chords from your Progression tab, in their key, tempo and strumming pattern, and the roll follows when you change them. Pick a key, a scale and a backing (your own progression, a 12-bar blues or a famous progression), then:</p><ul><li><b>Pencil</b>: click to add a note, click and drag to draw a long one. <b>Drag</b> a note to move it (up or down changes the pitch), drag its <b>right edge</b> to resize, <b>double-click</b> to delete, <b>Alt/Option-drag</b> to copy. The <b>Pointer</b> (or Shift-drag) draws a box to select several notes. Click the chord ruler to set where Play starts; drag in the velocity lane to make notes louder or softer.</li><li><b>Keys</b>: Delete removes the selection, arrows move it (Shift: by a bar or an octave), Ctrl/Cmd+C, X, V, D copy, cut, paste (at the cursor) and duplicate, Ctrl/Cmd+Z undo, Shift+Ctrl/Cmd+Z redo, Ctrl/Cmd+A selects all, Space plays, B switches pencil/pointer. Click a note name on the left to hear it.</li><li><b>Ideas</b>: pick one (Three up, Question, Answer, Approach note…) and tap where it should start. It is built from the scale you chose, and its last note lands on a chord tone if that box is ticked.</li><li><b>Tinted rows</b> are the notes of the chord playing at that moment: the strongest notes to land on. Amber is the chord\'s root.</li><li><b>Suggest a start</b> fills empty bars with a question and an answer to edit.</li></ul><p><b>Tracks</b>: each part of your song has its own tab above the roll. Add a <b>Melody</b>, a <b>Bass</b> line or <b>Chords</b>, switch tabs to edit one at a time, and they all play together. Faint notes in the roll are your other tracks. The speaker on a tab mutes it; each track has its own name, volume and undo. On a bass or chords tab, <b>Suggest</b> writes a starting bass line or chords for every empty bar.</p><p>The Studio plays at the <b>song tempo</b>, the same one as the Progression and the strumming patterns.</p><p>Play loops it with the backing. Your solo also appears on the neck and as tab (copy it), and you can save it. <b>Record guitar</b> plays your own guitar into the roll, and the <b>Scale map</b> below shows which scales fit each chord and lets you build the solo from pieces of them.</p><p><b>MIDI for your DAW</b> downloads the solo, the chords and a bass line as a MIDI file, with the tempo, key and chord names, so you can sketch an idea here and finish it in Ableton, Logic, FL Studio or any other DAW.</p>' },
     tuner: { t: 'Guitar tuner', tour: 'listen', b: '<p>Press <b>Start tuner</b>, then play <b>one string at a time</b>, open (no fingers), and let it ring. The tuner finds which string it is and shows how far off it is.</p><ul><li>Needle <b>left</b> (♭): the string is too low. <b>Tighten</b> it (tune up) slowly.</li><li>Needle <b>right</b> (♯): too high. <b>Loosen</b> it a little, then come back up to the note (tuning up to a note holds better).</li><li><b>Green in the middle</b>: in tune. The string gets a ✓.</li></ul><p><b>Cents</b>: 100 cents is one fret, so 5 cents is a tiny nudge of the tuning peg.</p><p>Pick another <b>tuning</b> (Drop D, Open G, DADGAD…) from the list. Tap a string to lock the tuner to it, useful when a string is far off. <b>Hear the note</b> plays the note to tune to. The A = 440 setting is the standard reference; change it only to match a piano or a recording tuned differently.</p>' },
     trace: { t: 'What you played, on the neck', b: '<p>While the <b>Scale listener</b> is on, every note it hears is put on this fretboard. A guitar has the same note in several places, so the site picks the place closest to where your hand has been.</p><p><b>Played a wrong note?</b> With <b>Tap a dot to: Remove it</b>, tap it and it is taken out, and the scale is worked out again without it (<b>Undo</b> puts it back). Switch to <b>Move it</b> to put a note on the string you really used.</p><p><b>Show on the Fretboard</b> (or <b>Show my pattern</b> next to a scale) opens the Fretboard page on that scale, at the pattern where you played, with your notes ringed in green.</p><p>Bigger dots are notes you played more often. The amber dot is the <b>home note</b> of the scale you compare with, faint dots are the notes of that scale you have not played yet, and a red dashed ring marks a note that is <b>not in that scale</b>.</p><p>Choose another scale under <b>Compare with</b> to check it against what you played. When every dot fits and nothing is ringed red, that is your scale. It is all saved on this device until you press Clear.</p>' },
     scalelisten: { t: 'Scale listener', tour: 'listen', b: '<p>Play a scale, a riff or a melody one note at a time. The listener hears each note, keeps count of which of the 12 notes you used, and lists the scales that contain them, best first.</p><p>The same notes can make different scales (C major and A minor share every note). What decides it is the <b>home note</b>, so start and end on the note that sounds like home.</p><p>Tap <b>Show on fretboard</b> to see the scale on the neck. Live listening needs the microphone, which pages inside the Claude app cannot use; upload a clip there instead.</p>' },
     common: { t: 'Common progressions', tour: 'progression', wide: true, b: () => '<p>Chord orders used in thousands of songs, written in Roman numerals so they work in any key. Pick your key and chord type above them, press <b>Hear</b>, then <b>Add</b> them to your chords or <b>Use</b> one to replace your chords.</p><p><b>2–5–1 (ii–V–I)</b> is the most important: in C it is Dm → G → C. The ii chord sets up the V, and V pulls you home to I. In 7th chords (Dm7 → G7 → Cmaj7) it is the sound of jazz.</p>' + svg251() + '<p>Use the style chips to narrow the list. <b>J-pop and anime</b> lean on the <b>Royal road (王道進行, IV–V–iii–vi)</b>, which starts away from home and leans toward the sad vi, and on <b>丸サ (IVmaj7–III7–vi7)</b>, where the borrowed III7 pulls hard into vi. <b>C-pop</b> ballads love <b>4536251</b> and the Canon’s bass walking down. <b>K-pop</b> leans on the I–V–vi–IV loop and pushes into choruses with secondary dominants such as III7, the V of vi. <b>Gospel</b> turns IV minor (iv) for a sigh before home, and <b>rock</b> borrows ♭VII from Mixolydian.</p><p class="imsrc">Sources: <a href="https://en.wikipedia.org/wiki/Royal_road_progression" target="_blank" rel="noopener">Royal road progression</a> (IV–V–iii–vi and its full form IV–V–iii–vi–ii–V–I) · <a href="https://blog.flat.io/kpop-chord-progressions/" target="_blank" rel="noopener">Flat: K-pop chord progressions</a> · <a href="https://viva.pressbooks.pub/openmusictheory/chapter/modal-mixture/" target="_blank" rel="noopener">Open Music Theory: modal mixture</a> (iv, ♭VI, ♭VII).</p>' + romanLink() },
-    playback: { t: 'Tempo and playback', b: '<p><b>Tempo</b> is speed in beats per minute (BPM). 60 BPM is one beat a second; most pop songs sit between 80 and 130. <b>Tap</b> the button in time to set it.</p><p><b>Speed</b> plays everything slower or faster while keeping your tempo setting: great for practising at half speed.</p><p><b>Click track</b> adds a metronome tick on each beat; the first beat of each bar is higher.</p>' },
+    playback: { t: 'Song tempo and playback', b: '<p>There is <b>one tempo for your song</b>: the Fretboard, the strumming patterns, the Progression, the Studio and the scale map all play at it. Change it in any station (or on the floating player) and every other station follows.</p><p><b>Tempo</b> is speed in beats per minute (BPM). 60 BPM is one beat a second; most pop songs sit between 80 and 130. <b>Tap</b> the button in time to set it.</p><p><b>Speed</b> plays everything slower or faster while keeping your tempo setting: great for practising at half speed.</p><p><b>Click track</b> adds a metronome tick on each beat; the first beat of each bar is higher.</p>' },
     patterns: { t: 'Strumming and picking patterns', tour: 'patterns', b: '<p>The rhythm your strumming hand plays. Each box is a step in time: <b>1 & 2 &</b> are eighth notes, <b>1 e & a</b> are sixteenths.</p><p><b>↓</b> is a down-strum, <b>↑</b> an up-strum. <b>Faint arrows</b> are ghost (soft) strums. <b>×</b> is a muted strum: rest your fretting hand on the strings so they click instead of ringing. B and b are bass notes; • and 1–3 are single picked strings.</p><p>Make your own with <b>New pattern</b>, the strum pad, or your real guitar: press <b>Listen to my guitar</b> and strum, and the site writes down your pattern and takes your tempo.</p>' },
     find: { t: 'Chord names', b: '<p>How chord names work: the letter is the root. Nothing after it means <b>major</b> (happy). <b>m</b> is minor (sad). <b>7</b> adds a bluesy 7th. <b>maj7</b> is soft and jazzy. <b>m7</b> is mellow minor. <b>dim</b> (°) is tense, <b>aug</b> (+) is dreamy and unstable. <b>sus2</b> and <b>sus4</b> swap the 3rd for a more open sound. <b>m7♭5</b> (ø) is half-diminished, the ii chord of a minor key.</p>' },
     saved: { t: 'Saving progressions', b: '<p>Give your progression a name and press <b>Save</b>. When you are signed in, it goes to your account: only you can see it, and it is there on any device you sign in on. Otherwise it stays in this browser, and you can copy it to your account after signing in.</p><p>Signing in needs no password: type your email and open the link we send you.</p>' },
@@ -12064,7 +13151,7 @@ if (typeof module !== 'undefined') {
         + `<p class="cp-hint">${esc(d.hint)}</p>`
         + `<div class="cp-acts"><button type="button" class="tapbtn" data-cp="${d.id}" data-cpact="hear">${ICON.speaker} Hear</button>`
         + `<button type="button" class="tapbtn" data-cp="${d.id}" data-cpact="add">${ICON.plus} Add</button>`
-        + `<button type="button" class="tapbtn strong${armed ? ' danger' : ''}" data-cp="${d.id}" data-cpact="use">${armed ? 'Replace your ' + P.slots.length + ' chords?' : 'Use this'}</button></div></div>`;
+        + `<button type="button" class="tapbtn key${armed ? ' danger' : ''}" data-cp="${d.id}" data-cpact="use">${armed ? 'Replace your ' + P.slots.length + ' chords?' : 'Use this'}</button></div></div>`;
     }).join('');
   }
   // with 9th chords chosen, each 7th chord takes the 9th its key gives it (Imaj9, ii9, V9; V7♭9 in minor)
@@ -12141,6 +13228,8 @@ if (typeof module !== 'undefined') {
     const t = e.target;
     if (!t || !t.closest) return;
     if (authClick(t)) return;
+    if (tempoClick(t, e)) return;
+    if (libCatClick(t)) return;
     if (t.closest('[data-authopen-google]')) { authGoogle(); return; }
     if (heroClick(t)) return;
     if (acctTopClick(t)) return;
@@ -12195,6 +13284,8 @@ if (typeof module !== 'undefined') {
     if (midiClick(t)) return;
     const plv = t.closest('[data-proglevel]');
     if (plv) { progLevel(plv.getAttribute('data-proglevel')); return; }
+    if (lessonClick(t)) return;
+    if (aiClick(t)) return;
     if (imClick(t, e)) return;
     if (pinClick(t)) return;
     if (fbKeyClick(t)) return;
@@ -12314,7 +13405,7 @@ if (typeof module !== 'undefined') {
     }
     const sg = t.closest('[data-seg]');
     if (sg) {
-      if (sg.dataset.seg === 'speed') { P.speed = +sg.dataset.v; saveProg(); renderProg(); return; }
+      if (sg.dataset.seg === 'speed') { setSongTempo(null, +sg.dataset.v); return; }
       if (sg.dataset.seg === 'pstyle') { P.style = sg.dataset.v; saveProg(); renderProg(); previewRhythm(P.style); return; }
       if (sg.dataset.seg === 'labels') S.labels = sg.dataset.v;
       else if (sg.dataset.seg === 'hm') { setHome(S.hk, sg.dataset.v); return; }
@@ -12344,6 +13435,7 @@ if (typeof module !== 'undefined') {
   $('q').addEventListener('input', (e) => {
     S.q = e.target.value;
     renderLibrary();
+    if (!S.q.trim()) { const list = $('libList'); if (list) list.scrollTop = 0; }
   });
   $('from').addEventListener('change', (e) => { S.from = +e.target.value; S.pos = 'all'; render(); });
   $('to').addEventListener('change', (e) => { S.to = +e.target.value; S.pos = 'all'; render(); });
@@ -12378,22 +13470,6 @@ if (typeof module !== 'undefined') {
     if (LAYOUT === 'tabs') setTab('progression');
     const p = $('progPanel');
     if (p && p.scrollIntoView) p.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
-  });
-  $('bpm').addEventListener('input', (e) => {
-    P.bpm = Math.max(40, Math.min(220, +e.target.value || 96));
-    saveProg();
-    $('bpmOut').textContent = P.bpm + ' BPM';
-    const eff = P.bpm * P.speed;
-    $('effOut').textContent = P.speed === 1 ? '' : SPEED_LABEL[P.speed] + ' speed = ' + Math.round(eff) + ' BPM';
-  });
-  $('bpm').addEventListener('change', renderProg);
-  $('bpmDown').addEventListener('click', () => setBpm(P.bpm - 1));
-  $('bpmUp').addEventListener('click', () => setBpm(P.bpm + 1));
-  $('tapBtn').addEventListener('click', () => {
-    taps.push(Date.now());
-    if (taps.length > 8) taps.shift();
-    const v = tempoFromTaps(taps);
-    if (v) setBpm(v);
   });
   $('loop').addEventListener('change', (e) => { P.loop = e.target.checked; saveProg(); });
   $('click').addEventListener('change', (e) => { P.click = e.target.checked; saveProg(); });
@@ -12486,7 +13562,7 @@ if (typeof module !== 'undefined') {
       return;
     }
   });
-  document.addEventListener('input', (e) => { if (e.target && e.target.id === 'edName') ED.name = e.target.value; });
+  document.addEventListener('input', (e) => { if (e.target && e.target.id === 'edName') ED.name = e.target.value; if (e.target && e.target.id === 'imTrkVol') imTrack().vol = Math.max(0, Math.min(1.5, (+e.target.value || 0) / 100)); });
   document.addEventListener('change', (e) => {
     const id = e.target && e.target.id;
     if (id === 'recMetro') ED.metro = !!e.target.checked;
@@ -12547,7 +13623,7 @@ if (typeof module !== 'undefined') {
     sel.value = INST;
   })();
   /* tabs: Fretboard, Keys and chords, Progression, Listen (the link remembers which one: #fretboard, #keys, #progression, #listen) */
-  const TABS = ['fretboard', 'keys', 'progression', 'listen', 'improv'];
+  const TABS = ['fretboard', 'keys', 'progression', 'listen', 'improv', 'lessons'];
   // the Studio tab is 'improv' inside the code; its address is #studio (old #improv links still open it)
   const tabHash = (t) => '#' + (t === 'improv' ? 'studio' : t);
   const hashTab = (h) => (h === 'studio' ? 'improv' : h);
@@ -12566,17 +13642,19 @@ if (typeof module !== 'undefined') {
     syncDock();
     try { pinPaint(lastVM); } catch (e) {}
   }
-  const TAB_TARGET = { fretboard: 'boardPanel', keys: 'keyPanel', progression: 'progPanel', listen: 'tunerPanel', improv: 'imPanel' };
+  const TAB_TARGET = { fretboard: 'boardPanel', keys: 'keyPanel', progression: 'progPanel', listen: 'tunerPanel', improv: 'imPanel', lessons: 'lsnPanel' };
   const TAB_LEAD = {
     fretboard: 'Pick a key and a pattern. The neck shows only that pattern, with every position from the nut to the 22nd fret.',
     keys: 'Explore a key: the circle of fifths, the chords that belong to it, and where each chord likes to go next.',
     progression: 'Build a chord progression, choose its tempo and strumming, and play it on a loop.',
     listen: 'Tune your guitar, and let the site hear the chords and scales you play.',
     improv: 'Write or record a solo over your chords, with the scales that fit each one.',
+    lessons: 'Music theory from the first note, then how to improvise. Every lesson plays its example on the neck.',
   };
   function tabLead(t) { try { const ld = $('tabLead'); if (ld) ld.textContent = LAYOUT === 'one' ? 'Scales, chords, keys and progressions on a real fretboard you can hear, plus a tuner, listeners and a studio.' : TAB_LEAD[t] || TAB_LEAD.fretboard; } catch (e) {} }
   function setTab(t) {
     if (TABS.indexOf(t) < 0) t = 'fretboard';
+    try { if (t !== 'lessons' && LAYOUT === 'tabs') ldStop(); } catch (e) {}
     tabLead(t);
     if (t === 'improv') { try { renderImprov(); } catch (e) {} }
     if (LAYOUT === 'one') {
@@ -12628,7 +13706,7 @@ if (typeof module !== 'undefined') {
   traceLoad();
   renderLibrary();
   renderTuner();
-  try { if (IM_FRESH && P.slots.length) imUseMine(true); renderImprov(); renderImLearn(); } catch (e) {}
+  try { if (IM_FRESH && P.slots.length) imUseMine(true); renderImprov(); renderLessons(); } catch (e) { console.error(e); }
   render();
   renderProg();
   renderLib();
