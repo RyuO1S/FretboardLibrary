@@ -5222,6 +5222,37 @@ if (typeof module !== 'undefined') {
     try { return new C({ latencyHint: 'playback' }); } catch (e) { try { return new C(); } catch (e2) { return null; } }
   }
   function closeMic(mc) { try { if (mc && mc.state !== 'closed') mc.close(); } catch (e) {} }
+  // iPad and iPhone Safari only start audio inside the tap itself: so the listening context is made right away,
+  // before asking for the microphone, and handed over once the answer comes back
+  let MICPRE = null;
+  function micStream() {
+    closeMic(MICPRE);
+    MICPRE = micContext();
+    try { if (MICPRE && MICPRE.resume) MICPRE.resume().catch(() => {}); } catch (e) {}
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+      .catch((e) => { closeMic(MICPRE); MICPRE = null; throw e; });
+  }
+  function micTake() { const c = MICPRE && MICPRE.state !== 'closed' ? MICPRE : micContext(); MICPRE = null; return c; }
+  // why the microphone did not start, in plain words, with what to do about it
+  function micMsg(e, alt) {
+    const name = (e && e.name) || '';
+    let ios = false;
+    try { ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (er) {}
+    const how = ios
+      ? 'On iPad or iPhone: in Safari, tap the page-settings button at the left of the address bar (“aA” or ☰) → Website Settings → Microphone → Allow. Also check Settings → Apps → Safari → Microphone is set to Ask or Allow. Then reload the page and try again.'
+      : 'Click the lock or settings icon at the left of the web address, set Microphone to Allow, then reload the page and try again.';
+    let why;
+    let inApp = false;
+    try { inApp = !!(window.claude && window.claude.use); } catch (er) {}
+    if (inApp) why = 'The microphone is not available in this preview: pages shown inside the Claude app cannot use it. On your own site it works.';
+    else if (window.isSecureContext === false) why = 'The microphone only works when the site is opened with https:// at the start of the address.';
+    else if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) why = 'This browser does not let websites use the microphone.' + (ios ? ' Open the site in Safari (not inside another app such as LINE, Facebook or Instagram), or update iPadOS.' : ' Try Chrome, Edge, Safari or Firefox.');
+    else if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') why = 'The microphone is blocked for this site. ' + how;
+    else if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') why = 'No microphone was found on this device. Plug one in, or use the built-in one.';
+    else if (name === 'NotReadableError' || name === 'AbortError' || name === 'TrackStartError') why = 'The microphone is busy: another app or tab is using it (a call, a voice memo, a video app). Close it and try again.';
+    else why = 'The microphone could not start' + (name ? ' (' + name + ')' : '') + '. ' + how;
+    return why + (alt ? ' ' + alt : '');
+  }
   // Playing anything (a scale, a chord, the progression) switches the microphone off first, so the sound plays cleanly.
   // "Hear it to compare" in the chord listener is the one exception: it only pauses listening for a moment.
   let keepListening = false;
@@ -7409,7 +7440,7 @@ if (typeof module !== 'undefined') {
       + (ED.tx ? `<canvas class="txwave" id="txWave" height="90" aria-label="The recording, with each hit marked"></canvas><p class="txkey"><i class="k hit"></i> strum or note <i class="k ghost"></i> soft <i class="k mute"></i> muted</p>` : '')
       + `<div class="gtrlive" id="gtrLive"${GTR.on ? '' : ' hidden'}><div class="gtrmain"><div class="gtrmeter"><i id="gtrLevel"></i></div><div class="gtrdots" id="gtrDots"></div><p class="gtrinfo" id="gtrInfo">Listening… start strumming on beat 1.</p><p class="gtrchord" id="gtrChord"></p></div><button type="button" class="lsmini gtrmini" id="gtrMini" data-ls="circle" title="Open in the Key explorer"></button></div>`
       + `<p class="recstate" id="txState" role="status">${esc(ED.txMsg)}</p>`
-      + `<p class="hint2">The sound never leaves your device. Pages shown inside the Claude app cannot use the microphone; there, choose a recording instead.</p></div></details>`
+      + `<p class="hint2">The sound never leaves your device. Allow the microphone when your browser asks, or choose a recording instead.</p></div></details>`
       + songTempoHtml('full')
       + `<div class="ed-actions"><button type="button" class="tapbtn key" id="edHear">Hear it</button><button type="button" class="tapbtn" id="edClear">Clear boxes</button>`
       + `<button type="button" class="tapbtn strong" id="edSave">${ED.id ? 'Save changes' : 'Save pattern'}</button><button type="button" class="tapbtn" id="edCancel">Close</button></div>`;
@@ -7477,9 +7508,9 @@ if (typeof module !== 'undefined') {
     txSay('Asking to use the microphone…');
     let stream;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    } catch (e) { gtrBlocked(); return; }
-    const c = micContext();
+      stream = await micStream();
+    } catch (e) { gtrBlocked(e); return; }
+    const c = micTake();
     if (!c) { stream.getTracks().forEach((t) => t.stop()); gtrBlocked(); return; }
     GTR.mc = c;
     if (c.state !== 'running') { try { await c.resume(); } catch (e) {} }
@@ -7498,8 +7529,8 @@ if (typeof module !== 'undefined') {
     miniCircle();
     GTR.ui = setInterval(gtrUi, 120);
   }
-  function gtrBlocked() {
-    txSay('The microphone is not available here. Pages shown inside the Claude app cannot use it; on your own hosted site (or localhost) it works. For now, record yourself and choose the file.');
+  function gtrBlocked(e) {
+    txSay(micMsg(e, 'Meanwhile, you can record yourself and choose the file.'));
   }
   // every ~45 ms of sound: keep it, and spot new strums (a sudden jump in loudness) for the live view
   function gtrBlock(d) {
@@ -8376,8 +8407,8 @@ if (typeof module !== 'undefined') {
     if (IREC.on) irStop(false);
     lsSay('Asking to use the microphone…');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const c = micContext();
+      const stream = await micStream();
+      const c = micTake();
       if (!c) { stream.getTracks().forEach((t) => t.stop()); lsBlocked(); return; }
       LS.mc = c;
       if (c.state !== 'running') { try { await c.resume(); } catch (e) {} }
@@ -8393,12 +8424,12 @@ if (typeof module !== 'undefined') {
       LS.timer = setInterval(() => lsTick(buf, c.sampleRate), 90);
       renderListen();
     } catch (e) {
-      lsBlocked();
+      lsBlocked(e);
     }
   }
-  function lsBlocked() {
+  function lsBlocked(e) {
     LS.live = false;
-    lsSay('The microphone is not available here. Pages shown inside the Claude app cannot use it; live listening works once the site is hosted on its own (for example on GitHub Pages). For now, record a short clip and upload it: on a phone, “Upload a clip” also lets you take a video, and its sound is used.');
+    lsSay(micMsg(e, 'Meanwhile, “Upload a clip” works: on a phone or tablet it can also take a video, and its sound is used.'));
     renderListen();
   }
   function lsStop() {
@@ -8599,8 +8630,8 @@ if (typeof module !== 'undefined') {
     if (IREC.on) irStop(false);
     slSay('Asking to use the microphone…');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const c = micContext();
+      const stream = await micStream();
+      const c = micTake();
       if (!c) { stream.getTracks().forEach((t) => t.stop()); slBlocked(); return; }
       SL.mc = c;
       if (c.state !== 'running') { try { await c.resume(); } catch (e) {} }
@@ -8616,11 +8647,11 @@ if (typeof module !== 'undefined') {
       SL.timer = setInterval(() => slTick(buf, c.sampleRate), 80);
       SL.lastNoteAt = Date.now();
       renderScaleListen();
-    } catch (e) { slBlocked(); }
+    } catch (e) { slBlocked(e); }
   }
-  function slBlocked() {
+  function slBlocked(e) {
     SL.live = false;
-    slSay('The microphone is not available here. Pages shown inside the Claude app cannot use it; on your own hosted site (or localhost) it works. For now, record yourself playing the scale and upload the clip.');
+    slSay(micMsg(e, 'Meanwhile, record yourself playing the scale and upload the clip.'));
     renderScaleListen();
   }
   function slStop() {
@@ -8996,8 +9027,8 @@ if (typeof module !== 'undefined') {
     if (PL.on) stopProg();
     tuSay('Asking to use the microphone…');
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      const c = micContext();
+      const stream = await micStream();
+      const c = micTake();
       if (!c) { stream.getTracks().forEach((t) => t.stop()); tuBlocked(); return; }
       TU.mc = c;
       if (c.state !== 'running') { try { await c.resume(); } catch (e) {} }
@@ -9011,11 +9042,11 @@ if (typeof module !== 'undefined') {
       TU.timer = setInterval(() => tuTick(buf, c.sampleRate), 60);
       tuSay('Listening. Play one open string and let it ring.');
       renderTuner();
-    } catch (e) { tuBlocked(); }
+    } catch (e) { tuBlocked(e); }
   }
-  function tuBlocked() {
+  function tuBlocked(e) {
     TU.live = false;
-    tuSay('The microphone is not available here, so the tuner cannot hear your strings (and cannot ding). Pages shown inside the Claude app cannot use the microphone; on your own hosted site (or localhost) the tuner works. Press Test the ding to hear the sound.');
+    tuSay(micMsg(e, 'The tuner needs it to hear your strings.'));
     renderTuner();
   }
   function tuStop(msg) {
@@ -11569,9 +11600,9 @@ if (typeof module !== 'undefined') {
     src.connect(hp); hp.connect(g); g.connect(dest || busNode(c));
     src.start(when);
   }
-  function irBlocked() {
+  function irBlocked(e) {
     irStop(false);
-    irSay('The microphone is not available here. Pages shown inside the Claude app cannot use it; on your own hosted site (or localhost) recording works.');
+    irSay(micMsg(e, 'Recording needs it to hear your guitar.'));
   }
   async function irStart() {
     if (IREC.on) { irStop(true); return; }
@@ -11589,8 +11620,8 @@ if (typeof module !== 'undefined') {
     if (!c) return;
     irSay('Asking to use the microphone…');
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { irBlocked(); return; }
-    const mc = micContext();
+    try { stream = await micStream(); } catch (e) { irBlocked(e); return; }
+    const mc = micTake();
     if (!mc) { stream.getTracks().forEach((t) => t.stop()); irBlocked(); return; }
     if (mc.state !== 'running') { try { await mc.resume(); } catch (e) {} }
     const total = imTotal(bars);
@@ -12990,7 +13021,7 @@ if (typeof module !== 'undefined') {
     related: { t: 'Related keys', b: '<p>Keys that are close to this one, so songs often move between them: the <b>dominant</b> (one step clockwise on the circle), the <b>subdominant</b> (one step anticlockwise), and the <b>relative</b> major or minor (same notes, different home).</p>' },
     workspace: { t: 'The progression workspace', tour: 'progression', b: '<p>A <b>chord progression</b> is the order of chords in a song. Build one here: add chords with <b>+</b> anywhere, drag cards to reorder, set how many beats each chord lasts, choose a strumming pattern and press <b>Play</b> to hear it loop.</p><p>Not sure where to start? Pick one of the <b>Common progressions</b>.</p><p>Happy with it? <b>MIDI for your DAW</b> downloads the chords and a bass line as a MIDI file, with the tempo and chord names, to drag into Ableton, Logic, FL Studio or any other DAW.</p>' },
     next: { t: 'What comes next', tour: 'keys', b: '<p>Chords have jobs. <b>I</b> is home and feels at rest. <b>IV</b> and <b>ii</b> move away. <b>V</b> builds tension that wants to resolve back to I.</p><p>Many strong moves <b>fall a fifth</b>: one step anticlockwise on the circle (vi → ii → V → I). That is why the highlights so often sit right next to the chord you chose.</p><ul><li><b>Strong pull</b>: the move the ear expects, like V → I.</li><li><b>Common</b>: used all the time, like IV → I (the "amen" ending).</li><li><b>Colour</b>: a surprise or a borrowed flavour, like V → vi (the "deceptive" ending) or IV → iv.</li></ul><p>These are guides, not rules. If it sounds good, it is good.</p>' },
-    listen: { t: 'Chord listener', tour: 'listen', b: '<p>Strum a chord on your guitar and the listener names it. The bars show how loudly each of the 12 notes is sounding; the lit ones are the notes of the chord it hears.</p><p>It also tells you the chord\u2019s number in your key (like <b>V</b> in C major), or that it is outside the key. <b>Show on the circle</b> opens it in the Key explorer with its next moves.</p><p><b>Upload a clip</b> reads a whole recording, like the chord track in a DAW or the Moises app, and guesses its key. Tap a chord to hear it, play the clip to follow along, then add the chords to your progression.</p><p>Tips: let each chord ring, keep the phone close, and keep background music and talking down. It knows major, minor, 7, maj7, m7, 9, maj9, m9, sus2, sus4, 7sus4, 6, m6, dim, dim7, m7♭5 and augmented chords, and slash chords such as C/E (see <b>Getting the chord right</b>).</p><p><b>Live listening</b> needs the microphone, which pages inside the Claude app cannot use. It works once the site is hosted on its own.</p>' + romanLink() },
+    listen: { t: 'Chord listener', tour: 'listen', b: '<p>Strum a chord on your guitar and the listener names it. The bars show how loudly each of the 12 notes is sounding; the lit ones are the notes of the chord it hears.</p><p>It also tells you the chord\u2019s number in your key (like <b>V</b> in C major), or that it is outside the key. <b>Show on the circle</b> opens it in the Key explorer with its next moves.</p><p><b>Upload a clip</b> reads a whole recording, like the chord track in a DAW or the Moises app, and guesses its key. Tap a chord to hear it, play the clip to follow along, then add the chords to your progression.</p><p>Tips: let each chord ring, keep the phone close, and keep background music and talking down. It knows major, minor, 7, maj7, m7, 9, maj9, m9, sus2, sus4, 7sus4, 6, m6, dim, dim7, m7♭5 and augmented chords, and slash chords such as C/E (see <b>Getting the chord right</b>).</p><p><b>Live listening</b> needs the microphone: allow it when your browser asks. If it was blocked, the listener tells you how to turn it back on.</p>' + romanLink() },
     analysis: { t: 'Progression analysis', wide: true, b: () => '<p>The site works out which <b>key</b> your chords belong to, then gives each chord its number (I, ii, V…) and its job: <b>Home</b> (I, vi, iii) rests, <b>Away</b> (IV, ii) moves off, <b>Tension</b> (V, vii°) wants to resolve.</p>' + svgJobs() + '<p>It names the <b>kind of progression</b> (a 2–5–1, the pop loop I–V–vi–IV, the Andalusian cadence…), points out <b>cadences</b> (how phrases end) and chords from outside the key, and suggests what could come next and which scales to solo with.</p>' + romanLink() },
     lsacc: { t: 'Getting the chord right', b: '<p>The listener hears notes, not your fingers, so a few habits make it much more accurate:</p><ul>'
       + '<li><b>Let the chord ring</b> for a second. The first moment of a strum is mostly the pick; the name settles once the strings ring.</li>'
@@ -13017,11 +13048,11 @@ if (typeof module !== 'undefined') {
         + '</div>';
     } },
     scalemap: { t: 'The scale map', tour: 'studio', b: '<p>Every chord in your backing gets its own list of scales that fit it, best first. The labels say why:</p><ul><li><b>In the key</b>: the notes of the song\u2019s key, played from the chord\u2019s root. Chord-scale theory gives each chord of a major key its mode: I Ionian, ii Dorian, iii Phrygian, IV Lydian, V Mixolydian, vi Aeolian, vii Locrian. You never leave the key, so it always works.</li><li><b>Easy</b>: pentatonic scales and other safe choices. Pentatonics have no half steps, so nothing rubs.</li><li><b>Blues</b>: minor pentatonic or blues scale over a dominant 7th: the minor 3rd against the chord\u2019s major 3rd is the blues sound, on purpose.</li><li><b>Borrowed</b>: the chord comes from the parallel key (for example F minor in C major), so its notes do too.</li><li><b>Leads on</b>: a chord that pulls to the next one (like E7 going to A minor) takes that chord\u2019s harmonic minor.</li><li><b>Colour</b> and <b>Tension</b>: other scales that hold the chord\u2019s notes with a different flavour, or with extra tension that wants to resolve.</li></ul><p><b>On the neck</b>: <b>big amber dots</b> are the notes of the chord playing, the safest notes to land on, and the <b>amber square</b> is its root. <b>Small blue dots</b> are the other scale notes: pass through them. A <b>green ring</b> marks a note of the next chord (aim for it at the change), and a <b>white dot</b> at a corner shows a finger of your chord shape. The key above the neck switches the green rings and white dots on and off. The lit box is one hand position; pick another, or <b>All positions</b> for every note of the scale. <b>View</b> switches between a close-up of your hand position and the <b>whole fretboard</b> (all 22 frets, with the notes outside your position faded). Hover over any dot to read what it is. While the Studio plays, the map follows the bar that is sounding, and <b>each solo note lights up on the neck as it sounds</b>; <b>Hear the scale</b> and <b>Hear block</b> light their notes one by one too.</p><p><b>Building blocks</b>: pieces of the position (string pairs, low or high strings, only the chord notes) or your own block of tapped notes. Add one at the cursor; the cursor moves on, so the next block joins on. Change scale when the chord changes, or keep one scale across several chords: the map shows which notes change.</p><p><b>Into the next chord</b> shows the notes both chords share, where the chord\u2019s 3rd and 7th move (often a half step), and adds a short run that lands on a note of the next chord right on the change.</p><p>Sources: Open Music Theory (chord-scale theory, modal mixture), Gary Burton for Berklee Online (jazz scales), Yamaha (pentatonics, Dorian), Premier Guitar (mixing major and minor pentatonics), Berklee Online (guide tones).</p>' },
-    imrec: { t: 'Record your guitar', b: '<p>Play single notes into your microphone and they appear in the Studio as notes you can edit, just like recording a guitar into a DAW in MIDI.</p><ul><li>Click the chord ruler to put the cursor where you want to start, then press <b>Record guitar</b>. After the count-in, play.</li><li><b>While recording, hear</b>: a click (a short tick with no pitch, so it is never mistaken for a note), the backing (wear headphones, or the microphone hears the backing too), or nothing.</li><li>Each note snaps to the grid (8ths or 16ths), so small timing slips are tidied up. Recording stops at the end of the backing, or press Stop.</li><li>It hears one note at a time: chords and notes left ringing under the next one can confuse it. Mute the strings you are not playing.</li><li><b>Replace notes where I play</b> clears what was there before; untick it to add a layer. Undo removes the whole take.</li></ul><p>The microphone only works on your own hosted copy of the site or on localhost, not in a preview inside the Claude app.</p>' },
+    imrec: { t: 'Record your guitar', b: '<p>Play single notes into your microphone and they appear in the Studio as notes you can edit, just like recording a guitar into a DAW in MIDI.</p><ul><li>Click the chord ruler to put the cursor where you want to start, then press <b>Record guitar</b>. After the count-in, play.</li><li><b>While recording, hear</b>: a click (a short tick with no pitch, so it is never mistaken for a note), the backing (wear headphones, or the microphone hears the backing too), or nothing.</li><li>Each note snaps to the grid (8ths or 16ths), so small timing slips are tidied up. Recording stops at the end of the backing, or press Stop.</li><li>It hears one note at a time: chords and notes left ringing under the next one can confuse it. Mute the strings you are not playing.</li><li><b>Replace notes where I play</b> clears what was there before; untick it to add a layer. Undo removes the whole take.</li></ul><p>It needs the microphone: allow it when your browser asks. If it was blocked, the Studio tells you how to turn it back on.</p>' },
     improv: { t: 'The Studio', tour: 'studio', b: '<p>A small <b>melody DAW</b> on top of a backing. <b>Use my progression</b> plays the chords from your Progression tab, in their key, tempo and strumming pattern, and the roll follows when you change them. Pick a key, a scale and a backing (your own progression, a 12-bar blues or a famous progression), then:</p><ul><li><b>Pencil</b>: click to add a note, click and drag to draw a long one. <b>Drag</b> a note to move it (up or down changes the pitch), drag its <b>right edge</b> to resize, <b>double-click</b> to delete, <b>Alt/Option-drag</b> to copy. The <b>Pointer</b> (or Shift-drag) draws a box to select several notes. Click the chord ruler to set where Play starts; drag in the velocity lane to make notes louder or softer.</li><li><b>Keys</b>: Delete removes the selection, arrows move it (Shift: by a bar or an octave), Ctrl/Cmd+C, X, V, D copy, cut, paste (at the cursor) and duplicate, Ctrl/Cmd+Z undo, Shift+Ctrl/Cmd+Z redo, Ctrl/Cmd+A selects all, Space plays, B switches pencil/pointer. Click a note name on the left to hear it.</li><li><b>Ideas</b>: pick one (Three up, Question, Answer, Approach note…) and tap where it should start. It is built from the scale you chose, and its last note lands on a chord tone if that box is ticked.</li><li><b>Tinted rows</b> are the notes of the chord playing at that moment: the strongest notes to land on. Amber is the chord\'s root.</li><li><b>Suggest a start</b> fills empty bars with a question and an answer to edit.</li></ul><p><b>Tracks</b>: each part of your song has its own tab above the roll. Add a <b>Melody</b>, a <b>Bass</b> line or <b>Chords</b>, switch tabs to edit one at a time, and they all play together. Faint notes in the roll are your other tracks. The speaker on a tab mutes it; each track has its own name, volume and undo. On a bass or chords tab, <b>Suggest</b> writes a starting bass line or chords for every empty bar.</p><p>The Studio plays at the <b>song tempo</b>, the same one as the Progression and the strumming patterns.</p><p>Play loops it with the backing. Your solo also appears on the neck and as tab (copy it), and you can save it. <b>Record guitar</b> plays your own guitar into the roll, and the <b>Scale map</b> below shows which scales fit each chord and lets you build the solo from pieces of them.</p><p><b>MIDI for your DAW</b> downloads the solo, the chords and a bass line as a MIDI file, with the tempo, key and chord names, so you can sketch an idea here and finish it in Ableton, Logic, FL Studio or any other DAW.</p>' },
     tuner: { t: 'Guitar tuner', tour: 'listen', b: '<p>Press <b>Start tuner</b>, then play <b>one string at a time</b>, open (no fingers), and let it ring. The tuner finds which string it is and shows how far off it is.</p><ul><li>Needle <b>left</b> (♭): the string is too low. <b>Tighten</b> it (tune up) slowly.</li><li>Needle <b>right</b> (♯): too high. <b>Loosen</b> it a little, then come back up to the note (tuning up to a note holds better).</li><li><b>Green in the middle</b>: in tune. The string gets a ✓.</li></ul><p><b>Cents</b>: 100 cents is one fret, so 5 cents is a tiny nudge of the tuning peg.</p><p>Pick another <b>tuning</b> (Drop D, Open G, DADGAD…) from the list. Tap a string to lock the tuner to it, useful when a string is far off. <b>Hear the note</b> plays the note to tune to. The A = 440 setting is the standard reference; change it only to match a piano or a recording tuned differently.</p>' },
     trace: { t: 'What you played, on the neck', b: '<p>While the <b>Scale listener</b> is on, every note it hears is put on this fretboard. A guitar has the same note in several places, so the site picks the place closest to where your hand has been.</p><p><b>Played a wrong note?</b> With <b>Tap a dot to: Remove it</b>, tap it and it is taken out, and the scale is worked out again without it (<b>Undo</b> puts it back). Switch to <b>Move it</b> to put a note on the string you really used.</p><p><b>Show on the Fretboard</b> (or <b>Show my pattern</b> next to a scale) opens the Fretboard page on that scale, at the pattern where you played, with your notes ringed in green.</p><p>Bigger dots are notes you played more often. The amber dot is the <b>home note</b> of the scale you compare with, faint dots are the notes of that scale you have not played yet, and a red dashed ring marks a note that is <b>not in that scale</b>.</p><p>Choose another scale under <b>Compare with</b> to check it against what you played. When every dot fits and nothing is ringed red, that is your scale. It is all saved on this device until you press Clear.</p>' },
-    scalelisten: { t: 'Scale listener', tour: 'listen', b: '<p>Play a scale, a riff or a melody one note at a time. The listener hears each note, keeps count of which of the 12 notes you used, and lists the scales that contain them, best first.</p><p>The same notes can make different scales (C major and A minor share every note). What decides it is the <b>home note</b>, so start and end on the note that sounds like home.</p><p>Tap <b>Show on fretboard</b> to see the scale on the neck. Live listening needs the microphone, which pages inside the Claude app cannot use; upload a clip there instead.</p>' },
+    scalelisten: { t: 'Scale listener', tour: 'listen', b: '<p>Play a scale, a riff or a melody one note at a time. The listener hears each note, keeps count of which of the 12 notes you used, and lists the scales that contain them, best first.</p><p>The same notes can make different scales (C major and A minor share every note). What decides it is the <b>home note</b>, so start and end on the note that sounds like home.</p><p>Tap <b>Show on fretboard</b> to see the scale on the neck. Live listening needs the microphone (allow it when your browser asks); you can also upload a clip.</p>' },
     common: { t: 'Common progressions', tour: 'progression', wide: true, b: () => '<p>Chord orders used in thousands of songs, written in Roman numerals so they work in any key. Pick your key and chord type above them, press <b>Hear</b>, then <b>Add</b> them to your chords or <b>Use</b> one to replace your chords.</p><p><b>2–5–1 (ii–V–I)</b> is the most important: in C it is Dm → G → C. The ii chord sets up the V, and V pulls you home to I. In 7th chords (Dm7 → G7 → Cmaj7) it is the sound of jazz.</p>' + svg251() + '<p>Use the style chips to narrow the list. <b>J-pop and anime</b> lean on the <b>Royal road (王道進行, IV–V–iii–vi)</b>, which starts away from home and leans toward the sad vi, and on <b>丸サ (IVmaj7–III7–vi7)</b>, where the borrowed III7 pulls hard into vi. <b>C-pop</b> ballads love <b>4536251</b> and the Canon’s bass walking down. <b>K-pop</b> leans on the I–V–vi–IV loop and pushes into choruses with secondary dominants such as III7, the V of vi. <b>Gospel</b> turns IV minor (iv) for a sigh before home, and <b>rock</b> borrows ♭VII from Mixolydian.</p><p class="imsrc">Sources: <a href="https://en.wikipedia.org/wiki/Royal_road_progression" target="_blank" rel="noopener">Royal road progression</a> (IV–V–iii–vi and its full form IV–V–iii–vi–ii–V–I) · <a href="https://blog.flat.io/kpop-chord-progressions/" target="_blank" rel="noopener">Flat: K-pop chord progressions</a> · <a href="https://viva.pressbooks.pub/openmusictheory/chapter/modal-mixture/" target="_blank" rel="noopener">Open Music Theory: modal mixture</a> (iv, ♭VI, ♭VII).</p>' + romanLink() },
     playback: { t: 'Song tempo and playback', b: '<p>There is <b>one tempo for your song</b>: the Fretboard, the strumming patterns, the Progression, the Studio and the scale map all play at it. Change it in any station (or on the floating player) and every other station follows.</p><p><b>Tempo</b> is speed in beats per minute (BPM). 60 BPM is one beat a second; most pop songs sit between 80 and 130. <b>Tap</b> the button in time to set it.</p><p><b>Speed</b> plays everything slower or faster while keeping your tempo setting: great for practising at half speed.</p><p><b>Click track</b> adds a metronome tick on each beat; the first beat of each bar is higher.</p>' },
     patterns: { t: 'Strumming and picking patterns', tour: 'patterns', b: '<p>The rhythm your strumming hand plays. Each box is a step in time: <b>1 & 2 &</b> are eighth notes, <b>1 e & a</b> are sixteenths.</p><p><b>↓</b> is a down-strum, <b>↑</b> an up-strum. <b>Faint arrows</b> are ghost (soft) strums. <b>×</b> is a muted strum: rest your fretting hand on the strings so they click instead of ringing. B and b are bass notes; • and 1–3 are single picked strings.</p><p>Make your own with <b>New pattern</b>, the strum pad, or your real guitar: press <b>Listen to my guitar</b> and strum, and the site writes down your pattern and takes your tempo.</p>' },
