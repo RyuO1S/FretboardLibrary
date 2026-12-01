@@ -676,22 +676,61 @@
   function closeMic(mc) { try { if (mc && mc.state !== 'closed') mc.close(); } catch (e) {} }
   // iPad and iPhone Safari only start audio inside the tap itself: so the listening context is made right away,
   // before asking for the microphone, and handed over once the answer comes back
-  let MICPRE = null;
+  let MICPRE = null, MICLAST = null;
+  const micIOS = () => { try { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (e) { return false; } };
+  // resume a context, but never wait forever: on iPad a context can sit "interrupted" and its resume() never answers
+  async function micWake(c) {
+    if (!c || c.state === 'running') return;
+    try { await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 800))]); } catch (e) {}
+  }
+  // Safari only runs the parts of the sound graph that lead to the speakers: a silent path keeps the analyser fed
+  function micPull(c, node) {
+    try { const g = c.createGain(); g.gain.value = 0; node.connect(g); g.connect(c.destination); } catch (e) {}
+  }
+  // older iPads have no getFloatTimeDomainData: read the byte version instead
+  try {
+    const A = window.AnalyserNode;
+    if (A && A.prototype && !A.prototype.getFloatTimeDomainData) A.prototype.getFloatTimeDomainData = function (arr) { const b = new Uint8Array(arr.length); this.getByteTimeDomainData(b); for (let i = 0; i < arr.length; i++) arr[i] = (b[i] - 128) / 128; };
+  } catch (e) {}
   function micStream() {
     closeMic(MICPRE);
     MICPRE = micContext();
     try { if (MICPRE && MICPRE.resume) MICPRE.resume().catch(() => {}); } catch (e) {}
-    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
-      .catch((e) => { closeMic(MICPRE); MICPRE = null; throw e; });
+    const md = navigator.mediaDevices;
+    // raw sound is best for hearing notes; if a browser refuses those settings, ask for the plain microphone
+    const ask = () => md.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } })
+      .catch((e) => (e && /Overconstrained|ConstraintNotSatisfied|TypeError/.test(e.name || '') ? md.getUserMedia({ audio: true }) : Promise.reject(e)));
+    return ask().then(async (stream) => {
+      MICLAST = stream;
+      // iPad and iPhone: once the microphone opens, iOS switches to recording and a context made before that can stay
+      // silent, "interrupted", or at the wrong sample rate. Safari lifts its sound rules while the microphone is on,
+      // so a fresh context made now is allowed to run.
+      if (micIOS()) {
+        let rate = 0;
+        try { rate = stream.getAudioTracks()[0].getSettings().sampleRate || 0; } catch (e) {}
+        const old = MICPRE;
+        await micWake(old);
+        if (!old || old.state !== 'running' || (rate && old.sampleRate !== rate)) {
+          const fresh = micContext();
+          if (fresh) {
+            await micWake(fresh);
+            if (fresh.state === 'running' || !old || old.state !== 'running') { closeMic(old); MICPRE = fresh; } else closeMic(fresh);
+          }
+        }
+      }
+      return stream;
+    }).catch((e) => { closeMic(MICPRE); MICPRE = null; throw e; });
   }
   function micTake() { const c = MICPRE && MICPRE.state !== 'closed' ? MICPRE : micContext(); MICPRE = null; return c; }
   // why the microphone did not start, in plain words, with what to do about it
   function micMsg(e, alt) {
+    try { if (MICLAST) MICLAST.getTracks().forEach((t) => t.stop()); } catch (er) {}
+    MICLAST = null;
     const name = (e && e.name) || '';
     let ios = false;
     try { ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (er) {}
     const how = ios
-      ? 'On iPad or iPhone: in Safari, tap the page-settings button at the left of the address bar (“aA” or ☰) → Website Settings → Microphone → Allow. Also check Settings → Apps → Safari → Microphone is set to Ask or Allow. Then reload the page and try again.'
+      ? 'On iPad or iPhone: in Safari, tap the page-settings button at the left of the address bar (“aA” or ☰) → Website Settings → Microphone → Allow. Also check Settings → Apps → Safari (on older iPads: Settings → Safari) → Microphone is set to Ask or Allow. Then reload the page and try again.'
       : 'Click the lock or settings icon at the left of the web address, set Microphone to Allow, then reload the page and try again.';
     let why;
     let inApp = false;
@@ -702,8 +741,10 @@
     else if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') why = 'The microphone is blocked for this site. ' + how;
     else if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') why = 'No microphone was found on this device. Plug one in, or use the built-in one.';
     else if (name === 'NotReadableError' || name === 'AbortError' || name === 'TrackStartError') why = 'The microphone is busy: another app or tab is using it (a call, a voice memo, a video app). Close it and try again.';
-    else why = 'The microphone could not start' + (name ? ' (' + name + ')' : '') + '. ' + how;
-    return why + (alt ? ' ' + alt : '');
+    else if (name) why = 'The microphone could not start properly. Reload the page and try again. ' + how;
+    else why = 'The microphone could not start. ' + how;
+    const detail = name ? ' (Details: ' + name + (e.message ? ': ' + String(e.message).slice(0, 90) : '') + ')' : '';
+    return why + (alt ? ' ' + alt : '') + detail;
   }
   // Playing anything (a scale, a chord, the progression) switches the microphone off first, so the sound plays cleanly.
   // "Hear it to compare" in the chord listener is the one exception: it only pauses listening for a moment.
@@ -2965,7 +3006,7 @@
     const c = micTake();
     if (!c) { stream.getTracks().forEach((t) => t.stop()); gtrBlocked(); return; }
     GTR.mc = c;
-    if (c.state !== 'running') { try { await c.resume(); } catch (e) {} }
+    await micWake(c);
     const src = c.createMediaStreamSource(stream);
     const node = c.createScriptProcessor ? c.createScriptProcessor(2048, 1, 1) : null;
     if (!node) { stream.getTracks().forEach((t) => t.stop()); txSay('This browser cannot record from the microphone here. Choose a recording instead.'); return; }
@@ -3863,12 +3904,13 @@
       const c = micTake();
       if (!c) { stream.getTracks().forEach((t) => t.stop()); lsBlocked(); return; }
       LS.mc = c;
-      if (c.state !== 'running') { try { await c.resume(); } catch (e) {} }
+      await micWake(c);
       LS.stream = stream;
       LS.src = c.createMediaStreamSource(stream);
       LS.an = c.createAnalyser();
       LS.an.fftSize = 16384;
       LS.src.connect(LS.an);              // not to the speakers: no feedback
+      micPull(c, LS.an);
       LS.live = true;
       LS.ema = null; LS.cand = null; LS.candN = 0; LS.quietN = 0; LS.lastSoundAt = Date.now(); LS.tS = 0; LS.tC = 0; LS.tune = 0; LS.conf = 0; LS.alts = [];
       lsSay('Listening. Strum a chord and let it ring for a moment.');
@@ -4086,12 +4128,13 @@
       const c = micTake();
       if (!c) { stream.getTracks().forEach((t) => t.stop()); slBlocked(); return; }
       SL.mc = c;
-      if (c.state !== 'running') { try { await c.resume(); } catch (e) {} }
+      await micWake(c);
       SL.stream = stream;
       SL.src = c.createMediaStreamSource(stream);
       SL.an = c.createAnalyser();
       SL.an.fftSize = 4096;
       SL.src.connect(SL.an);
+      micPull(c, SL.an);
       SL.live = true;
       SL.floor = undefined; SL.peak = 0; SL.ticks = 0;
       const buf = new Float32Array(SL.an.fftSize);
@@ -4483,12 +4526,13 @@
       const c = micTake();
       if (!c) { stream.getTracks().forEach((t) => t.stop()); tuBlocked(); return; }
       TU.mc = c;
-      if (c.state !== 'running') { try { await c.resume(); } catch (e) {} }
+      await micWake(c);
       TU.stream = stream;
       TU.src = c.createMediaStreamSource(stream);
       TU.an = c.createAnalyser();
       TU.an.fftSize = 8192;
       TU.src.connect(TU.an);
+      micPull(c, TU.an);
       Object.assign(TU, { live: true, fs: [], cents: null, read: null, good: 0, floor: undefined, lastAt: Date.now() });
       const buf = new Float32Array(TU.an.fftSize);
       TU.timer = setInterval(() => tuTick(buf, c.sampleRate), 60);
@@ -5600,14 +5644,16 @@
     if (has('ends high', 'end high', 'rising', 'climb', 'goes up', 'ascend', 'upward')) { o.contour = 1; o.heard.push('rising'); }
     else if (has('falling', 'descend', 'ends low', 'end low', 'goes down', 'downward', 'settle')) { o.contour = -1; o.heard.push('falling'); }
     if (has('build', 'peak', 'climax', 'story', 'whole solo', 'grow')) { o.peak = true; o.heard.push('builds to a peak'); }
-    const styles = [['blues', ['blues', 'bluesy']], ['jazz', ['jazz', 'jazzy', 'bebop', 'swing']], ['rock', ['rock', 'metal', 'hard']], ['country', ['country', 'folk', 'bluegrass']], ['funk', ['funk', 'funky', 'groov']], ['pop', ['pop', 'catchy', 'sing', 'vocal', 'j-pop', 'k-pop', 'anime']], ['latin', ['latin', 'bossa', 'samba']]];
-    for (const [st, ws] of styles) if (has.apply(null, ws)) { o.style = st; o.heard.push(st); break; }
+    const styles = [['lukthung', ['luk thung', 'lukthung', 'luk-thung', 'ลูกทุ่ง', 'thai country', 'thai folk']], ['morlam', ['mor lam', 'molam', 'mo lam', 'morlam', 'หมอลำ', 'isan', 'isaan', 'อีสาน', 'khaen', 'khene', 'แคน']], ['neosoul', ['neo soul', 'neo-soul', 'neosoul', 'r&b', 'rnb', 'soulful', 'soul']], ['metal', ['metal', 'shred', 'heavy metal', 'djent']], ['latin', ['latin', 'bossa', 'samba', 'salsa', 'clave', 'flamenco']], ['jpop', ['j-pop', 'jpop', 'anime', 'city pop', 'royal road', 'k-pop', 'kpop']], ['blues', ['blues', 'bluesy']], ['jazz', ['jazz', 'jazzy', 'bebop', 'swing']], ['rock', ['rock', 'hard', 'grunge', 'punk']], ['country', ['country', 'folk', 'bluegrass', 'twang']], ['funk', ['funk', 'funky', 'groov', 'disco']], ['pop', ['pop', 'catchy', 'sing', 'vocal', 'thai pop', 'ballad']]];
+    const SNAME = { lukthung: 'luk thung', morlam: 'mor lam', neosoul: 'neo-soul', jpop: 'J-pop' };
+    for (const [st, ws] of styles) if (has.apply(null, ws)) { o.style = st; o.heard.push(SNAME[st] || st); break; }
     if (has('call and response', 'call & response', 'question', 'answer', 'conversation')) { o.qa = true; o.heard.push('question and answer'); }
     if (has('repeat', 'motif', 'riff', 'hook', 'catchy', 'memorable')) { o.motif = true; o.heard.push('a motif that repeats'); }
     if (has('space', 'sparse', 'breath', 'rests', 'minimal', 'simple', 'few notes', 'easy')) { o.space = 1; o.heard.push('lots of space'); }
     else if (has('lots of notes', 'dense', 'non-stop', 'nonstop', 'flurry')) { o.space = -1; o.energy = Math.max(o.energy, 1); o.heard.push('dense'); }
     if (has('approach', 'chromatic', 'outside')) { o.approach = true; o.heard.push('approach notes'); }
-    if (o.style === 'jazz') o.approach = true;
+    if (o.style === 'jazz' || o.style === 'neosoul') o.approach = true;
+    if (has('thai') && !o.style) { o.style = 'lukthung'; o.heard.push('luk thung'); }
     if (o.style === 'funk') o.energy = Math.max(o.energy, 0);
     const words = { one: 1, two: 2, three: 3, four: 4, six: 6, eight: 8, twelve: 12 };
     const mb = /(\d+|one|two|three|four|six|eight|twelve)\s*-?\s*bars?/.exec(t);
@@ -5687,6 +5733,203 @@
     busy: [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 1], [3, 1], [4, 2], [6, 1], [7, 1]], [[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 1], [7, 1]]],
     funk: [[[0, 1], [3, 1], [5, 1], [6, 1]], [[1, 1], [2, 1], [4, 1], [7, 1]], [[0, 1], [2, 1], [3, 1], [6, 1]]],
   };
+  /* ----- styles: how each kind of music improvises, from teachers and research (sources on each) ----- */
+  const AI_SRC = {
+    berklee: ['Berklee Online: Basic Improvisation', 'https://online.berklee.edu/courses/basic-improvisation'],
+    yamaha: ['Yamaha: major and minor pentatonic scales', 'https://hub.yamaha.com/guitars/g-how-to/a-guitarists-guide-to-major-and-minor-pentatonic-scales'],
+    blues12: ['Twelve-bar blues (Wikipedia)', 'https://en.wikipedia.org/wiki/Twelve-bar_blues'],
+    bebop: ['Bebop scale (Wikipedia)', 'https://en.wikipedia.org/wiki/Bebop_scale'],
+    anton: ['AntonJazz: approaches and enclosures', 'https://antonjazz.com/approaches-enclosures'],
+    omtmodal: ['Open Music Theory: modal schemas', 'https://viva.pressbooks.pub/openmusictheory/chapter/modal-schemas/'],
+    omt4: ['Open Music Theory: four-chord schemas', 'https://viva.pressbooks.pub/openmusictheory/chapter/4-chord-schemas/'],
+    omtcs: ['Open Music Theory: chord-scale theory', 'https://viva.pressbooks.pub/openmusictheory/chapter/chord-scale-theory/'],
+    country: ['Premier Guitar: country guitar scales', 'https://www.premierguitar.com/lessons/country/country-guitar-scales'],
+    royal: ['Royal road progression (Wikipedia)', 'https://en.wikipedia.org/wiki/Royal_road_progression'],
+    jttou: ['nippon.com: the “Just the Two of Us” progression in J-pop', 'https://www.nippon.com/hk/japan-topics/g01096/'],
+    tresillo: ['Tresillo and clave (Wikipedia)', 'https://en.wikipedia.org/wiki/Tresillo_(rhythm)'],
+    andalusian: ['Andalusian cadence (Wikipedia)', 'https://en.wikipedia.org/wiki/Andalusian_cadence'],
+    phrygdom: ['Guitar World: the Phrygian dominant scale', 'https://www.guitarworld.com/lessons/building-metal-riffs-phrygian-dominant-scale'],
+    neosoul: ['Pickup Music: neo-soul soloing with pentatonics', 'https://www.pickupmusic.com/learning-pathway-post/neo-soul-day-3-easy-minor-pentatonic-scale-soloing'],
+    thai: ['Tanprasert & Rockwell: Thai-ness in Thai popular music (AAWM, 2021)', 'https://oldaawmjournal.iftawm.org/articles/2021b/Tanprasert_Rockwell_AAWM_Vol_9_2.pdf'],
+    khaen: ['Khaen and its lai modes (Wikipedia)', 'https://en.wikipedia.org/wiki/Khene'],
+    mahidol: ['Mahidol College of Music: jazz entrance requirements', 'https://www.music.mahidol.ac.th/academic/admission-bachelor-jazz/'],
+    hook: ['Hooktheory: chords of 1,300 popular songs', 'https://www.hooktheory.com/blog/i-analyzed-the-chords-of-1300-popular-songs-for-patterns-this-is-what-i-found/'],
+  };
+  const MAJ = [0, 2, 4, 5, 7, 9, 11], NMIN = [0, 2, 3, 5, 7, 8, 10];
+  const AI_SCALE_NAME = {
+    blues: () => 'blues scale', jazz: () => 'a scale for each chord (chord-scale theory)', neosoul: () => 'a scale for each chord, pentatonic and Dorian',
+    rock: (m) => (m === 'minor' ? 'minor pentatonic' : 'major pentatonic with the ♭3'), country: (m) => (m === 'minor' ? 'minor pentatonic with the 2nd' : 'major pentatonic with the ♭3'),
+    funk: (m) => (m === 'minor' ? 'Dorian' : 'Mixolydian'), pop: (m) => (m === 'minor' ? 'natural minor' : 'major scale'), jpop: (m) => (m === 'minor' ? 'natural minor' : 'major scale'),
+    latin: (m) => (m === 'minor' ? 'harmonic minor' : 'major scale'), metal: () => 'harmonic minor', lukthung: (m) => (m === 'minor' ? 'minor pentatonic' : 'major pentatonic'),
+    morlam: (m, o) => (m === 'minor' || (o && o.mood < 0) ? 'lai yai (the minor pentatonic of the khaen)' : 'lai sutsanaen (a khaen pentatonic)'),
+  };
+  const at = (key, list) => list.map((i) => (key + i) % 12);
+  // the scale each chord suggests (chord-scale theory): Mixolydian on 7ths, Dorian on m7, Ionian or Lydian on maj7, Locrian on m7♭5
+  function aiChordScale(b, key) {
+    const r = b.tones[0].pc, pcs = b.tones.map((t) => (t.pc - r + 12) % 12);
+    const has = (i) => pcs.includes(i);
+    if (has(3) && has(6) && has(10)) return at(r, [0, 1, 3, 5, 6, 8, 10]);
+    if (has(3) && has(6) && has(9)) return at(r, [0, 2, 3, 5, 6, 8, 9, 11]);
+    if (has(4) && has(10)) return at(r, [0, 2, 4, 5, 7, 9, 10, 11]);        // dominant bebop (Mixolydian + major 7th passing)
+    if (has(3)) return at(r, [0, 2, 3, 5, 7, 9, 10]);                      // Dorian
+    if (has(4) && (r - key + 12) % 12 === 5) return at(r, [0, 2, 4, 6, 7, 9, 11]);   // IV: Lydian
+    if (has(4)) return at(r, [0, 2, 4, 5, 7, 9, 11]);
+    return at(key, MAJ);
+  }
+  const AI_STYLES = {
+    blues: { name: 'Blues', desc: 'the minor pentatonic with the blue ♭5, call and response, riffs that repeat over the chord changes', scale: (k) => at(k, [0, 3, 5, 6, 7, 10]), rh: (g) => [[[0, 1], [1, 2], [3, 1], [4, 4]], [[0, 2], [2, 1], [3, 1], [4, 4]], [[1, 1], [2, 1], [3, 1], [4, 4]], [[0, 3], [3, 1], [4, 2], [6, 2]]], guide: true, motif: 0.6, src: ['berklee', 'yamaha', 'blues12'] },
+    jazz: { name: 'Jazz', desc: 'a scale for every chord (chord-scale theory), bebop lines with chord tones on the beat, arpeggios, guide tones and enclosures', chordScale: true, rh: (g) => [[[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1]], [[0, 2], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]]], arp: 0.45, guide: true, approach: true, src: ['bebop', 'anton', 'omtcs', 'mahidol'] },
+    rock: { name: 'Rock', desc: 'pentatonic riffs, repeated notes and a high, loud peak', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 3, 5, 7, 10]) : at(k, [0, 2, 3, 4, 7, 9])), rh: (g) => [[[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 2]], [[0, 2], [2, 2], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 1], [3, 1], [4, 4]]], repeatOK: true, motif: 0.7, src: ['yamaha', 'omtmodal'] },
+    country: { name: 'Country', desc: 'the major pentatonic with the ♭3 sliding into the 3rd, chord tones on the downbeats, quick 8th-note runs', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 10]) : at(k, [0, 2, 3, 4, 7, 9])), rh: (g) => [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 2]], [[0, 2], [2, 1], [3, 1], [4, 4]]], slide3: true, src: ['country', 'yamaha'] },
+    funk: { name: 'Funk', desc: 'Dorian or Mixolydian, short notes in syncopated 16ths, one riff repeated like a groove', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 9, 10]) : at(k, [0, 2, 4, 5, 7, 9, 10])), rh: (g) => (g === 4 ? [[[0, 0.5], [1.5, 0.5], [2, 1], [3.5, 0.5], [4, 0.5], [5.5, 0.5], [6, 1]], [[0.5, 0.5], [1, 0.5], [2.5, 0.5], [3, 1], [4.5, 0.5], [6, 0.5], [7, 0.5]]] : [[[0, 1], [3, 1], [5, 1], [6, 1]], [[1, 1], [2, 1], [4, 1], [7, 1]], [[0, 1], [2, 1], [3, 1], [6, 1]]]), short: true, repeatOK: true, motif: 0.8, src: ['omtmodal', 'yamaha'] },
+    pop: { name: 'Pop', desc: 'a singable line: mostly steps, inside about an octave, with a hook that repeats and anticipations before the beat', scale: (k, mode) => at(k, mode === 'minor' ? NMIN : MAJ), rh: (g) => [[[0, 2], [2, 1], [3, 1], [4, 3], [7, 1]], [[0, 1], [1, 1], [2, 2], [4, 2], [6, 2]], [[0, 2], [2, 2], [4, 1], [5, 1], [6, 2]]], range: 14, motif: 0.7, src: ['omt4', 'hook', 'berklee'] },
+    jpop: { name: 'J-pop', desc: 'a wide, busy melody over royal-road chords, with chromatic approach notes and endings that lean toward the minor vi', scale: (k, mode) => at(k, mode === 'minor' ? NMIN : MAJ), rh: (g) => [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 2], [6, 1], [7, 1]], [[0, 2], [2, 1], [3, 1], [4, 3], [7, 1]], [[0, 1], [1, 2], [3, 1], [4, 2], [6, 2]]], approach: true, leap6: true, src: ['royal', 'jttou'] },
+    latin: { name: 'Latin', desc: 'rhythms built on the tresillo (3+3+2) and the son clave, with anticipations', scale: (k, mode) => at(k, mode === 'minor' ? [0, 2, 3, 5, 7, 8, 11] : MAJ), rh: (g) => (g === 4 ? [[[0, 1.5], [1.5, 1.5], [3, 2], [5, 1], [6, 2]], [[0, 1.5], [1.5, 1.5], [3, 1], [4, 2], [6, 2]]] : [[[0, 3], [3, 3], [6, 2]], [[0, 3], [3, 2], [5, 1], [6, 2]]]), motif: 0.6, src: ['tresillo', 'andalusian'] },
+    metal: { name: 'Metal', desc: 'harmonic minor (Phrygian dominant over the V chord), fast runs and pedal-note riffs', scale: (k) => at(k, [0, 2, 3, 5, 7, 8, 11]), rh: (g) => (g === 4 ? [[[0, 1], [1, 0.5], [1.5, 0.5], [2, 1], [3, 0.5], [3.5, 0.5], [4, 1], [5, 0.5], [5.5, 0.5], [6, 1], [7, 1]], [[0, 0.5], [0.5, 0.5], [1, 0.5], [1.5, 0.5], [2, 0.5], [2.5, 0.5], [3, 0.5], [3.5, 0.5], [4, 2], [6, 2]]] : [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1]], [[0, 1], [1, 1], [2, 1], [3, 1], [4, 4]]]), pedal: 0.6, repeatOK: true, src: ['phrygdom'] },
+    neosoul: { name: 'Neo-soul', desc: 'pentatonic and Dorian lines over 7th chords, short three-note motifs, smooth guide-tone moves', chordScale: true, rh: (g) => [[[1, 1], [2, 1], [3, 3], [6, 2]], [[0.5, 1.5], [2, 1], [3, 1], [4, 3]], [[1, 2], [3, 1], [4, 2], [6, 2]]].map((r) => (g === 4 ? r : r.map(([s, l]) => [Math.round(s), Math.max(1, Math.round(l))]))), guide: true, approach: true, motif: 0.5, src: ['neosoul', 'omtcs'] },
+    lukthung: { name: 'Luk thung', desc: 'a constrained major pentatonic line (1 2 3 5 6) with little turning ornaments at the phrase ends, like the khran in Thai singing', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 3, 5, 7, 10]) : at(k, [0, 2, 4, 7, 9])), rh: (g) => [[[0, 2], [2, 1], [3, 1], [4, 2], [6, 2]], [[0, 1], [1, 1], [2, 2], [4, 4]], [[0, 3], [3, 1], [4, 4]]], turns: true, motif: 0.5, src: ['thai'] },
+    morlam: { name: 'Mor lam', desc: 'a khaen lai mode over one drone chord: lai yai (the minor pentatonic) or lai sutsanaen, in quick repeating cells', scale: (k, mode, o) => (mode === 'minor' || (o && o.mood < 0) ? at(k, [0, 3, 5, 7, 10]) : at(k, [0, 2, 5, 7, 9])), rh: (g) => (g === 4 ? [[[0, 0.5], [0.5, 0.5], [1, 1], [2, 0.5], [2.5, 0.5], [3, 1], [4, 0.5], [4.5, 0.5], [5, 1], [6, 2]]] : [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 2]]]), repeatOK: true, motif: 0.8, src: ['khaen', 'thai'] },
+  };
+  // chords for each style's own progression (Roman numerals against the major scale; ♭ lowers)
+  const AI_STYLE_PROGS = {
+    pop: [['I', 'V', 'vi', 'IV'], ['vi', 'IV', 'I', 'V'], ['I', 'vi', 'IV', 'V'], ['IV', 'V', 'vi', 'I'], ['I', 'V', 'vi', 'iii', 'IV', 'I', 'IV', 'V']],
+    jpop: [['IVmaj7', 'V7', 'iii7', 'vi7'], ['IVmaj7', 'V7', 'iii7', 'vi7', 'ii7', 'V7', 'Imaj7', 'Imaj7'], ['IVmaj7', 'III7', 'vi7', 'v7', 'I7'], ['vi', 'IV', 'V', 'I']],
+    rock: [['I', '♭VII', 'IV', 'I'], ['I', 'IV', 'V', 'IV'], ['i', '♭VI', '♭VII', 'i'], ['i', '♭VII', '♭VI', '♭VII']],
+    blues: [['I7', 'I7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'], ['I7', 'IV7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'], ['i7', 'i7', 'i7', 'i7', 'iv7', 'iv7', 'i7', 'i7', '♭VI7', 'V7', 'i7', 'i7']],
+    jazz: [['ii7', 'V7', 'Imaj7', 'Imaj7'], ['Imaj7', 'vi7', 'ii7', 'V7'], ['iii7', 'vi7', 'ii7', 'V7', 'Imaj7'], ['iiø', 'V7', 'i7', 'i7']],
+    funk: [['i7', 'i7', 'IV7', 'i7'], ['i7', 'IV7', 'i7', 'IV7']],
+    latin: [['ii7', 'V7', 'Imaj7', 'Imaj7'], ['i', '♭VII', '♭VI', 'V'], ['iiø', 'V7', 'i', 'i']],
+    metal: [['i', '♭VI', '♭VII', 'i'], ['i', '♭II', 'i', '♭VII'], ['i', '♭VII', '♭VI', 'V']],
+    neosoul: [['ii7', 'iii7', 'IVmaj7', 'iii7'], ['IVmaj7', 'iii7', 'ii7', 'Imaj7']],
+    morlam: [['i', 'i', 'i', 'i'], ['I', 'I', 'I', 'I']],
+    country: [['I', 'IV', 'V', 'I'], ['I', 'IV', 'I', 'V'], ['I', 'I', 'IV', 'V']],
+  };
+  const AI_ROLE2 = { I: 'home', i: 'home (minor)', ii: 'leads to V', iii: 'a soft step', IV: 'away from home', iv: 'minor and darker', V: 'tension that wants home', v: 'a soft, minor pull', vi: 'the relative minor', '♭VII': 'borrowed, the rock sound', '♭VI': 'borrowed from minor, wide', '♭II': 'the dark Phrygian ♭II', III: 'the V of vi, pulls into vi', 'iiø': 'the half-diminished ii of minor' };
+  // a chord from a Roman numeral in the Studio's key: "IVmaj7", "♭VII", "iiø", "III7"
+  function aiRoman(r) {
+    const m = /^(♭|b|♯|#)?(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(maj7|7|ø|°)?$/.exec(r);
+    if (!m) return null;
+    const deg = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'].indexOf(m[2].toUpperCase());
+    const pc = (IM.key + MAJ[deg] + (m[1] === '♭' || m[1] === 'b' ? -1 : m[1] ? 1 : 0) + 12) % 12;
+    const upper = m[2] === m[2].toUpperCase(), suf = m[3] || '';
+    const q = upper ? suf : suf === 'ø' ? 'm7b5' : suf === '°' ? 'dim' : suf === '7' ? 'm7' : 'm';
+    // ♭ chords are spelled with flats (B♭, not A♯), ♯ chords with sharps
+    const names = m[1] === '♭' || m[1] === 'b' ? FLAT_NAMES : m[1] ? SHARP_NAMES : imNames();
+    const name = names[pc].replace('#', '♯').replace(/b$/, '♭') + q;
+    let hit = null;
+    try { hit = chordSearch(name.replace(/♯/g, '#').replace(/♭/g, 'b'), m[1] === '♭' || m[1] === 'b')[0]; } catch (e) { hit = null; }
+    if (!hit) return null;
+    let sh = null;
+    try { sh = chordShapes(hit.tones, 4).best; } catch (e) {}
+    return { name: hit.name, roman: r, tones: hit.tones, beats: 4, frets: sh ? sh.frets.slice() : null };
+  }
+  /* ----- Part 4: improvising in each style; Part 5: famous progressions in real songs (all from the sources linked on each) ----- */
+  const LT_STYLES = [
+    { id: 'blues', key: 9, grid: 2, bpm: 84, prompt: 'blues, call and response', t: 'Blues', b: '<p>The blues solo is built on the <b>minor pentatonic</b> plus the <b>blue note</b> (♭5), played over major or dominant 7th chords: the minor 3rd rubbing against the chord’s major 3rd is the blues sound, on purpose. Phrases talk to each other in <b>call and response</b>, and a short <b>riff</b> is often repeated as the chords change underneath it.</p>', listen: ['The ♭3 against the chord’s major 3rd', 'A riff that stays while the chords move', 'Space between the calls'] },
+    { id: 'jazz', key: 0, grid: 2, bpm: 132, prompt: 'jazz bebop line, 8 bars', t: 'Jazz (bebop)', b: '<p>Jazz soloists play a <b>scale for every chord</b>: Dorian on m7, Mixolydian on 7 (with the bebop scale’s extra passing note, so chord tones land on the beat), Ionian or Lydian on maj7. Lines run in steady 8ths, often starting on the “&” of 1, aim at the <b>3rd and 7th</b> of each new chord (guide tones) and land on them with <b>enclosures</b>: a note above, a half step below, then the target. Mahidol’s jazz entrance asks for arpeggios of maj7, 7 and m7 chords in every key for exactly this reason.</p>', listen: ['Chord tones on the beats', 'Guide tones moving by a half step at each change', 'Enclosures before the target note'] },
+    { id: 'rock', key: 4, grid: 2, bpm: 112, prompt: 'rock riff that repeats, build to a peak', t: 'Rock', b: '<p>Rock solos lean on <b>pentatonic</b> riffs (minor pentatonic in minor keys and blues-rock, often with the major 3rd mixed in over major chords), <b>repeated notes</b> and a clear <b>peak</b>, high and loud, near the end. Rock harmony borrows from the modes: ♭VII–IV–I (the double plagal) and i–♭VI–♭VII (Aeolian) instead of the classical V–I.</p>', listen: ['A riff repeated, then varied', 'Repeated notes for drive', 'The high peak near the end'] },
+    { id: 'country', key: 7, grid: 2, bpm: 120, prompt: 'country lick', t: 'Country', b: '<p>Country lead lines come from the <b>major pentatonic</b>, with the <b>♭3 sliding into the 3rd</b> (borrowed from the blues), and they <b>target chord tones on the downbeats</b>, a bluegrass habit. Quick 8th-note runs, hammer-ons and pull-offs between two notes, and pedal-steel-style bends give the twang.</p>', listen: ['The ♭3 sliding up to the 3rd', 'Chord tones on every downbeat', 'Quick, bright 8th-note runs'] },
+    { id: 'funk', key: 2, grid: 4, bpm: 100, prompt: 'funky groove', t: 'Funk', b: '<p>Funk is about the <b>16th-note groove</b>: short, choppy notes, lots of rests and syncopation (notes on the “e” and “a” of the beat). It often sits on one or two chords, the <b>Dorian shuttle</b> i–IV (Daft Punk’s “Get Lucky”, CHIC’s “Dance, Dance, Dance”), so the soloist uses <b>Dorian</b> over minor and Mixolydian over dominant chords, and repeats a riff like a drummer.</p>', listen: ['Short notes off the beat', 'The same riff again and again', 'Dorian’s bright 6th over the minor chord'] },
+    { id: 'pop', key: 0, grid: 2, bpm: 100, prompt: 'pop hook, catchy', t: 'Pop', b: '<p>A pop melody is made to be <b>sung</b>: mostly steps, inside about an octave, with a short <b>hook</b> that repeats so you remember it. Notes often arrive an 8th early (<b>anticipations</b>), and the chords are the famous four-chord loops: I–V–vi–IV, vi–IV–I–V, I–vi–IV–V (doo-wop) or IV–V–vi–I.</p>', listen: ['A hook that repeats', 'Mostly steps, easy to sing', 'Notes that arrive just before the beat'] },
+    { id: 'jpop', key: 0, grid: 2, bpm: 108, prompt: 'j-pop chorus', t: 'J-pop and anime', b: '<p>J-pop leans on the <b>royal road</b> (王道進行, IVmaj7–V7–iii7–vi): about 40% of Japan’s top 20 best-selling singles of all time use it (by 2023). Its cousin, the <b>“Just the Two of Us” progression</b> (丸サ進行, IVmaj7–III7–vi7–v7–I7), floats between major and minor. Melodies are busy and wide, with <b>chromatic approach notes</b>, and phrases often lean on the minor vi instead of going home.</p>', listen: ['The lift from IV to V, then the turn to minor', 'The borrowed III7 pulling into vi', 'Chromatic notes sliding into chord tones'] },
+    { id: 'latin', key: 9, grid: 4, bpm: 96, prompt: 'latin bossa', t: 'Latin', b: '<p>Latin music is built on rhythm cells: the <b>tresillo</b> (3+3+2) and the <b>son clave</b> (3-2), whose “three side” is the tresillo. Melodies <b>anticipate</b> the beat and ride those cells. Bossa nova and Latin jazz use ii–V–I with 7th chords; flamenco and Latin rock use the <b>Andalusian cadence</b> i–♭VII–♭VI–V (heard in “Hit the Road Jack”).</p>', listen: ['The 3+3+2 rhythm', 'Notes landing just before the beat', 'Harmonic minor’s pull from V to i'] },
+    { id: 'metal', key: 4, grid: 4, bpm: 140, prompt: 'metal shred', t: 'Metal', b: '<p>Metal solos use the <b>natural and harmonic minor</b>. The 5th mode of harmonic minor, <b>Phrygian dominant</b> (♭2, major 3rd, ♭7), gives the dark, exotic sound over the V chord. Fast 16th-note runs, <b>pedal-note riffs</b> (coming back to one low note between the others) and progressions like i–♭VI–♭VII–i and i–♭II.</p>', listen: ['The augmented 2nd of harmonic minor', 'A pedal note between the run', 'Fast, even 16ths'] },
+    { id: 'neosoul', key: 2, grid: 4, bpm: 78, prompt: 'neo soul, slow', t: 'Neo-soul and R&B', b: '<p>Neo-soul soloists use the <b>minor pentatonic</b> and its relative major interchangeably over the chords of one key, Dorian over m7 and m9 chords. Three-note motifs, triplet runs, vibrato, slides and the smooth descending IVmaj7–iii7–ii7–Imaj7 give the sound.</p>', listen: ['Short three-note motifs', 'Pentatonic lines over 7th chords', 'The smooth slide down IV–iii–ii–I'] },
+    { id: 'lukthung', key: 10, grid: 2, bpm: 92, prompt: 'luk thung melody', t: 'Luk thung (ลูกทุ่ง)', b: '<p>Research on Thai popular music finds that the <b>pentatonic scale</b> is what most makes a melody sound “Thai”. A luk thung–style performance of “Lao Duang Duen” keeps to a constrained <b>B♭ major pentatonic</b>, and the chorus of “Tua Rai Tee Rak Ter” uses only a major pentatonic. Thai singers decorate notes with <b>khran</b> (a trill-like turn around a note) and the wordless <b>uan</b>; the phin, the lute of the northeast, is associated with luk thung.</p><p>In Thai the tones of the words also shape the tune: a study of Thai pop in the Mahidol Music Journal finds that words with high and rising tones tend to sit high in the melody, and low-tone words lower.</p>', listen: ['Only five notes: 1 2 3 5 6', 'Little turns around the long notes', 'A singing, phrase-by-phrase shape'], extra: ['thai', 'thaitone'] },
+    { id: 'morlam', key: 9, grid: 4, bpm: 116, prompt: 'mor lam', t: 'Mor lam (หมอลำ) and the khaen', b: '<p>Mor lam is the music of Isan and Laos, built around the <b>khaen</b>, a mouth organ with a <b>drone</b>. The khaen plays in five pentatonic modes called <b>lai</b>, in two families: <b>thang yao</b> (lai yai: A C D E G; lai noi: D F G A C) and <b>thang san</b> (lai sutsanaen: G A C D E; lai po sai: C D F G A; lai soi: D E G A B). Each lai has its own drone note. Lai yai is the same set as A minor pentatonic.</p>', listen: ['One drone chord all the way through', 'Quick, repeating pentatonic cells', 'Lai yai: A C D E G'], extra: ['khaen'] },
+  ];
+  const AI_SRC_X = {
+    thaitone: ['Leong & Khaowong: tone and melody in Thai pop (Mahidol Music Journal)', 'https://so04.tci-thaijo.org/index.php/mmj/article/view/284689'],
+  };
+  const srcLink = (k) => { const s = AI_SRC[k] || AI_SRC_X[k]; return s ? `<a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>` : ''; };
+  // the improviser writes each style's example (fixed seeds, so it is the same every time), with its own words for every bar
+  function ldStyleSpec(L) {
+    const keep = { key: IM.key, scale: IM.scale, backing: IM.backing, aiChords: IM.aiChords, aiMode: IM.aiMode, grid: IM.grid, reps: IM.reps };
+    let spec = null;
+    try {
+      IM.key = L.key; IM.grid = L.grid; IM.reps = 1;
+      const tpls = AI_STYLE_PROGS[L.id];
+      let romans = tpls ? tpls[0].slice() : ['I', 'IV', 'V', 'I'];
+      if (L.id === 'jazz') romans = ['ii7', 'V7', 'Imaj7', 'Imaj7', 'iii7', 'vi7', 'ii7', 'V7'];
+      if (L.id === 'blues') romans = ['I7', 'IV7', 'I7', 'I7'];
+      if (L.id === 'lukthung') romans = ['I', 'IV', 'V', 'I'];
+      const minor = romans.some((r) => /^i(7)?$/.test(r));
+      IM.scale = minor ? 'Natural minor (Aeolian)' : 'Major (Ionian)';
+      IM.aiMode = minor ? 'minor' : 'major';
+      IM.aiChords = romans.map(aiRoman).filter(Boolean);
+      IM.backing = 'ai';
+      const r = aiImprovise(L.prompt, 7 + L.key * 3 + L.prompt.length, { all: true });
+      if (r) spec = { bpm: L.bpm, grid: L.grid, chords: IM.aiChords.map((c) => Object.assign({}, c)), notes: r.notes.map((n) => ({ step: n.step, len: n.len, midi: n.midi, v: n.v })), bars: r.expl.map((e) => e.text), root: L.key, title: L.t + ': ' + IM.aiChords.map((c) => c.name).join(' – '), html: false };
+    } catch (e) { spec = null; }
+    Object.assign(IM, keep);
+    return spec;
+  }
+  const LT_SONGS = [
+    { id: 's1', t: 'Doo-wop: I – vi – IV – V', key: 0, romans: ['I', 'vi', 'IV', 'V'], songs: '“Duke of Earl” (Gene Chandler, 1962) · “Total Eclipse of the Heart” (Bonnie Tyler, 1983) · “Hungry Heart” (Bruce Springsteen, with ii in place of IV) · “Viva la Vida” (Coldplay, rotated: IV–V–I–vi)', src: 'omt4', why: 'The 1950s ballad loop: home, the sad relative, away, tension, and round again.' },
+    { id: 's2', t: 'Singer/songwriter: vi – IV – I – V', key: 0, romans: ['vi', 'IV', 'I', 'V'], songs: '“Despacito” (Luis Fonsi and Daddy Yankee, 2017) · “What About Love” (Heart, 1982) · started on I it becomes I–V–vi–IV, the “four-chord song”', src: 'omt4', why: 'The same four chords as the pop anthem, started on the minor vi so it sounds moodier.' },
+    { id: 's3', t: 'Hopscotch: IV – V – vi – I', key: 0, romans: ['IV', 'V', 'vi', 'I'], songs: '“Dancing with a Stranger” (Sam Smith, 2019) · “No Brainer” (DJ Khaled) · in minor, VI–V–i–III: “Love to Hate Me” (BLACKPINK, 2020)', src: 'omt4', why: 'Climbs IV–V–vi, then lands home: each chord one step up from the last.' },
+    { id: 's4', t: 'Pachelbel’s Canon: I – V – vi – iii – IV – I – IV – V', key: 0, romans: ['I', 'V', 'vi', 'iii', 'IV', 'I', 'IV', 'V'], songs: '“Basket Case” (Green Day, 1994) · “Don’t Look Back in Anger” (Oasis, 1996, with a change at the end) · “Memories” (Maroon 5, 2019) · “Streets of London” (Ralph McTell)', src: 'canon', why: 'Its bass walks down step by step under the chords.' },
+    { id: 's5', t: 'Royal road: IVmaj7 – V7 – iii7 – vi', key: 0, romans: ['IVmaj7', 'V7', 'iii7', 'vi'], songs: '“Yoru ni Kakeru” and “Tabun” (YOASOBI) · “Mirai e” (Kiroro) · “Sotsugyō Shashin” (Yumi Matsutoya) · “Together Forever” (Rick Astley) · “Leave the Door Open” (Silk Sonic)', src: 'royal', why: 'Lifts from IV to V, then turns to the minor chords instead of going home: bittersweet.' },
+    { id: 's6', t: '“Just the Two of Us”: IVmaj7 – III7 – vi7 – v7 I7', key: 8, romans: ['IVmaj7', 'III7', 'vi7', 'v7', 'I7'], songs: '“Just the Two of Us” (Grover Washington Jr. and Bill Withers, 1981): D♭maj7 – C7 – Fm7 – E♭m7 – A♭7. In J-pop it is called 丸サ進行, after Sheena Ringo’s “Marunouchi Sadistic”.', src: 'jttou', why: 'Floats between major and minor: C7 turns the mood minor, E♭m7 – A♭7 turns it back.' },
+    { id: 's7', t: 'Andalusian cadence: i – ♭VII – ♭VI – V', key: 9, romans: ['i', '♭VII', '♭VI', 'V'], songs: '“Hit the Road Jack” · “Runaway” (Del Shannon) · “Sultans of Swing” (Dire Straits) · “Smooth Criminal” (Michael Jackson, chorus) · “Walk, Don’t Run” (The Ventures)', src: 'andalusian', why: 'Steps down from the minor home to a dramatic major V, the flamenco sound.' },
+    { id: 's8', t: 'Aeolian shuttle: i – ♭VII – ♭VI – ♭VII', key: 9, romans: ['i', '♭VII', '♭VI', '♭VII'], songs: '“Somebody That I Used to Know” (Gotye, 2011, chorus) · its cadence ♭VI – ♭VII – I is the Super Mario level-end fanfare', src: 'omtmodal', why: 'Rocks inside the natural minor without ever using the major V.' },
+    { id: 's9', t: 'Dorian shuttle: i – IV', key: 2, romans: ['i7', 'IV7', 'i7', 'IV7'], songs: '“Get Lucky” (Daft Punk, 2013) · “Dance, Dance, Dance” (CHIC, 1979)', src: 'omtmodal', why: 'A major IV under a minor home: the bright 6th of the Dorian mode.' },
+    { id: 's10', t: 'Mixolydian: ♭VII – I and ♭VII – IV – I', key: 7, romans: ['♭VII', 'I', '♭VII', 'IV'], songs: '“Tired of Waiting for You” (The Kinks, 1965) · ♭VII–IV–I is called the double plagal', src: 'omtmodal', why: 'The borrowed ♭VII replaces V: relaxed, classic-rock and anthem.' },
+    { id: 's11', t: '12-bar blues', key: 9, romans: ['I7', 'I7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'], songs: 'The form of countless blues and rock and roll songs. Quick change: IV in bar 2. Minor blues: i7 – iv7 – ♭VI7 – V7.', src: 'blues12', why: 'Three chords in twelve bars; the last bar (the turnaround) leads back to the start.' },
+    { id: 's12', t: 'Thai pop: IVmaj7 – Imaj7', key: 0, romans: ['IVmaj7', 'Imaj7', 'IVmaj7', 'Imaj7'], songs: 'Thai sakon (Western-style) pop uses Western harmony with 7th colours, including these “frozen” major 7th chords from soft rock; melodies often stay pentatonic for a Thai feel.', src: 'thai', why: 'Two soft major 7th chords rocking back and forth, with no V at all.' },
+  ];
+  AI_SRC.canon = ['Pachelbel’s Canon (Wikipedia)', 'https://en.wikipedia.org/wiki/Pachelbel%27s_Canon'];
+  function ldSongSpec(S0) {
+    const keep = IM.key;
+    let chords = [];
+    try { IM.key = S0.key; chords = S0.romans.map(aiRoman).filter(Boolean); } catch (e) { chords = []; }
+    IM.key = keep;
+    const notes = [];
+    chords.forEach((c, i) => { if (c.frets) notes.push(...LCH(i * 8, 8, c.frets, `${S0.romans[i]} · ${c.name}`)); });
+    return { bpm: 92, grid: 2, chords: [], notes, bars: chords.map((c, i) => `${c.name} (${S0.romans[i]})`), root: S0.key, title: chords.map((c) => c.name).join(' – ') };
+  }
+  function renderLessonsMore() {
+    const st = $('lsnStyles');
+    if (st) st.innerHTML = LT_STYLES.map((L) => `<details class="imles lsn" data-lsn="st-${L.id}"><summary>${esc(L.t)}</summary><div class="imlesb">${L.b}<p class="lsn-listen"><b>Listen for:</b> ${L.listen.map(esc).join(' · ')}</p>${ldDemoHtml('st-' + L.id)}<p class="lsn-src">Sources: ${(AI_STYLES[L.id] ? AI_STYLES[L.id].src : []).concat(L.extra || []).filter((k, i, a) => a.indexOf(k) === i).map(srcLink).join(' · ')}</p><div class="lsbtns"><button type="button" class="tapbtn key" data-lstyle="${L.id}">Improvise in this style in the Studio →</button></div></div></details>`).join('');
+    const sg = $('lsnSongs');
+    if (sg) sg.innerHTML = LT_SONGS.map((S0) => `<details class="imles lsn" data-lsn="${S0.id}"><summary>${esc(S0.t)}</summary><div class="imlesb"><p>${esc(S0.why)}</p><p><b>Heard in:</b> ${esc(S0.songs)}</p>${ldDemoHtml(S0.id)}<p class="lsn-src">Source: ${srcLink(S0.src)}</p><div class="lsbtns"><button type="button" class="tapbtn key" data-lsong="${S0.id}">Use these chords in the Studio →</button></div></div></details>`).join('');
+  }
+  function lessonMoreClick(t) {
+    const ls = t.closest('[data-lstyle]');
+    if (ls) {
+      const L = LT_STYLES.find((x) => x.id === ls.getAttribute('data-lstyle'));
+      if (!L) return true;
+      ldStop();
+      setTab('improv');
+      AI.text = L.prompt; AI.chords = 'own'; AI.start = 'auto'; AI.end = 'auto';
+      IM.key = L.key; IM.grid = L.grid;
+      renderImprov();
+      aiGo(false);
+      focusIn('.imaiwrap');
+      return true;
+    }
+    const sb = t.closest('[data-lsong]');
+    if (sb) {
+      const S0 = LT_SONGS.find((x) => x.id === sb.getAttribute('data-lsong'));
+      if (!S0) return true;
+      ldStop();
+      imStop();
+      IM.key = S0.key;
+      const list = S0.romans.map(aiRoman).filter(Boolean);
+      const minor = S0.romans.some((r) => /^i(7)?$/.test(r));
+      IM.scale = minor ? 'Natural minor (Aeolian)' : 'Major (Ionian)';
+      IM.aiChords = list; IM.aiMode = minor ? 'minor' : 'major'; IM.backing = 'ai'; IM.reps = 1; IM.cursor = 0;
+      if (IM.style === 'mine') IM.style = 'strum';
+      imSave();
+      setTab('improv');
+      renderImprov();
+      say('The Studio now plays ' + list.map((c) => c.name).join(' – ') + '. Draw a melody, or let the improviser write one.');
+      focusIn('#imPanel');
+      return true;
+    }
+    return false;
+  }
+  const aiRomanBase = (r) => r.replace(/(maj7|7|ø|°)$/, '') + (/ø$/.test(r) ? 'ø' : '');
   function aiImprovise(text, seed, opts) {
     const o = aiParse(text);
     const bars = imBars();
@@ -5699,15 +5942,28 @@
     const span = bars.slice(from, from + count);
     const g = IM.grid / 2;
     const key = IM.key;
-    const blues = o.style === 'blues' || IM.backing === 'blues';
-    const spcs = new Set(imScalePcs().map((n) => n.pc));
+    const blues = o.style === 'blues' || (IM.backing === 'blues' && !o.style);
+    const ST = AI_STYLES[o.style] || null;
+    const mode0 = (IM.backing === 'ai' && IM.aiMode) ? IM.aiMode : (IM_MINORISH.includes(IM.scale) ? 'minor' : 'major');
+    const spcs = new Set(ST && ST.scale ? ST.scale(key, mode0, o) : imScalePcs().map((n) => n.pc));
+    if (ST && ST.motif && !o.motif && !o.qa && rnd() < ST.motif) o.motif = true;
     if (blues) [3, 6, 10].forEach((i) => spcs.add((key + i) % 12));   // the blue notes
     const center = Math.max(58, Math.min(76, 66 + o.reg * 7 + (o.mood < 0 ? -2 : o.mood > 0 ? 2 : 0)));
-    const LO = Math.max(48, center - 10), HI = Math.min(88, center + 11);
+    let LO = Math.max(48, center - 10), HI = Math.min(88, center + 11);
+    if (ST && ST.range) { LO = Math.max(LO, center - 7); HI = Math.min(HI, LO + ST.range); }
     const info = span.map((b) => {
       const tones = b.tones.map((t) => t.pc), root = tones[0];
       const lab = (re) => { const t = b.tones.find((x) => re.test(x.label || '')); return t ? t.pc : null; };
-      const allowed = new Set([...spcs, ...tones]);
+      const allowed = new Set([...(ST && ST.chordScale ? aiChordScale(b, key) : spcs), ...tones]);
+      // notes that rub against this chord come out: a minor 3rd over a major chord (except in blues-based styles, where it is the blue note),
+      // a major 3rd over a minor chord, a ♭7 over a major 7th chord (and a major 7th over a 7th chord, except as the bebop passing note)
+      const rel = (i) => (root + i) % 12, hasT = (i) => tones.includes(rel(i));
+      const bluesy = blues || ['rock', 'country', 'funk', 'metal'].includes(o.style);
+      if (hasT(4) && !bluesy) allowed.delete(rel(3));
+      if (hasT(3) && !hasT(4)) allowed.delete(rel(4));
+      if (hasT(11)) allowed.delete(rel(10));
+      if (hasT(10) && o.style !== 'jazz') allowed.delete(rel(11));
+      tones.forEach((t) => allowed.add(t));
       return { b, tones, root, third: lab(/^b?3$/), seventh: lab(/^(b7|7|bb7)$/), allowed, mid: [] };
     });
     const pool = (bi) => { const out = []; for (let m = LO; m <= HI; m++) if (info[bi].allowed.has(m % 12)) out.push(m); return out; };
@@ -5718,16 +5974,26 @@
     // the motif: a rhythm and steps through the scale (so it can be moved, inverted and re-fitted to every chord)
     let dens = o.energy >= 1 ? 'busy' : o.energy < 0 ? 'sparse' : 'medium';
     if (o.style === 'funk') dens = 'funk';
-    const rh0 = pick(AI_RH2[dens]);
+    let rhPool = AI_RH2[dens];
+    if (ST && ST.rh) { const sp = ST.rh(IM.grid); rhPool = o.energy < 0 ? AI_RH2.sparse.concat(sp.filter((r) => r.length <= 4)) : o.energy > 0 ? sp.slice().sort((a, b) => b.length - a.length).slice(0, 2) : sp; }
+    const rh0 = pick(rhPool);
     const nNotes = Math.max(2, Math.min(rh0.length, o.energy < 0 ? 3 : 5));
-    const motifRh = rh0.length > nNotes && dens !== 'busy' ? rh0.slice(0, nNotes) : rh0;
+    const motifRh = rh0.length > nNotes && dens !== 'busy' && !ST ? rh0.slice(0, nNotes) : rh0;
     const dir0 = o.contour !== 0 ? o.contour : (rnd() < 0.6 ? 1 : -1);
     const motifSteps = [0];
-    for (let i = 1; i < motifRh.length; i++) { const leap = (o.style === 'jazz' || rnd() < 0.2) ? 2 : 1; let st = (rnd() < 0.8 ? dir0 : -dir0) * leap; if (o.style === 'rock' && rnd() < 0.25) st = 0; motifSteps.push(motifSteps[i - 1] + st); }
+    const leapAt = ST && ST.leap6 && motifRh.length >= 4 && rnd() < 0.5 ? 1 : -1;   // one wide leap, then steps back (gap-fill)
+    for (let i = 1; i < motifRh.length; i++) {
+      const leap = (o.style === 'jazz' || rnd() < 0.2) ? 2 : 1;
+      let st = (rnd() < 0.8 ? dir0 : -dir0) * leap;
+      if (i === leapAt) st = dir0 * 4; else if (leapAt > 0 && i === leapAt + 1) st = -dir0;
+      if ((o.style === 'rock' || o.style === 'morlam') && rnd() < 0.25) st = 0;
+      motifSteps.push(motifSteps[i - 1] + st);
+    }
+    const useArpAll = ST && ST.arp ? ST.arp : 0;
     const form = aiForm(count, o, rnd, blues && count === 12 && IM.backing === 'blues' && from === 0);
     // where each bar sits: the register plan (one high point about two thirds of the way, OMT and Berklee)
     const climaxBar = count > 2 ? Math.min(count - 1, Math.round((count - 1) * 0.66)) : count - 1;
-    const notes = [], expl = [], metas = [];
+    const notes = [], expl = [], metas = [], metaArp = {}, metaPedal = {}, metaTurn = {}, metaSlide = {};
     let lastEnd = null;
     let prev = near(tonesIn(0), center), lastRh = motifRh, lastSteps = motifSteps;
     form.forEach((f, k) => {
@@ -5753,12 +6019,20 @@
       let anchor = near(T, (prev * 2 + center + lift) / 3);
       let guide = '';
       const changed = k > 0 && info[k - 1].b.name !== b.name;
-      if ((o.style === 'jazz' || o.approach || blues) && changed) {
+      if ((o.style === 'jazz' || o.approach || blues || (ST && ST.guide)) && changed) {
         const gts = T.filter((m) => m % 12 === info[k].third || m % 12 === info[k].seventh);
         if (gts.length) { const gt = near(gts, prev); if (Math.abs(gt - prev) <= 2) { anchor = gt; guide = `${nm(gt)} is the ${degOf(gt, k)} of ${b.name}, a guide tone, ${gt === prev ? 'held' : 'just a ' + (Math.abs(gt - prev) === 1 ? 'half' : 'whole') + ' step'} from the note before`; } }
       }
-      const ai = P.indexOf(near(P, anchor));
-      let line = steps.map((s) => P[Math.max(0, Math.min(P.length - 1, ai + s))]);
+      // jazz and the Mahidol arpeggio requirement: some bars run through the chord's own notes instead of the scale
+      const arpBar = useArpAll && rnd() < useArpAll && T.length >= 3;
+      const L0 = arpBar ? T : P;
+      const ai = L0.indexOf(near(L0, anchor));
+      // at the edge of the range the line turns back (instead of sticking to the highest or lowest note)
+      const refl = (x, n) => { const top = n - 1; let y = x; for (let q = 0; q < 4 && (y < 0 || y > top); q++) y = y < 0 ? -y : 2 * top - y; return Math.max(0, Math.min(top, y)); };
+      let line = steps.map((s) => L0[refl(ai + s, L0.length)]);
+      if (arpBar) metaArp[k] = true;
+      // metal: a pedal note between the scale notes
+      if (ST && ST.pedal && rnd() < ST.pedal && line.length >= 4) { line = line.map((m, i) => (i % 2 === 0 ? line[0] : m)); metaPedal[k] = true; }
       // chord tones on the strong beats (beats 1 and 3, and any long note)
       line = line.map((m, i) => { const [s, l] = rh[i]; return (s % 4 === 0 || l >= 3) && !info[k].tones.includes(m % 12) ? near(T, m) : m; });
       // the cadence: a half cadence stops on an unsettled degree, a full cadence steps home (2-1 or 7-1)
@@ -5779,7 +6053,7 @@
       }
       // approach notes and enclosures into the target (Berklee lesson 9; targets land on the beat)
       let apNote = '';
-      if ((o.approach || o.style === 'jazz' || (blues && rnd() < 0.4)) && line.length >= 3 && rh[rh.length - 1][0] % 2 === 0 && rh[rh.length - 2][1] <= 1) {
+      if ((o.approach || o.style === 'jazz' || (ST && ST.approach && rnd() < 0.6) || (blues && rnd() < 0.4)) && line.length >= 3 && rh[rh.length - 1][0] % 2 === 0 && rh[rh.length - 2][1] <= 1) {
         const li = line.length - 1, tgt = line[li];
         if (o.style === 'jazz' && line.length >= 4 && rh[li - 2][1] <= 1 && rnd() < 0.6) {
           const above = P.find((m) => m > tgt && m - tgt <= 2) || tgt + 2;
@@ -5795,11 +6069,19 @@
           break;
         }
       }
+      // country: the ♭3 slides into the major 3rd of the chord
+      if (ST && ST.slide3) for (let i = 1; i < line.length; i++) if (((line[i] - info[k].root) % 12 + 12) % 12 === 4 && rh[i - 1][1] <= 1 && rnd() < 0.7) { line[i - 1] = line[i] - 1; metaSlide[k] = true; break; }
+      // luk thung: a little turn on the last long note (upper neighbour, back), like the khran ornament
+      if (ST && ST.turns && rh.length && rh[rh.length - 1][1] >= 3 && rnd() < 0.75) {
+        const li = rh.length - 1, [s0, l0] = rh[li], up = P.find((m) => m > line[li]) || line[li] + 2;
+        rh.splice(li, 1, [s0, 1], [s0 + 1, 1], [s0 + 2, l0 - 2]); line.splice(li, 1, line[li], up, line[li]);
+        metaTurn[k] = true;
+      }
       rh.forEach(([s, l], i) => {
         const m = line[i];
         if (m === undefined) return;
         const st = b.start + Math.round(s * g), len = Math.max(1, Math.min(Math.round(l * g), b.start + b.steps - st));
-        notes.push({ step: st, len: o.style === 'funk' ? Math.max(1, Math.round(0.6 * g)) : len, midi: m, v: s === 0 ? 0.95 : s % 2 === 0 ? 0.85 : 0.72, bar: k });
+        notes.push({ step: st, len: (o.style === 'funk' || (ST && ST.short)) ? Math.max(1, Math.round(0.6 * g)) : len, midi: m, v: s === 0 ? 0.95 : s % 2 === 0 ? 0.85 : 0.72, bar: k });
       });
       prev = line[line.length - 1];
       metas[k] = { tech: f.tech, techNote, cad: f.cad, guide: !!guide, prevEnd: k ? lastEnd : null };
@@ -5821,6 +6103,10 @@
       if (pen !== null && pen2 !== null && pen2 > last && pen === last - 1 && pen2 - last <= 2) t += ` ${nm(pen2)} and ${nm(pen)} enclose ${nm(last)}: a note above, a half step below, then the target.`;
       else if (pen !== null && Math.abs(pen - last) === 1 && !info[k].allowed.has(pen % 12)) t += ` ${nm(pen)} is a chromatic approach note, a half step ${pen < last ? 'below' : 'above'} ${nm(last)}, sliding into it.`;
       if (blues && own.some((n) => ((n.midi - key) % 12 + 12) % 12 === 6)) t += ' The blue note (♭5) slips in on the way down.';
+      if (metaArp[k] && own.length >= 3 && own.every((n) => isT(n.midi))) t += ' It runs through the notes of ' + b.name + ' itself, an arpeggio.';
+      if (metaPedal[k] && own.filter((n) => n.midi === own[0].midi).length >= 3) t += ' It keeps coming back to one pedal note between the others.';
+      if (metaSlide[k] && own.some((n, j) => j && ((n.midi - info[k].root) % 12 + 12) % 12 === 4 && own[j - 1].midi === n.midi - 1)) t += ' The ♭3 slides into the 3rd, the country move.';
+      if (metaTurn[k] && own.length >= 3 && own[own.length - 1].midi === own[own.length - 3].midi && own[own.length - 2].midi > own[own.length - 1].midi) t += ' It ends with a little turn around the last note, like the khran ornament in Thai singing.';
       if (m.cad === 'full' && last % 12 === key) t += ` Full cadence: ${pen !== null && Math.abs(pen - last) <= 2 ? nm(pen) + ' steps to ' : 'it lands on '}${nm(last)}, the key note, like the end of a sentence.`;
       else if (m.cad === 'full') t += ` It lands on ${nm(last)}${isT(last) ? ', the ' + degOf(last, k) + ' of ' + b.name : ''}.`;
       else if (m.cad === 'half') t += ` Half cadence: it stops on ${nm(last)}${isT(last) ? ' (the ' + degOf(last, k) + ' of ' + b.name + ')' : ''}, not the key note, so it sounds like a question.`;
@@ -5828,7 +6114,7 @@
       before = last;
     });
     expl.sort((a, b) => a.bar - b.bar);
-    const out = { o, notes: fixed.notes.map((n) => ({ step: n.step, len: n.len, midi: n.midi, v: n.v })), expl, from, count, span, form, issues: fixed.issues, repairs: fixed.repairs };
+    const out = { o, notes: fixed.notes.map((n) => ({ step: n.step, len: n.len, midi: n.midi, v: n.v })), expl, from, count, span, form, issues: fixed.issues, repairs: fixed.repairs, style: ST ? { id: o.style, name: ST.name, desc: ST.desc, src: ST.src, scale: (() => { const sn = AI_SCALE_NAME[o.style] ? AI_SCALE_NAME[o.style](mode0, o) : ''; return /^a scale/.test(sn) ? sn.replace(/^a scale/, 'a scale') : 'the ' + imNames()[key] + ' ' + sn; })() } : null };
     out.tips = aiTips(o, out);
     return out;
   }
@@ -5861,7 +6147,7 @@
         if (iv > 9 && iv !== 12) issues.push({ i, code: 'leap', msg: 'a leap wider than a 6th' });
         if (iv === 6 || iv === 10 || iv === 11) issues.push({ i, code: 'leapq', msg: 'a tritone or 7th leap' });
         if (i >= 2) { const a = notes[i - 2].midi, p = notes[i - 1].midi; if (Math.abs(p - a) >= 7 && Math.sign(n.midi - p) === Math.sign(p - a) && n.midi !== p) issues.push({ i, code: 'recover', msg: 'a big leap not followed by a step back' }); }
-        if (i >= 3 && notes[i - 3].midi === n.midi && notes[i - 2].midi === n.midi && notes[i - 1].midi === n.midi && ctx.o.style !== 'rock' && ctx.o.style !== 'funk') issues.push({ i, code: 'repeat', msg: 'the same note four times' });
+        if (i >= 3 && notes[i - 3].midi === n.midi && notes[i - 2].midi === n.midi && notes[i - 1].midi === n.midi && !(AI_STYLES[ctx.o.style] && AI_STYLES[ctx.o.style].repeatOK)) issues.push({ i, code: 'repeat', msg: 'the same note four times' });
       }
     }
     // one high point
@@ -5882,10 +6168,11 @@
     };
     tidy();
     // fix one note at a time: try every note of its chord-scale nearby and keep the one that breaks the fewest rules
-    for (let it = 0; it < 80; it++) {
+    let skip = 0;
+    for (let it = 0; it < 200; it++) {
       const issues = aiCheck(list, ctx);
       if (!issues.length) return { notes: list, issues: [], repairs };
-      let is = issues[0];
+      let is = issues[Math.min(skip, issues.length - 1)];
       if (is.code === 'climax') { const top = Math.max.apply(null, list.map((n) => n.midi)); for (let j = list.length - 1; j >= 0; j--) if (list[j].midi === top) { is = { i: j, code: 'climax' }; break; } }
       const i = is.i, n = list[i], bi = barOf(n), inf = ctx.info[bi];
       const pv = list[i - 1], ref = pv ? pv.midi : n.midi;
@@ -5901,9 +6188,56 @@
       });
       n.midi = best;
       repairs++;
-      if (bestCost >= before * 10 && best === orig) break;
+      if (best === orig) {
+        // stuck: try the next problem, and once all are stuck, put a plain chord tone next to the note before, or drop the note
+        skip++;
+        if (skip >= issues.length) {
+          const p0 = list[i - 1];
+          const tones = []; for (let x = ctx.LO; x <= ctx.HI; x++) if (inf.tones.includes(x % 12)) tones.push(x);
+          const tgt = p0 ? tones.filter((x) => Math.abs(x - p0.midi) <= 5 && ![6, 10, 11].includes(Math.abs(x - p0.midi))) : tones;
+          if (tgt.length && !(tgt.length === 1 && tgt[0] === orig)) { n.midi = tgt.reduce((a, x) => (Math.abs(x - orig) < Math.abs(a - orig) && x !== orig ? x : a), tgt.find((x) => x !== orig) || tgt[0]); }
+          else if (list.length > 2) list.splice(i, 1);
+          skip = 0;
+        }
+      } else skip = 0;
     }
+    // last resort: walk left to right and give each note the nearest pitch that obeys every rule after the notes before it
+    if (aiCheck(list, ctx).length) { list = aiHardFix(list, ctx); repairs++; }
     return { notes: list, issues: aiCheck(list, ctx), repairs };
+  }
+  function aiHardFix(src, ctx) {
+    const list = src.map((n) => Object.assign({}, n));
+    const barOf = (n) => { const bi = ctx.span.findIndex((b) => n.step >= b.start && n.step < b.start + b.steps); return bi < 0 ? 0 : bi; };
+    const repeatOK = !!(AI_STYLES[ctx.o.style] && AI_STYLES[ctx.o.style].repeatOK);
+    const isBlue = (m) => ctx.blues && [3, 6, 10].includes(((m - ctx.key) % 12 + 12) % 12);
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = 0; i < list.length; i++) {
+        const n = list[i], bi = barOf(n), inf = ctx.info[bi], b = ctx.span[bi];
+        const strong = ((n.step - b.start) % (4 * ctx.g) === 0) || n.len >= 3 * ctx.g || i === list.length - 1;
+        const ok = (x) => {
+          if (!inf.allowed.has(x % 12)) return false;
+          if (strong && !inf.tones.includes(x % 12) && !isBlue(x)) return false;
+          if (!inf.tones.includes(x % 12) && inf.tones.some((t) => (x % 12 - t + 12) % 12 === 1) && n.len >= 2 * ctx.g && !isBlue(x)) return false;
+          const p = list[i - 1];
+          if (p) { const iv = Math.abs(x - p.midi); if ((iv > 9 && iv !== 12) || iv === 6 || iv === 10 || iv === 11) return false; }
+          const a2 = list[i - 2];
+          if (p && a2 && Math.abs(p.midi - a2.midi) >= 7 && x !== p.midi && Math.sign(x - p.midi) === Math.sign(p.midi - a2.midi)) return false;
+          if (!repeatOK && i >= 3 && list[i - 1].midi === x && list[i - 2].midi === x && list[i - 3].midi === x) return false;
+          return true;
+        };
+        if (ok(n.midi)) continue;
+        let best = null;
+        for (let d = 1; d <= 12 && best === null; d++) for (const x of [n.midi - d, n.midi + d]) if (best === null && x >= ctx.LO && x <= ctx.HI && ok(x)) best = x;
+        if (best !== null) n.midi = best;
+      }
+      // one high point: later copies of the top note step down to the nearest valid note below
+      const top = Math.max.apply(null, list.map((n) => n.midi));
+      const tops = list.map((n, i) => (n.midi === top ? i : -1)).filter((i) => i >= 0);
+      const allow = Math.max(2, Math.ceil(ctx.span.length / 4) + 1);
+      if (list.length >= 8 && tops.length > allow) tops.slice(allow).forEach((i) => { const n = list[i], inf = ctx.info[barOf(n)]; for (let x = n.midi - 1; x >= n.midi - 7; x--) if (inf.tones.includes(x % 12) || inf.allowed.has(x % 12)) { n.midi = x; break; } });
+      if (!aiCheck(list, ctx).length) break;
+    }
+    return list;
   }
   function aiTips(o, r) {
     const tips = [];
@@ -5944,8 +6278,9 @@
       + (AI.chords === 'own' ? `<label class="field"><span>Start on</span><select id="imAiStart">${aiChordOpts(AI.start)}</select></label><label class="field"><span>End on</span><select id="imAiEnd">${aiChordOpts(AI.end)}</select></label><label class="field"><span>Bars</span><select id="imAiBars">${[2, 4, 6, 8, 12].map((n) => `<option value="${n}"${n === AI.nBars ? ' selected' : ''}>${n}</option>`).join('')}</select></label><small class="imai-key">In ${esc(imNames()[IM.key] + ' ' + aiMode())}, the Studio’s key. You can also type it: “start on Am, end on C”, “in E minor”.</small>` : `<small class="imai-key">Now: ${esc(imBars().slice(0, 8).map((b) => b.name).join(' '))}${imBars().length > 8 ? ' …' : ''}</small>`)
       + `</div>`
       + `<div class="imai-ideas"><span>Try:</span>${AI_IDEAS.map((x) => `<button type="button" class="tapbtn lssmall" data-imaiidea="${esc(x)}">${esc(x)}</button>`).join('')}</div>`
-      + (r ? `<div class="imai-out"><p class="imai-heard"><b>I heard:</b> ${esc(heard)}.${AI.chordNote ? ` <b>Chords I made:</b> ${esc(AI.chordNote)}.` : ''} <b>I wrote:</b> ${r.count} ${r.count === 1 ? 'bar' : 'bars'} from bar ${r.from + 1}, in ${esc(imNames()[IM.key] + ' ' + IM.scale.toLowerCase())}, as the track “${esc((IM.tracks.find((t) => t.id === AI.trackId) || { name: '' }).name)}”.</p>`
+      + (r ? `<div class="imai-out"><p class="imai-heard"><b>I heard:</b> ${esc(heard)}.${AI.chordNote ? ` <b>Chords I made:</b> ${esc(AI.chordNote)}.` : ''} <b>I wrote:</b> ${r.count} ${r.count === 1 ? 'bar' : 'bars'} from bar ${r.from + 1}, in ${esc(r.style ? r.style.scale : imNames()[IM.key] + ' ' + IM.scale.toLowerCase())}, as the track “${esc((IM.tracks.find((t) => t.id === AI.trackId) || { name: '' }).name)}”.</p>`
         + `<div class="imai-acts"><button type="button" class="play" data-imai="play">${IMP.on ? ICON.stopf + ' Stop' : ICON.playf + ' Play it'}</button>${AI.trackId ? '<button type="button" class="tapbtn key" data-imai="keep" title="Keep this track; the next idea goes into a new one">Keep this idea</button>' : ''}<span>A new idea replaces this one (Undo brings it back) until you press Keep. Your other tracks play along; mute them on their tabs to hear it alone.</span></div>`
+        + (r.style ? `<p class="imai-prog"><b>Style: ${esc(r.style.name)}.</b> ${esc(r.style.desc.charAt(0).toUpperCase() + r.style.desc.slice(1))}. <span class="imai-srcs">From: ${r.style.src.map((k) => `<a href="${AI_SRC[k][1]}" target="_blank" rel="noopener">${esc(AI_SRC[k][0])}</a>`).join(' · ')}</span></p>` : '')
         + (AI.chordExpl ? `<p class="imai-prog"><b>Why these chords:</b> ${esc(AI.chordExpl)}.</p>` : '')
         + `<ol class="imai-bars">${r.expl.map((x) => `<li><span>Bar ${x.bar + 1} · ${esc(x.chord)}</span>${esc(x.text)}</li>`).join('')}</ol>`
         + `<details class="imai-teach"><summary>Teach me the ideas behind it</summary><ul>${r.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p>Words you can use: slow, fast, sad, happy, high, low, dreamy, rising, falling, blues, jazz, rock, country, funk, pop, question and answer, repeat the riff, lots of space, approach notes, build to a peak, 2 bars, from bar 5, start on Am, end on C, in E minor.</p>`
@@ -5978,7 +6313,19 @@
       const sN = aiNamed(w.start), eN = aiNamed(w.end);
       const sR = sN ? sN.roman : AI.start !== 'auto' ? AI.start : null, eR = eN ? eN.roman : AI.end !== 'auto' ? AI.end : null;
       const seventh = o0.style === 'jazz' || o0.style === 'blues';
-      const list = aiProgression(n, sR, eR, seventh, rnd, o0);
+      let list = null;
+      const tpls = AI_STYLE_PROGS[o0.style];
+      if (tpls && !sR && !eR) {
+        const tpl = tpls[Math.floor(rnd() * tpls.length)];
+        const len = o0.bars || (o0.style === 'blues' && tpl.length === 12 ? 12 : Math.max(n, tpl.length > 4 ? tpl.length : n));
+        const romans = []; while (romans.length < len) romans.push(tpl[romans.length % tpl.length]);
+        list = romans.map(aiRoman).filter(Boolean);
+        const minorT = tpl.some((r) => /^i(7)?$/.test(r));
+        if (minorT && !IM_MINORISH.includes(IM.scale)) IM.scale = 'Natural minor (Aeolian)';
+        if (!minorT && IM_MINORISH.includes(IM.scale)) IM.scale = 'Major (Ionian)';
+        AI.tplNote = (AI_STYLES[o0.style] ? AI_STYLES[o0.style].name : '') + ' progression';
+      } else AI.tplNote = '';
+      if (!list || !list.length) list = aiProgression(n, sR, eR, seventh, rnd, o0);
       // a named chord outside the key is used as it is, at the start or the end
       const lit = (x) => { let sh = null; try { sh = chordShapes(x.chord.tones, 4).best; } catch (e) {} return { name: x.chord.name, roman: '', tones: x.chord.tones, beats: 4, frets: sh ? sh.frets.slice() : null }; };
       if (sN && !sN.roman && list.length) list[0] = lit(sN);
@@ -5986,12 +6333,15 @@
       if (!list.length) { say('Could not make chords in this key. Try another scale.'); return; }
       IM.aiChords = list;
       IM.aiMode = aiMode();
+      AI_K = AI_K || AI_KEYS[aiMode()];
       IM.backing = 'ai'; IM.reps = 1;
       if (IM.style === 'mine') IM.style = 'strum';
       IM.cursor = 0;
       const K = AI_K || AI_KEYS[aiMode()];
       chordNote = list.map((c) => c.name).join(' – ') + (list.every((c) => c.roman) ? ' (' + list.map((c) => c.roman).join(' – ') + ')' : '');
-      AI.chordExpl = list.map((c, i) => (c.roman ? c.name + ' (' + c.roman + ', ' + K.role[c.roman] + ')' : c.name + ' (outside the key: your pick)') + (i === 0 ? ' starts it' : i === list.length - 1 ? ' ends it' : '')).join('; ');
+      const roleOf = (c) => K.role[c.roman] || AI_ROLE2[aiRomanBase(c.roman)] || AI_ROLE2[c.roman.replace(/(maj7|7)$/, '')] || '';
+      const seen = new Set();
+      AI.chordExpl = (AI.tplNote ? 'a typical ' + AI.tplNote + ': ' : '') + list.filter((c) => { const k2 = c.name; if (seen.has(k2)) return false; seen.add(k2); return true; }).map((c, i) => (c.roman ? c.name + ' (' + c.roman + (roleOf(c) ? ', ' + roleOf(c) : '') + ')' : c.name + ' (outside the key: your pick)')).join('; ');
     } else AI.chordExpl = '';
     AI.chordNote = chordNote;
     const r = aiImprovise(AI.text, AI.seed, { all: AI.chords === 'own' });
@@ -6003,7 +6353,7 @@
   }
   const pickIdea = () => AI_IDEAS[Math.floor(Math.random() * AI_IDEAS.length)];
   // for the site's own tests (only when the page is opened from a file on a computer)
-  try { if (location.protocol === 'file:') window.__fbAi = { run: (text, seed, all) => aiImprovise(text, seed, { all }), set: (cfg) => { Object.assign(IM, cfg); }, bars: () => imBars().map((b) => b.name), prog: (n, s, e, seed, text) => { let rs = seed; const rnd = () => { rs = (rs * 9301 + 49297) % 233280; return rs / 233280; }; return aiProgression(n, s, e, false, rnd, aiParse(text || '')).map((c) => c.name + ':' + c.roman); } }; } catch (e) {}
+  try { if (location.protocol === 'file:') window.__fbAi = { own: (text) => { const inp = $('imAiText'); if (inp) inp.value = text; AI.text = text; AI.chords = 'own'; AI.start = 'auto'; AI.end = 'auto'; aiGo(false); return AI.last ? { issues: AI.last.issues, notes: AI.last.notes, expl: AI.last.expl, style: AI.last.style, chords: imBars().map((b) => b.name), note: AI.chordNote, why: AI.chordExpl } : null; }, run: (text, seed, all) => aiImprovise(text, seed, { all }), set: (cfg) => { Object.assign(IM, cfg); }, bars: () => imBars().map((b) => b.name), prog: (n, s, e, seed, text) => { let rs = seed; const rnd = () => { rs = (rs * 9301 + 49297) % 233280; return rs / 233280; }; return aiProgression(n, s, e, false, rnd, aiParse(text || '')).map((c) => c.name + ':' + c.roman); } }; } catch (e) {}
   function aiClick(t) {
     const idea = t.closest('[data-imaiidea]');
     if (idea) { AI.text = idea.getAttribute('data-imaiidea'); const inp = $('imAiText'); if (inp) inp.value = AI.text; aiGo(false); return true; }
@@ -6111,7 +6461,7 @@
      restriction and call-and-response games music teachers use, and guide tones for chord changes) ----- */
   const N8 = (bar, st, len, midi) => ({ step: bar * 8 + st, len, midi });
   const IM_LESSONS = [
-    { t: '1. Three notes are enough', b: '<p>Too many choices freeze beginners, so teachers start with a <b>restriction</b>: just a few notes. Over a 12-bar blues in A, the notes <b>A, C and E</b> already sound good everywhere.</p><p>Play a short idea, stop, and play it again. That is already a solo.</p>',
+    { t: '1. Three notes are enough', b: '<p>Too many choices freeze beginners, so teachers start with a <b>restriction</b>: just a few notes. Over a 12-bar blues in A, the notes <b>A, C and E</b> (the root, the blue ♭3 and the 5th of the key) work over all three chords.</p><p>Play a short idea, stop, and play it again. That is already a solo.</p>',
       task: 'Use only A, C and E (the only rows shown). Put a short idea in bar 1, leave bar 2 empty, and play the same idea in bar 3.',
       setup: () => ({ key: 9, scale: 'Minor pentatonic', backing: 'blues', reps: 1, limit: [9, 0, 4], notes: [], tool: 'draw' }) },
     { t: '2. Question and answer', b: '<p><b>Call and response</b> is how blues, jazz and folk musicians talk. A <b>question</b> rises or stops on an unsettled note; the <b>answer</b> comes back down and lands on the root.</p><p>Think in pairs of bars: bar 1 asks, bar 2 answers.</p>',
@@ -6285,6 +6635,8 @@
       bars: ['Start low and sparse.', 'Climb and get busier.', 'The peak: highest and busiest.', 'Come back down and land on A.'] }),
   ];
   const LD = { id: null, timers: [], out: null, specs: {} };
+  // note names spelled from the example's home note: ♭3, ♭5, ♭6, ♭7 and ♭2 with flats, the rest with sharps
+  const ldName = (m, root) => { const r0 = ((root || 0) % 12 + 12) % 12, rel = ((m - r0) % 12 + 12) % 12; return ([5, 10, 3, 8, 1, 6].includes(r0) || [1, 3, 6, 8, 10].includes(rel) ? FLAT_NAMES : SHARP_NAMES)[((m % 12) + 12) % 12].replace('#', '♯'); };
   // one hand position for a list of notes (notes that say where they are played keep their place)
   function ldPositions(notes) {
     let hand = 5, prev = null;
@@ -6321,7 +6673,7 @@
       while (xb(rt) - xa(rf) < want && (rf > 0 || rt < MAX_FRET)) { if (rt < MAX_FRET) rt++; if (xb(rt) - xa(rf) < want && rf > 0) rf--; }
     }
     const root = spec.root === undefined ? spec.notes[0].midi % 12 : spec.root;
-    const dots = places.map((p) => ({ s: p.s, f: p.f, note: { pc: p.midi % 12, name: SHARP_NAMES[p.midi % 12].replace('#', '♯'), label: '' }, chordRoot: p.midi % 12 === root }));
+    const dots = places.map((p) => ({ s: p.s, f: p.f, note: { pc: p.midi % 12, name: ldName(p.midi, root), label: '' }, chordRoot: p.midi % 12 === root }));
     const x0 = xa(rf), x1 = xb(rt);
     svg.setAttribute('viewBox', x0.toFixed(1) + ' 0 ' + (x1 - x0).toFixed(1) + ' ' + VBH);
     svg.style.minWidth = Math.round((x1 - x0) * 0.55) + 'px';
@@ -6336,6 +6688,8 @@
     const t = LT_THEORY.find((x) => x.id === id);
     if (t) spec = t.demo();
     else if (/^i\d+$/.test(id)) spec = LT_IMPROV_DEMO[+id.slice(1)]();
+    else if (/^st-/.test(id)) { const L = LT_STYLES.find((x) => 'st-' + x.id === id); if (L) spec = ldStyleSpec(L); }
+    else if (/^s\d+$/.test(id)) { const S0 = LT_SONGS.find((x) => x.id === id); if (S0) spec = ldSongSpec(S0); }
     else if (/^x/.test(id)) {
       const e = IM_EXAMPLES.find((x) => 'x' + x.id === id);
       if (e) spec = { bpm: e.set.bpm || 92, chords: ldChords(e.set.backing, e.set.key, e.set.seventh, (e.set.reps || 1) * (COMMON_PROGS.find((d) => d.id === e.set.backing) || { steps: [] }).steps.length), notes: e.notes.map((n) => Object.assign({}, n)), bars: e.bars, root: e.set.key, title: e.t };
@@ -6344,7 +6698,7 @@
     spec.notes.sort((a, b) => a.step - b.step || a.midi - b.midi);
     spec.pos = ldPositions(spec.notes);
     const last = spec.notes.reduce((m, n) => Math.max(m, n.step + n.len), 0);
-    spec.barsN = Math.max(spec.chords ? spec.chords.length : 0, Math.ceil(last / 8), (spec.bars || []).filter(Boolean).length);
+    spec.barsN = Math.max(spec.chords ? spec.chords.length : 0, Math.ceil(last / (4 * (spec.grid || 2))), (spec.bars || []).filter(Boolean).length);
     LD.specs[id] = spec;
     return spec;
   }
@@ -6386,7 +6740,7 @@
     if (!box.querySelector('.dot')) ldDrawNeck(id);
     LD.id = id;
     LD.out = c.createGain(); LD.out.gain.value = 1; LD.out.connect(busNode(c));
-    const out = LD.out, bs = 60 / spec.bpm, sd = bs / 2, t0 = c.currentTime + 0.15, bar = 4 * bs;
+    const out = LD.out, bs = 60 / spec.bpm, sd = bs / (spec.grid || 2), t0 = c.currentTime + 0.15, bar = 4 * bs;
     // the backing, softly, one chord a bar
     (spec.chords || []).forEach((ch, i) => {
       if (!ch || !ch.tones) return;
@@ -6410,7 +6764,7 @@
       later(lead + (n.step * sd + (n.off || 0)) * 1000, () => {
         const d = dotAt(p);
         if (d) d.classList.add('lit');
-        if (now && (n.say || !n.off)) now.textContent = n.say || SHARP_NAMES[n.midi % 12].replace('#', '♯');
+        if (now && (n.say || !n.off)) now.textContent = n.say || ldName(n.midi, spec.root === undefined ? spec.notes[0].midi % 12 : spec.root);
       });
       later(lead + (n.step + n.len) * sd * 1000 - 30, () => { const d = dotAt(p); if (d) d.classList.remove('lit'); });
     });
@@ -6425,12 +6779,14 @@
     const th = $('lsnTheory');
     if (th) th.innerHTML = LT_THEORY.map((l, i) => `<details class="imles lsn"${i === 0 ? ' open' : ''} data-lsn="${l.id}"><summary>${esc(l.t)}</summary><div class="imlesb">${l.b}${ldDemoHtml(l.id)}<div class="lsbtns"><button type="button" class="tapbtn key" data-lgo="${l.go[0]}${l.go[1] ? ':' + l.go[1] : ''}">${esc(l.go[2])} →</button></div></div></details>`).join('');
     renderImLearn();
+    renderLessonsMore();
     // draw the necks of the lessons that are open; the others draw when they are opened
     qsa(document, '#lessonsWrap details[open] [data-ldneck]').forEach((s) => ldDrawNeck(s.getAttribute('data-ldneck')));
   }
   function lessonClick(t) {
     const pl = t.closest('[data-ldplay]');
     if (pl) { ldPlay(pl.getAttribute('data-ldplay')); return true; }
+    if (lessonMoreClick(t)) return true;
     const go = t.closest('[data-lgo]');
     if (go) {
       const [tab, ent] = go.getAttribute('data-lgo').split(':');
@@ -7075,7 +7431,7 @@
     try { stream = await micStream(); } catch (e) { irBlocked(e); return; }
     const mc = micTake();
     if (!mc) { stream.getTracks().forEach((t) => t.stop()); irBlocked(); return; }
-    if (mc.state !== 'running') { try { await mc.resume(); } catch (e) {} }
+    await micWake(mc);
     const total = imTotal(bars);
     const from = Math.max(0, Math.min(total - 1, IM.cursor || 0));
     const bs = 60 / songEff(), stepDur = bs / IM.grid;
@@ -8459,9 +8815,9 @@
 
   /* ---------- Guide: (i) notes, step-by-step tours, Learning mode, and the effects setting ---------- */
   const INFO = {
-    library: { t: 'The library', tour: 'fretboard', b: '<p>Everything you can show on the neck, in groups:</p><ul><li><b>Scales</b>: the set of notes a song is built from. Major sounds bright, minor sounds sad.</li><li><b>Modes</b>: the major scale started from a different note, each with its own mood.</li><li><b>Dominant scales</b>: scales that fit 7th chords such as G7.</li><li><b>Arpeggios</b>: the notes of one chord played one at a time.</li><li><b>Diatonic arpeggios</b>: the chords of a key, as arpeggios.</li><li><b>Drop 2 and Drop 3</b>: jazz-style four-note chord shapes.</li></ul><p>Type in the search box to find one fast.</p>' },
+    library: { t: 'The library', tour: 'fretboard', b: '<p>Everything you can show on the neck, in groups:</p><ul><li><b>Scales</b>: the set of notes a song is built from. Major is usually heard as bright, minor as darker or sadder.</li><li><b>Modes</b>: the major scale started from a different note, each with its own mood.</li><li><b>Dominant scales</b>: scales that fit 7th chords such as G7.</li><li><b>Arpeggios</b>: the notes of one chord played one at a time.</li><li><b>Diatonic arpeggios</b>: the chords of a key, as arpeggios.</li><li><b>Drop 2 and Drop 3</b>: jazz-style four-note chord shapes.</li></ul><p>Type in the search box to find one fast.</p>' },
     keyopts: { t: 'Key and display', tour: 'fretboard', b: '<p>The <b>key</b> is the home note. Pick C and the scale starts on C.</p><p><b>Labels</b>: Notes shows letter names. Intervals shows each note’s job: 1 is the root (home), 3 gives major or minor colour, 5 is the strong partner, and so on.</p><p><b>Flats or sharps</b>: the same notes can be named two ways (D♯ = E♭). Keys usually use one or the other.</p><p><b>Pattern</b> shows one hand position at a time, the way guitarists learn scales.</p>' },
-    board: { t: 'Reading the fretboard', tour: 'fretboard', b: '<p>The six lines are the strings, drawn the same way as guitar tab: high e at the top, low E at the bottom. Each box is a fret, and every fret is one semitone, the smallest step in music.</p><p><b>Amber dots</b> are the root (home note). <b>Blue dots</b> are the other notes. Tap any dot to hear it; press <b>Play</b> to hear the whole pattern while the notes light up.</p><p>At the 12th fret everything repeats an octave higher.</p><p><b>Pick notes</b> turns the neck into a note picker: tap any notes (as many as you like), hear them together, then send them to the <b>chord creator</b> with the exact frets you tapped, or add them straight to your progression. The lowest note you pick becomes the bass, so picking E under C–E–G gives C/E.</p>' },
+    board: { t: 'Reading the fretboard', tour: 'fretboard', b: '<p>The six lines are the strings, drawn the same way as guitar tab: high e at the top, low E at the bottom. Each box is a fret, and every fret is one semitone (a half step), the smallest step in Western music.</p><p><b>Amber dots</b> are the root (home note). <b>Blue dots</b> are the other notes. Tap any dot to hear it; press <b>Play</b> to hear the whole pattern while the notes light up.</p><p>At the 12th fret everything repeats an octave higher.</p><p><b>Pick notes</b> turns the neck into a note picker: tap any notes (as many as you like), hear them together, then send them to the <b>chord creator</b> with the exact frets you tapped, or add them straight to your progression. The lowest note you pick becomes the bass, so picking E under C–E–G gives C/E.</p>' },
     shapes: { t: 'Reading chord diagrams', b: '<p>A chord diagram is the neck standing up: strings run top to bottom, low E on the left. Dots show where your fingers go. <b>○</b> means play the string open, <b>×</b> means don’t play it. A bar across several strings is a <b>barre</b>: one finger presses them all. "5fr" means the diagram starts at the 5th fret.</p><p>The numbers under it are <b>tab</b>: the fret on each string, low E to high e.</p>' },
     chordsScale: { t: 'Chords from a scale', b: '<p>Every scale contains chords. Start on any note of the scale, skip one, take the next, skip one, take the next: that stack of notes is a chord.</p><p>The <b>Roman numerals</b> show where each chord sits in the key. Capital (I, IV, V) means major, small (ii, iii, vi) means minor, ° means diminished. Songs talk in numbers so they work in any key: "I–IV–V" is C–F–G in C and G–C–D in G.</p>' + romanLink() },
     circle: { t: 'The circle of fifths', tour: 'keys', b: '<p>The 12 keys arranged like a clock. Each step clockwise goes up five notes (a fifth) and adds one sharp; anticlockwise adds a flat.</p><p>Keys next to each other share six of their seven notes, so they sound related. The inner ring holds the <b>relative minor</b>: A minor uses the same notes as C major.</p><p>The shaded slice around your key holds its most-used chords: I, IV and V on the outside, ii, iii and vi inside. Tap any key to move there and hear its chord.</p>' + romanLink() },
@@ -8506,10 +8862,10 @@
     trace: { t: 'What you played, on the neck', b: '<p>While the <b>Scale listener</b> is on, every note it hears is put on this fretboard. A guitar has the same note in several places, so the site picks the place closest to where your hand has been.</p><p><b>Played a wrong note?</b> With <b>Tap a dot to: Remove it</b>, tap it and it is taken out, and the scale is worked out again without it (<b>Undo</b> puts it back). Switch to <b>Move it</b> to put a note on the string you really used.</p><p><b>Show on the Fretboard</b> (or <b>Show my pattern</b> next to a scale) opens the Fretboard page on that scale, at the pattern where you played, with your notes ringed in green.</p><p>Bigger dots are notes you played more often. The amber dot is the <b>home note</b> of the scale you compare with, faint dots are the notes of that scale you have not played yet, and a red dashed ring marks a note that is <b>not in that scale</b>.</p><p>Choose another scale under <b>Compare with</b> to check it against what you played. When every dot fits and nothing is ringed red, that is your scale. It is all saved on this device until you press Clear.</p>' },
     scalelisten: { t: 'Scale listener', tour: 'listen', b: '<p>Play a scale, a riff or a melody one note at a time. The listener hears each note, keeps count of which of the 12 notes you used, and lists the scales that contain them, best first.</p><p>The same notes can make different scales (C major and A minor share every note). What decides it is the <b>home note</b>, so start and end on the note that sounds like home.</p><p>Tap <b>Show on fretboard</b> to see the scale on the neck. Live listening needs the microphone (allow it when your browser asks); you can also upload a clip.</p>' },
     common: { t: 'Common progressions', tour: 'progression', wide: true, b: () => '<p>Chord orders used in thousands of songs, written in Roman numerals so they work in any key. Pick your key and chord type above them, press <b>Hear</b>, then <b>Add</b> them to your chords or <b>Use</b> one to replace your chords.</p><p><b>2–5–1 (ii–V–I)</b> is the most important: in C it is Dm → G → C. The ii chord sets up the V, and V pulls you home to I. In 7th chords (Dm7 → G7 → Cmaj7) it is the sound of jazz.</p>' + svg251() + '<p>Use the style chips to narrow the list. <b>J-pop and anime</b> lean on the <b>Royal road (王道進行, IV–V–iii–vi)</b>, which starts away from home and leans toward the sad vi, and on <b>丸サ (IVmaj7–III7–vi7)</b>, where the borrowed III7 pulls hard into vi. <b>C-pop</b> ballads love <b>4536251</b> and the Canon’s bass walking down. <b>K-pop</b> leans on the I–V–vi–IV loop and pushes into choruses with secondary dominants such as III7, the V of vi. <b>Gospel</b> turns IV minor (iv) for a sigh before home, and <b>rock</b> borrows ♭VII from Mixolydian.</p><p class="imsrc">Sources: <a href="https://en.wikipedia.org/wiki/Royal_road_progression" target="_blank" rel="noopener">Royal road progression</a> (IV–V–iii–vi and its full form IV–V–iii–vi–ii–V–I) · <a href="https://blog.flat.io/kpop-chord-progressions/" target="_blank" rel="noopener">Flat: K-pop chord progressions</a> · <a href="https://viva.pressbooks.pub/openmusictheory/chapter/modal-mixture/" target="_blank" rel="noopener">Open Music Theory: modal mixture</a> (iv, ♭VI, ♭VII).</p>' + romanLink() },
-    playback: { t: 'Song tempo and playback', b: '<p>There is <b>one tempo for your song</b>: the Fretboard, the strumming patterns, the Progression, the Studio and the scale map all play at it. Change it in any station (or on the floating player) and every other station follows.</p><p><b>Tempo</b> is speed in beats per minute (BPM). 60 BPM is one beat a second; most pop songs sit between 80 and 130. <b>Tap</b> the button in time to set it.</p><p><b>Speed</b> plays everything slower or faster while keeping your tempo setting: great for practising at half speed.</p><p><b>Click track</b> adds a metronome tick on each beat; the first beat of each bar is higher.</p>' },
+    playback: { t: 'Song tempo and playback', b: '<p>There is <b>one tempo for your song</b>: the Fretboard, the strumming patterns, the Progression, the Studio and the scale map all play at it. Change it in any station (or on the floating player) and every other station follows.</p><p><b>Tempo</b> is speed in beats per minute (BPM). 60 BPM is one beat a second; many pop songs sit between about 80 and 130. <b>Tap</b> the button in time to set it.</p><p><b>Speed</b> plays everything slower or faster while keeping your tempo setting: great for practising at half speed.</p><p><b>Click track</b> adds a metronome tick on each beat; the first beat of each bar is higher.</p>' },
     patterns: { t: 'Strumming and picking patterns', tour: 'patterns', b: '<p>The rhythm your strumming hand plays. Each box is a step in time: <b>1 & 2 &</b> are eighth notes, <b>1 e & a</b> are sixteenths.</p><p><b>↓</b> is a down-strum, <b>↑</b> an up-strum. <b>Faint arrows</b> are ghost (soft) strums. <b>×</b> is a muted strum: rest your fretting hand on the strings so they click instead of ringing. B and b are bass notes; • and 1–3 are single picked strings.</p><p>Make your own with <b>New pattern</b>, the strum pad, or your real guitar: press <b>Listen to my guitar</b> and strum, and the site writes down your pattern and takes your tempo.</p>' },
     find: { t: 'Chord names', b: '<p>How chord names work: the letter is the root. Nothing after it means <b>major</b> (happy). <b>m</b> is minor (sad). <b>7</b> adds a bluesy 7th. <b>maj7</b> is soft and jazzy. <b>m7</b> is mellow minor. <b>dim</b> (°) is tense, <b>aug</b> (+) is dreamy and unstable. <b>sus2</b> and <b>sus4</b> swap the 3rd for a more open sound. <b>m7♭5</b> (ø) is half-diminished, the ii chord of a minor key.</p>' },
-    saved: { t: 'Saving progressions', b: '<p>Give your progression a name and press <b>Save</b>. When you are signed in, it goes to your account: only you can see it, and it is there on any device you sign in on. Otherwise it stays in this browser, and you can copy it to your account after signing in.</p><p>Signing in needs no password: type your email and open the link we send you.</p>' },
+    saved: { t: 'Saving progressions', b: '<p>Give your progression a name and press <b>Save</b>. When you are signed in, it goes to your account: only you can see it, and it is there on any device you sign in on. Otherwise it stays in this browser, and you can copy it to your account after signing in.</p><p>To sign in, use your email and password (or Google, when it is switched on). Forgot your password? The sign-in box can email you a reset link.</p>' },
     details: { t: 'Pattern details', b: '<p>The notes of what is on the neck, with their intervals. The <b>step pattern</b> shows the gaps between scale notes in semitones: the major scale is 2 2 1 2 2 2 1 (whole, whole, half, whole, whole, whole, half).</p>' },
     drop: { t: 'Drop 2 and Drop 3 voicings', b: '<p>Four-note chords spread across the strings the way jazz players use them. Take the chord’s notes stacked closely, then drop the 2nd (or 3rd) highest note down an octave: the shape becomes easy to finger. Choose a string set and an inversion (which note is in the bass).</p>' },
   };
