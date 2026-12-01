@@ -417,6 +417,12 @@ main { display: grid; gap: 16px; min-width: 0; }
 .key { height: 40px; border: 1px solid var(--line); background: var(--bg); border-radius: 8px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .key:hover { border-color: var(--accent); }
 .key[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+/* Key explorer: pick the key straight away, then explore its chords */
+.kxpick { margin: 4px 0 14px; }
+.kxpick .key { font-size: 0.95rem; }
+.kxrow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.kxrow .keys { flex: 1 1 520px; min-width: 0; }
+.kxrow .seg button { min-height: 40px; }
 .seg { display: inline-flex; border: 1px solid var(--btn-line); border-radius: 8px; overflow: hidden; background: var(--btn); }
 .seg button { border: 0; background: transparent; padding: 7px 12px; }
 .seg button + button { border-left: 1px solid var(--btn-line); }
@@ -2100,14 +2106,14 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
             <button type="button" class="theorylink" data-info="roman">What do I, IV, V and 2–5–1 mean?</button>
           </div>
           <div class="row" style="gap:8px 12px">
-            <div class="seg" id="hmSeg" role="group" aria-label="Major or minor"></div>
             <div class="seg" id="hubTypeSeg" role="group" aria-label="Chord type"></div>
           </div>
         </div>
+        <div class="field kxpick"><span id="kxKeyLbl">Choose a key</span><div class="kxrow"><div class="keys" id="kxKeys" role="group" aria-labelledby="kxKeyLbl"></div><div class="seg" id="hmSeg" role="group" aria-label="Major or minor"></div></div></div>
         <div class="keygrid">
           <div class="circle-wrap">
             <svg id="circle" viewBox="0 0 300 300" role="group" aria-label="Circle of fifths"></svg>
-            <p>Tap a key. Shaded keys share chords with it. <button type="button" class="info" data-info="circle" aria-label="About the circle of fifths">i</button></p>
+            <p>Choose a key above, or tap one on the circle. Shaded keys share chords with it. <button type="button" class="info" data-info="circle" aria-label="About the circle of fifths">i</button></p>
             <p class="circnote" id="circNote"></p>
             <p class="circnote" id="circHeard" hidden><span class="lsheardtag">Green: the chord you are playing</span></p>
           </div>
