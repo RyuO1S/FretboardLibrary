@@ -1544,6 +1544,9 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
 /* ==================== Lessons tab and demos you can play ==================== */
 .lsnwrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
 .lsnwrap .imguide, #imExamples { grid-template-columns: minmax(0, 1fr); }
+.lsn-listen { padding: 8px 10px; border-left: 3px solid var(--trk-chords); background: var(--bg); border-radius: 6px; }
+.lsn-src, .imai-srcs { color: var(--muted); font-size: 0.82rem; }
+.lsn-src a, .imai-srcs a { color: var(--accent); }
 .lsn, .lsn .imlesb, .lsn .imexb, .ldemo, .ldneckw { min-width: 0; max-width: 100%; }
 .ldneckw { overflow-x: auto; }
 #imExamples { display: grid; gap: 6px; }
@@ -1970,6 +1973,18 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         <div class="h2row"><h2 style="font-size:1.15rem">Part 3 · Example solos, bar by bar</h2></div>
         <p class="hint">Short solos written for this site in four styles, with what every bar does. Play one here: each bar’s explanation lights up as it plays. Open it in the Studio to change it.</p>
         <div id="imExamples"></div>
+      </section>
+
+      <section class="panel" id="lsnStylesPanel" data-tab-of="lessons" aria-label="Improvising in different styles">
+        <div class="h2row"><h2 style="font-size:1.15rem">Part 4 · Improvising in different styles</h2></div>
+        <p class="hint">How blues, jazz, rock, country, funk, pop, J-pop, Latin, metal, neo-soul, luk thung and mor lam players improvise, from teachers, schools and research (sources under each). Every example is written by the Studio’s improviser in that style and explained bar by bar; press Improvise in this style to make your own.</p>
+        <div class="imguide" id="lsnStyles"></div>
+      </section>
+
+      <section class="panel" id="lsnSongsPanel" data-tab-of="lessons" aria-label="Famous progressions in real songs">
+        <div class="h2row"><h2 style="font-size:1.15rem">Part 5 · Famous progressions in real songs</h2></div>
+        <p class="hint">The chord loops behind well-known songs, Thai and international, with the songs each source names. Hear the chords on the neck, then use them in the Studio to write your own melody over them.</p>
+        <div class="imguide" id="lsnSongs"></div>
       </section>
       </div>
 
