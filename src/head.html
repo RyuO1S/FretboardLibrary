@@ -1823,20 +1823,27 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
 .pg-neckw { position: relative; }
 .pg-neckw svg { display: block; width: 100%; height: auto; }
 .pg-count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-head); font-size: 4.5rem; font-weight: 700; color: var(--root-dot); pointer-events: none; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
-.pg-ghost { fill: var(--dot); opacity: 0.22; }
-.pg-ghost.root { fill: var(--root-dot); opacity: 0.4; }
+/* every note of the scale stays in view with its name; the ones outside this round's positions are dimmer */
+.pg-ghost circle { fill: var(--dot); stroke: rgba(0, 0, 0, 0.35); stroke-width: 1; }
+.pg-ghost text { fill: var(--dot-fg); font-size: 9px; font-weight: 700; pointer-events: none; }
+.pg-ghost.root circle { fill: var(--root-dot); }
+.pg-ghost.root text { fill: var(--root-fg); }
+.pg-ghost { opacity: 0.62; }
+.pg-ghost.out { opacity: 0.45; }
 .pg-pre { fill: var(--dot); stroke: var(--board); stroke-width: 2; }
 .pg-pre.root { fill: var(--root-dot); }
 .pg-pret { fill: var(--dot-fg); pointer-events: none; }
-.pg-next { animation: pgIn 0.45s ease-out both; opacity: calc(1 - var(--k) * 0.2); }
-.pg-nc { fill: var(--board); stroke: var(--dot); stroke-width: 3; }
-.pg-nt { fill: var(--dot); pointer-events: none; }
-.pg-now .pg-nowc { fill: var(--root-dot); stroke: #fff; stroke-width: 2; }
+/* the next 2-3 notes: a soft highlight, fainter the further ahead */
+.pg-next { opacity: calc(0.95 - var(--k) * 0.25); }
+.pg-next.new { animation: pgIn 0.3s ease-out both; }
+.pg-nc { fill: color-mix(in srgb, var(--dot) 55%, #fff); stroke: #fff; stroke-opacity: 0.55; stroke-width: 2; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--dot) 70%, transparent)); }
+.pg-nt { fill: var(--dot-fg); pointer-events: none; }
+.pg-now .pg-nowc { fill: var(--root-dot); stroke: #fff; stroke-width: 3; filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.6)); }
 .pg-now.call .pg-nowc { fill: var(--dot); }
 .pg-nowt { fill: var(--root-fg); pointer-events: none; }
 .pg-now.call .pg-nowt { fill: var(--dot-fg); }
 .pg-ring { fill: none; stroke: var(--root-dot); stroke-width: 3; animation: pgRing 0.5s ease-out both; transform-box: fill-box; transform-origin: center; }
-.pg-trail { fill: var(--dot); opacity: 0.4; }
+.pg-trail { fill: var(--dot); opacity: 0.45; stroke: #fff; stroke-opacity: 0.4; stroke-width: 1; }
 .pg-trail.hit { fill: #22c55e; opacity: 0.8; }
 .pg-trail.miss { fill: #ef4444; opacity: 0.7; }
 .pg-aim { fill: none; stroke: var(--root-dot); stroke-width: 3; stroke-dasharray: 4 3; }
