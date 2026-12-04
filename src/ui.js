@@ -11638,7 +11638,7 @@
     if (!bar) return;
     const i = ar.pages.indexOf(PAGE), nm = (p) => esc(PAGES[p].name);
     const arrow = (d) => { const to = ar.pages[i + d]; return `<button type="button" class="pgarr" data-pagestep="${d}" aria-label="${d < 0 ? 'Previous' : 'Next'} page${to ? ': ' + nm(to) : ''}"${to ? '' : ' disabled'}>${ARR(d)}</button>`; };
-    bar.innerHTML = arrow(-1) + `<div class="pgpills" role="tablist" aria-label="Pages">${ar.pages.map((p) => `<button type="button" role="tab" class="pgpill" data-page="${p}" aria-selected="${p === PAGE}"><i aria-hidden="true"></i>${PAGES[p].short ? `<span class="pgfull">${nm(p)}</span><span class="pgshort">${esc(PAGES[p].short)}</span>` : nm(p)}</button>`).join('')}</div>` + arrow(1);
+    bar.innerHTML = `<div class="pgpills" role="tablist" aria-label="Pages">${ar.pages.map((p) => `<button type="button" role="tab" class="pgpill" data-page="${p}" aria-selected="${p === PAGE}">${PAGES[p].short ? `<span class="pgfull">${nm(p)}</span><span class="pgshort">${esc(PAGES[p].short)}</span>` : nm(p)}</button>`).join('')}</div><div class="pgarrs">` + arrow(-1) + arrow(1) + '</div>';
     const on = bar.querySelector('[aria-selected="true"]');
     try { if (on && on.scrollIntoView && on.parentNode.scrollWidth > on.parentNode.clientWidth) on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
     const hint = $('swipeHint');
