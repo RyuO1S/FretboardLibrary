@@ -828,7 +828,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 :root:not(.alltabs) .app[data-page="hear"] [data-page-of]:not([data-page-of~="hear"]),
 :root:not(.alltabs) .app[data-page="analyze"] [data-page-of]:not([data-page-of~="analyze"]) { display: none !important; }
 :root.alltabs .pagebar, :root.alltabs .swipehint { display: none !important; }
-.pagebar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 0 4px; flex-wrap: nowrap; min-width: 0; }
+.pagebar { display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 12px 0 4px; flex-wrap: nowrap; min-width: 0; }
+.pagebar .pgarrs { display: flex; gap: 6px; margin-left: auto; flex: none; }
+.pagebar .pgpills { margin-left: -2px; }
 .pagebar .pgpill { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); font: inherit; font-weight: 600; font-size: 0.95rem; white-space: nowrap; cursor: pointer; min-width: 0; }
 .pagebar .pgpill i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--muted); }
 .pagebar .pgpill:hover { border-color: var(--accent); }
@@ -840,7 +842,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .pagebar .pgarr:disabled { opacity: 0.35; cursor: default; }
 .pagebar .pgpills { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
 .pagebar .pgpills::-webkit-scrollbar { display: none; }
-.swipehint { margin: 2px 0 0; text-align: center; color: var(--muted); font-size: 0.8rem; }
+.swipehint { margin: 2px 0 0; text-align: left; color: var(--muted); font-size: 0.8rem; }
 @keyframes pageInR { from { opacity: 0.2; transform: translateX(42px); } to { opacity: 1; transform: none; } }
 @keyframes pageInL { from { opacity: 0.2; transform: translateX(-42px); } to { opacity: 1; transform: none; } }
 .layout.page-in-r { animation: pageInR 0.26s ease-out; }
@@ -848,6 +850,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @media (prefers-reduced-motion: reduce) { .layout.page-in-r, .layout.page-in-l { animation: none; } }
 @media (max-width: 520px) {
   .pagebar { gap: 4px; padding-top: 10px; }
+  .pagebar .pgarrs { gap: 4px; }
   .pagebar .pgpill { padding: 7px 11px; font-size: 0.84rem; gap: 6px; min-height: 38px; }
   .pagebar .pgpill i { width: 6px; height: 6px; }
   .pagebar .pgarr { width: 34px; height: 34px; }
