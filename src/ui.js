@@ -1,5 +1,6 @@
 (function () {
   const $ = (id) => document.getElementById(id);
+  const qsa = (el, sel) => (el && el.querySelectorAll ? Array.prototype.slice.call(el.querySelectorAll(sel)) : []);
 
   /* ---------- shared-password gate (browser-only convenience, not real security) ---------- */
   const gate = $('siteGate');
@@ -1592,6 +1593,7 @@
     }
     $('detail').innerHTML = d;
     save();
+    try { if (!PG.on) renderPractice(); } catch (e) {}
   }
 
   /* ---------- playback ---------- */
@@ -1992,7 +1994,7 @@
   }
 
 
-  /* ==================== Welcome page: typing headline, a neck you can strum, the seven areas ==================== */
+  /* ==================== Welcome page: typing headline, a neck you can strum, the four areas ==================== */
   const HERO = { on: false, timer: 0, dots: 0, raf: 0, strings: [], last: null, typeT: 0 };
   const HERO_LINES = ['Explore the scale library.', 'Discover the chords of any key.', 'Translate your playing into chords and scales.', 'Analyze any song: its chords, melody and theory.', 'Experiment and hear it instantly.', 'Write your song or melody.', 'Take it to your DAW.'];   // the journey through the site, in order
   function heroType() {
@@ -2479,7 +2481,7 @@
     const v = b.getAttribute('data-hero');
     leaveHero(() => {
       if (v === 'tour') { setTab('fretboard'); startTour('welcome'); return; }
-      setTab(v);
+      if (PAGES[v]) setPage(v); else setTab(v);
       try { window.scrollTo(0, 0); } catch (e) {}
       // a first visit still gets the Guide (once), now that the welcome page is closed
       if (GUIDE.firstVisit && !GUIDE.heroGuide) { GUIDE.heroGuide = true; setTimeout(() => { const gp = $('guidePanel'); if (gp && gp.hidden && !TOUR.name) { GUIDE.intro = true; openGuide(true); } }, 500); }
@@ -2855,6 +2857,7 @@
   }
   function focusIn(sel) {
     const el = document.querySelector && document.querySelector(sel);
+    try { revealPage(el); } catch (e) {}
     if (el && el.scrollIntoView) { wantJump = true; el.scrollIntoView({ block: 'center', behavior: calmMotion() ? 'auto' : 'smooth' }); }
   }
   const draftOf = (id) => cleanRhythm(Object.assign({ id, name: ED.name, grid: ED.grid, beats: ED.beats, steps: ED.steps.join(''), swing: ED.swing, short: ED.short }, ED.mode === 'pick' ? { picks: ED.picks } : {}));
@@ -6588,7 +6591,7 @@
     if (o.energy >= 1) tips.push('Fast lines need a landing: put a long note on beat 1 of the next bar so the ear can catch up.');
     if (o.energy < 0) tips.push('Slow melodies live on expression: on guitar, add a slide into the long notes or a little vibrato.');
     if (!o.qa && !o.motif && !o.peak) tips.push('Try adding “question and answer”, “repeat the riff” or “build to a peak” to your description.');
-    tips.push('Press Play, then open the Lessons tab to learn the idea behind each bar.');
+    tips.push('Press Play, then open Learn & practise → Lessons to learn the idea behind each bar.');
     return tips.slice(0, 4);
   }
   // put it into a new track (or replace the last idea when you ask for another take)
@@ -6803,7 +6806,7 @@
     box.innerHTML = list.length ? list.map((s, i) => `<span class="imsv"><button type="button" class="tapbtn" data-imload="${i}">${esc(s.name)}</button><button type="button" class="ib" data-imdel="${i}" aria-label="Delete ${esc(s.name)}">${ICON.x}</button></span>`).join('') : '<small>No saved melodies yet.</small>';
   }
   function imUseMine(quiet) {
-    if (!P.slots.length) { say('Your progression is empty. Add chords on the Progression tab first.'); return false; }
+    if (!P.slots.length) { say('Your progression is empty. Add chords on the Chords page (Create) first.'); return false; }
     let a = null;
     try { a = analyzeProg(P.slots, { hk: S.hk, hm: S.hm }); } catch (e) { a = null; }
     const k = a && a.key ? a.key : { tonic: S.hk, mode: S.hm === 'minor' ? 'minor' : 'major' };
@@ -7179,6 +7182,477 @@
     const s = d.querySelector('[data-ldneck]');
     if (s && !s.querySelector('.dot')) ldDrawNeck(s.getAttribute('data-ldneck'));
   }, true);
+  /* ==================== Practice game (Fretboard tab): patterns light up in time, one after another, through the positions of a scale; or call and
+     response over a backing to practise improvising. Play along; let the microphone score you if you like. ==================== */
+  const PG_LEVELS = {
+    beginner: { name: 'Beginner', bpm: 60, per: 1, pats: ['updown'], positions: 1, ahead: 4, names: true, pcOk: true, tol: 0.22, mix: ['mpent', 'Mpent'], dens: 'sparse', desc: 'one position, one note per beat, the next four notes shown with their names' },
+    intermediate: { name: 'Intermediate', bpm: 76, per: 2, pats: ['updown', 'thirds', 'threes'], positions: 2, ahead: 3, names: true, pcOk: true, tol: 0.17, mix: ['mpent', 'Mpent', 'blues', 'minor', 'major'], dens: 'medium', desc: 'two positions joined up, two notes per beat, thirds and groups of three' },
+    advanced: { name: 'Advanced', bpm: 92, per: 2, pats: ['threes', 'fours', 'thirds', 'sixths', 'updown'], positions: 3, ahead: 2, names: false, pcOk: false, tol: 0.13, mix: ['mpent', 'Mpent', 'blues', 'minor', 'major', 'dorian', 'mixo', 'hminor'], dens: 'medium', desc: 'three positions, wider jumps (6ths), only the next two notes shown, no names' },
+    expert: { name: 'Expert', bpm: 104, per: 4, pats: ['fours', 'sixths', 'zigzag', 'thirds', 'threes'], positions: 6, ahead: 1, names: false, pcOk: false, tol: 0.1, mix: ['mpent', 'blues', 'minor', 'major', 'dorian', 'mixo', 'hminor'], dens: 'busy', desc: 'the whole neck, sixteenth notes, only the very next note shown' },
+  };
+  const PG_PAT = { updown: 'up and back down', threes: 'in groups of three', fours: 'in groups of four', thirds: 'in thirds', sixths: 'in sixths', zigzag: 'three up, one back' };
+  const PG_SCALE_NAME = { mpent: 'minor pentatonic', Mpent: 'major pentatonic', blues: 'blues scale', minor: 'natural minor', major: 'major scale', dorian: 'Dorian', mixo: 'Mixolydian', hminor: 'harmonic minor' };
+  const PG = { on: false, mode: 'drill', level: 'beginner', bpm: 60, per: 0, source: 'board', sound: true, click: true, chord: true, listen: false, phones: false, ramp: false,
+    t0: 0, ev: [], bars: [], genTo: 0, sched: 0, clickTo: -4, round: 0, cur: -1, posKey: '', timer: 0, raf: 0, mic: null, dets: [], score: null, msg: '', rounds: [] };
+  try { const sv = JSON.parse(localStorage.getItem('fretboard-practice') || 'null'); if (sv) ['mode', 'level', 'bpm', 'per', 'source', 'sound', 'click', 'chord', 'phones', 'ramp'].forEach((k) => { if (sv[k] !== undefined) PG[k] = sv[k]; }); } catch (e) {}
+  if (!PG_LEVELS[PG.level]) PG.level = 'beginner';
+  PG.bpm = Math.max(30, Math.min(220, +PG.bpm || 60));
+  const pgSave = () => { try { localStorage.setItem('fretboard-practice', JSON.stringify({ mode: PG.mode, level: PG.level, bpm: PG.bpm, per: PG.per, source: PG.source, sound: PG.sound, click: PG.click, chord: PG.chord, phones: PG.phones, ramp: PG.ramp })); } catch (e) {} };
+  const pgLv = () => PG_LEVELS[PG.level];
+  // the scale: the one on the fretboard, or a new one each round
+  function pgScale() {
+    const L = pgLv();
+    if (PG.source === 'mix') {
+      const sc = L.mix[Math.floor(Math.random() * L.mix.length)];
+      const roots = sc === 'Mpent' || sc === 'major' || sc === 'mixo' ? [0, 7, 2, 9, 4] : [9, 4, 2, 7, 0];
+      const root = roots[Math.floor(Math.random() * roots.length)];
+      const pcs = HERO_SCALES[sc].map((i) => (root + i) % 12);
+      return { root, pcs, name: SHARP_NAMES[root] + ' ' + PG_SCALE_NAME[sc], kind: sc };
+    }
+    const vm = current(), e = vm.entry;
+    let notes = [];
+    try { notes = buildPattern(e, S.key, S.flats).notes; } catch (err) { notes = []; }
+    const pcs = Array.from(new Set(notes.map((n) => n.pc)));
+    if (pcs.length < 3) return { root: 9, pcs: HERO_SCALES.mpent.map((i) => (9 + i) % 12), name: 'A minor pentatonic', kind: 'mpent' };
+    return { root: S.key, pcs, name: (S.flats ? FLAT_NAMES : SHARP_NAMES)[S.key] + ' ' + e.name, kind: 'board' };
+  }
+  // the positions (boxes) of a scale up the neck: from each scale note on the low E string, 4 or 5 frets wide
+  function pgPositions(pcs) {
+    const span = pcs.length <= 6 ? 3 : 4, out = [], seen = new Set();
+    for (let f0 = 0; f0 <= 15; f0++) {
+      if (!pcs.includes((OPEN[0] + f0) % 12)) continue;
+      const notes = [], used = new Set();
+      for (let s = 0; s < 6; s++) for (let f = f0; f <= f0 + span; f++) { const m = OPEN[s] + f; if (pcs.includes(m % 12) && !used.has(m)) { used.add(m); notes.push({ s, f, m }); } }
+      notes.sort((a, b) => a.m - b.m);
+      const sig = notes.map((n) => n.m).join();
+      if (notes.length < 7 || seen.has(sig)) continue;
+      seen.add(sig);
+      out.push({ lo: f0, hi: f0 + span, notes });
+    }
+    return out;
+  }
+  // a pattern through one position: the order of the notes, with a length for each (in beats)
+  function pgPattern(pat, n, per, stepBig) {
+    const seq = [], d = 1 / per;
+    const push = (i, acc) => { if (i >= 0 && i < n) seq.push({ i, len: d, acc }); };
+    if (pat === 'threes') { for (let i = 0; i + 2 < n; i++) for (let k = 0; k < 3; k++) push(i + k, k === 0); for (let i = n - 1; i - 2 >= 0; i--) for (let k = 0; k < 3; k++) push(i - k, k === 0); }
+    else if (pat === 'fours') { for (let i = 0; i + 3 < n; i++) for (let k = 0; k < 4; k++) push(i + k, k === 0); for (let i = n - 1; i - 3 >= 0; i--) for (let k = 0; k < 4; k++) push(i - k, k === 0); }
+    else if (pat === 'thirds') { for (let i = 0; i + 2 < n; i++) { push(i, true); push(i + 2, false); } for (let i = n - 1; i - 2 >= 0; i--) { push(i, true); push(i - 2, false); } }
+    else if (pat === 'sixths') { for (let i = 0; i + stepBig < n; i++) { push(i, true); push(i + stepBig, false); } for (let i = n - 1; i - stepBig >= 0; i--) { push(i, true); push(i - stepBig, false); } }
+    else if (pat === 'zigzag') { for (let i = 0; i + 2 < n; i++) { push(i, true); push(i + 1, false); push(i + 2, false); push(i + 1, false); } for (let i = n - 1; i >= 0; i--) push(i, (n - 1 - i) % 4 === 0); }
+    else { for (let i = 0; i < n; i++) push(i, i % 4 === 0); for (let i = n - 2; i >= 0; i--) push(i, (n - 1 - i) % 4 === 0); }
+    // land on a whole beat, the last note held
+    const total = seq.reduce((a, x) => a + x.len, 0);
+    seq[seq.length - 1].len += (Math.ceil(total - 1e-6) - total) + 1;
+    return seq;
+  }
+  // the chords under each bar: the scale's home chord (patterns), or a loop in its key (improvising)
+  function pgChords(sc) {
+    const minor = sc.pcs.includes((sc.root + 3) % 12) && !sc.pcs.includes((sc.root + 4) % 12);
+    const blues = sc.kind === 'blues';
+    const nm = (pc, q) => (S.flats ? FLAT_NAMES : SHARP_NAMES)[pc] + q;
+    if (PG.mode === 'drill') return [nm(sc.root, minor ? 'm' : '')];
+    if (blues) return [nm(sc.root, '7'), nm((sc.root + 5) % 12, '7'), nm(sc.root, '7'), nm((sc.root + 7) % 12, '7')];
+    if (sc.kind === 'dorian') return [nm(sc.root, 'm7'), nm((sc.root + 5) % 12, ''), nm(sc.root, 'm7'), nm((sc.root + 5) % 12, '')];
+    if (sc.kind === 'mixo') return [nm(sc.root, ''), nm((sc.root + 10) % 12, ''), nm((sc.root + 5) % 12, ''), nm(sc.root, '')];
+    if (minor) return [nm(sc.root, 'm'), nm((sc.root + 8) % 12, ''), nm((sc.root + 10) % 12, ''), nm(sc.root, 'm')];
+    return [nm(sc.root, ''), nm((sc.root + 7) % 12, ''), nm((sc.root + 9) % 12, 'm'), nm((sc.root + 5) % 12, '')];
+  }
+  function pgChordInfo(name) {
+    let ch = null;
+    try { ch = chordSearch(name, S.flats)[0]; } catch (e) { ch = null; }
+    if (!ch) return null;
+    let sh = null;
+    try { sh = chordShapes(ch.tones, 4).best; } catch (e) { sh = null; }
+    return { name: ch.name, pcs: ch.tones.map((t) => t.pc), frets: sh ? sh.frets : null };
+  }
+  // one round: patterns through the positions (drill), or 4 bars of call and response (improvise)
+  function pgRound() {
+    const L = pgLv();
+    const per = PG.per || L.per;
+    const sc = PG.round === 0 || PG.source === 'mix' ? pgScale() : PG.sc;
+    PG.sc = sc;
+    const all = pgPositions(sc.pcs);
+    if (!all.length) return false;
+    // start near the 5th fret, on a box that has the key note on the low string
+    let start = 0, bd = Infinity;
+    all.forEach((p, i) => { const d = Math.abs(p.lo - 5) + ((OPEN[0] + p.lo) % 12 === sc.root ? -2 : 0); if (d < bd) { bd = d; start = i; } });
+    const count = Math.min(all.length, L.positions);
+    let from = Math.max(0, Math.min(start, all.length - count));
+    if (count >= all.length) from = 0;
+    const boxes = all.slice(from, from + count);
+    const chordNames = pgChords(sc);
+    let b = PG.genTo;
+    const round = PG.round++;
+    const stepBig = sc.pcs.length >= 7 ? 5 : 4;
+    if (PG.mode === 'drill') {
+      const pat = L.pats[round % L.pats.length];
+      // up the neck through the positions, then back down (expert: the whole neck)
+      const order = boxes.length > 1 ? boxes.concat(boxes.slice(1, -1).reverse()) : boxes;
+      const round0 = b;
+      order.forEach((box, bi) => {
+        const seq = pgPattern(pat, box.notes.length, per, stepBig);
+        seq.forEach((x) => { const n = box.notes[x.i]; PG.ev.push({ b, len: x.len, s: n.s, f: n.f, m: n.m, acc: x.acc, box, round, label: `${sc.name} · frets ${box.lo}–${box.hi} · ${PG_PAT[pat]}` }); b += x.len; });
+        void bi;
+      });
+      b = Math.ceil(b / 4 - 1e-6) * 4;
+      const info = pgChordInfo(chordNames[0]);
+      for (let bb = round0; bb < b; bb += 4) PG.bars.push({ b: bb, ch: info });
+      PG.rounds.push({ round, b0: round0, b1: b, name: `${sc.name}, ${PG_PAT[pat]}`, boxes });
+    } else {
+      // improvise: a 2-bar call on the neck, then 2 empty bars for your answer, over a 4-chord loop
+      const box = boxes[round % boxes.length];
+      const chords = chordNames.map(pgChordInfo);
+      const bar0 = b;
+      for (let k = 0; k < 4; k++) PG.bars.push({ b: bar0 + 4 * k, ch: chords[k], your: k >= 2 });
+      const notes = box.notes;
+      const cells = AI_CELLS[L.dens] || AI_CELLS.medium;
+      const cellNames = Object.keys(cells);
+      const rh = cells[cellNames[Math.floor(Math.random() * cellNames.length)]];
+      const shapes = Object.keys(AI_SHAPES).filter((k) => !AI_SHAPES[k].arp);
+      const shape = shapes[Math.floor(Math.random() * shapes.length)];
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const steps = AI_SHAPES[shape].f(rh.length, dir, stepBig > 4 ? 4 : 3);
+      const near = (list, i) => { let best = 0, bv = Infinity; list.forEach((x) => { const v = Math.abs(x - i); if (v < bv) { bv = v; best = x; } }); return best; };
+      const toneIdx = (ch) => notes.map((n, i) => (ch && ch.pcs.includes(n.m % 12) ? i : -1)).filter((i) => i >= 0);
+      let anchor = near(toneIdx(chords[0]), Math.floor(notes.length / 2));
+      const refl = (i) => { const top = notes.length - 1; let y = i; for (let q = 0; q < 4 && (y < 0 || y > top); q++) y = y < 0 ? -y : 2 * top - y; return Math.max(0, Math.min(top, y)); };
+      [0, 1].forEach((barK) => {
+        const ch = chords[barK], tones = toneIdx(ch);
+        const st = barK === 0 ? steps : steps.map((x) => x + (Math.random() < 0.5 ? 1 : -1));
+        rh.forEach(([s8, l8], j) => {
+          let i = refl(anchor + st[j]);
+          // chord notes on the strong beats, and to finish
+          if ((s8 % 4 === 0 || (barK === 1 && j === rh.length - 1)) && tones.length) i = near(tones, i);
+          const n = notes[i];
+          PG.ev.push({ b: bar0 + barK * 4 + s8 / 2, len: l8 / 2, s: n.s, f: n.f, m: n.m, acc: s8 % 4 === 0, box, round, call: true, label: `${sc.name} · listen, then answer` });
+        });
+        anchor = refl(anchor + st[st.length - 1]);
+      });
+      PG.ev.push({ b: bar0 + 8, len: 8, rest: true, box, round, your: true, label: `${sc.name} · your turn: answer it` });
+      b = bar0 + 16;
+      PG.rounds.push({ round, b0: bar0, b1: b, name: `${sc.name}: call and response`, boxes: [box], answer: { b0: bar0 + 8, b1: bar0 + 16, chords: chords.slice(2) } });
+    }
+    PG.genTo = b;
+    return true;
+  }
+  /* ----- running ----- */
+  const pgSpb = () => 60 / PG.bpm;
+  const pgNow = () => (ac ? (ac.currentTime - PG.t0) / pgSpb() : -99);
+  const pgTime = (b) => PG.t0 + b * pgSpb();
+  function pgStart() {
+    const c = audio();
+    if (!c) { say('This browser cannot play sound, so the practice game cannot keep time.'); return; }
+    try { stopProg(); } catch (e) {}
+    try { imStop(); } catch (e) {}
+    Object.assign(PG, { on: true, ev: [], bars: [], genTo: 0, sched: 0, clickTo: -4, round: 0, cur: -1, posKey: '', dets: [], rounds: [], msg: '', score: { hit: 0, miss: 0, streak: 0, best: 0, notes: 0 }, judged: 0, answered: -1 });
+    if (!pgRound()) { PG.on = false; say('This scale has too few notes to practise in positions. Pick a scale on the fretboard.'); return; }
+    PG.t0 = c.currentTime + 0.25 + 4 * pgSpb();   // one bar to count in
+    clearInterval(PG.timer);
+    PG.timer = setInterval(pgTick, 25);
+    cancelAnimationFrame(PG.raf);
+    const loop = () => { if (!PG.on) return; pgPaint(); PG.raf = requestAnimationFrame(loop); };
+    PG.raf = requestAnimationFrame(loop);
+    if (PG.listen) pgListen(true);
+    renderPractice();
+    pgTick();
+  }
+  function pgStop(quiet) {
+    if (!PG.on) return;
+    PG.on = false;
+    clearInterval(PG.timer); cancelAnimationFrame(PG.raf);
+    pgListen(false);
+    const sc = PG.score;
+    if (!quiet && sc && sc.hit + sc.miss > 0) PG.msg = `Last run: ${sc.hit} of ${sc.hit + sc.miss} notes (${Math.round(100 * sc.hit / (sc.hit + sc.miss))}%), best streak ${sc.best}.` + (sc.hit / (sc.hit + sc.miss) >= 0.9 ? ` Ready for more: try ${PG.bpm + 6} BPM.` : sc.hit / (sc.hit + sc.miss) < 0.6 ? ` Slow it down a little (${Math.max(30, PG.bpm - 8)} BPM) and it will come.` : '');
+    renderPractice();
+  }
+  function pgTick() {
+    const c = ac;
+    if (!PG.on || !c) return;
+    const bNow = pgNow();
+    while (PG.genTo < bNow + 16) if (!pgRound()) break;
+    const until = bNow + 0.2 / pgSpb() + 0.1;
+    // the count-in and the click: every beat, the first of each bar louder
+    while (PG.clickTo < until) {
+      const bb = PG.clickTo;
+      if (bb < 0 || PG.click) { const w = pgTime(bb); if (w >= c.currentTime - 0.02) clickAt(Math.max(w, c.currentTime), ((bb % 4) + 4) % 4 === 0); }
+      PG.clickTo++;
+    }
+    // the backing chord on each bar
+    PG.bars.forEach((bar) => {
+      if (bar.done || bar.b > until) return;
+      bar.done = true;
+      if (!PG.chord || !bar.ch || !bar.ch.frets) return;
+      const w = pgTime(bar.b);
+      if (w < c.currentTime - 0.05) return;
+      const notes = bar.ch.frets.map((f, s) => (f >= 0 ? OPEN[s] + f : null)).filter((x) => x !== null);
+      notes.forEach((m, j) => pluckAt(m, Math.max(w, c.currentTime) + j * 0.018, Math.min(4, 4 * pgSpb()), { vol: 0.07 }));
+    });
+    // the guide notes (muted while listening, unless you use headphones)
+    const hearNotes = PG.sound && (!PG.listen || PG.phones);
+    for (; PG.sched < PG.ev.length && PG.ev[PG.sched].b < until; PG.sched++) {
+      const e = PG.ev[PG.sched];
+      if (e.rest || !hearNotes) continue;
+      const w = pgTime(e.b);
+      if (w < c.currentTime - 0.03) continue;
+      pluckAt(e.m, Math.max(w, c.currentTime), Math.min(2, Math.max(0.25, e.len * pgSpb() * 1.6)), { vol: e.acc ? 0.19 : 0.15 });
+    }
+    if (PG.listen && PG.mic) pgJudge(bNow);
+    // a round finished: speed up a little if you asked for it (and, when listening, only if it went well)
+    const done = PG.rounds.find((r) => !r.ended && bNow >= r.b1);
+    if (done) {
+      done.ended = true;
+      if (PG.ramp) {
+        const sc = PG.score, tot = sc.hit + sc.miss, good = !PG.listen || (tot && (sc.hit - (done.hit0 || 0)) / Math.max(1, tot - (done.tot0 || 0)) >= 0.85);
+        if (good && PG.bpm < 220) pgSetBpm(PG.bpm + (PG.listen ? 4 : 2), true);
+      }
+      const nx = PG.rounds.find((r) => !r.ended);
+      if (nx) { nx.hit0 = PG.score.hit; nx.tot0 = PG.score.hit + PG.score.miss; }
+    }
+  }
+  // a new tempo, keeping your place
+  function pgSetBpm(v, auto) {
+    const nv = Math.max(30, Math.min(220, Math.round(v)));
+    if (PG.on && ac) { const b = pgNow(); PG.bpm = nv; PG.t0 = ac.currentTime - b * pgSpb(); } else PG.bpm = nv;
+    pgSave();
+    const n = $('pgBpm'), r = $('pgBpmR');
+    if (n) n.value = PG.bpm;
+    if (r) r.value = PG.bpm;
+    if (auto) { const m = $('pgMsg'); if (m) m.textContent = 'Speeding up: ' + PG.bpm + ' BPM'; }
+  }
+  /* ----- listening (optional): which note you play, and whether it is the one on the neck, on time ----- */
+  async function pgListen(on) {
+    if (!on) {
+      if (PG.mic) { clearInterval(PG.mic.timer); try { PG.mic.stream.getTracks().forEach((t) => t.stop()); } catch (e) {} closeMic(PG.mic.c); PG.mic = null; }
+      return;
+    }
+    if (PG.mic) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { PG.listen = false; PG.msg = micMsg(null); renderPractice(); return; }
+    try {
+      const stream = await micStream();
+      const c = micTake();
+      if (!c) { stream.getTracks().forEach((t) => t.stop()); throw new Error('nocontext'); }
+      await micWake(c);
+      const src = c.createMediaStreamSource(stream), an = c.createAnalyser();
+      an.fftSize = 2048; src.connect(an); micPull(c, an);
+      const buf = new Float32Array(an.fftSize);
+      PG.mic = { c, stream, an, buf, timer: 0 };
+      PG.mic.timer = setInterval(() => {
+        if (!PG.mic || !ac) return;
+        an.getFloatTimeDomainData(buf);
+        let r;
+        try { r = tunerPitch(buf, c.sampleRate); } catch (e) { r = null; }
+        if (r && r.f > 0 && r.rms > 0.008 && r.clarity > 0.86) { const midi = Math.round(69 + 12 * Math.log2(r.f / 440)); PG.dets.push({ t: ac.currentTime - 0.03, m: midi }); }
+        const cut = ac.currentTime - 6;
+        while (PG.dets.length && PG.dets[0].t < cut) PG.dets.shift();
+      }, 25);
+    } catch (e) {
+      PG.listen = false;
+      PG.msg = micMsg(e, 'You can still practise along without it.');
+      renderPractice();
+    }
+  }
+  function pgJudge(bNow) {
+    const L = pgLv(), sc = PG.score, spb = pgSpb();
+    for (; PG.judged < PG.ev.length; PG.judged++) {
+      const e = PG.ev[PG.judged];
+      if (e.rest || e.call) continue;
+      const t0 = pgTime(e.b), t1 = t0 + Math.max(0.12, e.len * spb);
+      if (ac.currentTime < t1 + L.tol) break;
+      const ok = PG.dets.some((d) => d.t >= t0 - L.tol && d.t <= t1 && (d.m === e.m || (L.pcOk && d.m % 12 === e.m % 12)));
+      e.res = ok ? 'hit' : 'miss';
+      if (ok) { sc.hit++; sc.streak++; sc.best = Math.max(sc.best, sc.streak); } else { sc.miss++; sc.streak = 0; }
+    }
+    // your answer in the improvising game: how many notes, in the scale, and where you ended
+    const r = PG.rounds.find((x) => x.answer && !x.judged && bNow >= x.answer.b1 - 0.05);
+    if (r) {
+      r.judged = true;
+      const a = r.answer, t0 = pgTime(a.b0), t1 = pgTime(a.b1);
+      const ds = PG.dets.filter((d) => d.t >= t0 && d.t < t1);
+      const notes = [];
+      ds.forEach((d) => { const l = notes[notes.length - 1]; if (l && l.m === d.m && d.t - l.t1 < 0.08) { l.t1 = d.t; l.n++; } else notes.push({ m: d.m, t0: d.t, t1: d.t, n: 1 }); });
+      const real = notes.filter((n) => n.n >= 3);
+      const names = S.flats ? FLAT_NAMES : SHARP_NAMES;
+      if (!real.length) PG.msg = 'I did not hear an answer. Play something in the two empty bars: even two or three notes is an answer.';
+      else {
+        const inS = real.filter((n) => PG.sc.pcs.includes(n.m % 12)).length;
+        const last = real[real.length - 1], ch = a.chords[a.chords.length - 1];
+        const land = ch && ch.pcs.includes(last.m % 12);
+        PG.msg = `Your answer: ${real.length} note${real.length === 1 ? '' : 's'}, ${inS} in the scale (${Math.round(100 * inS / real.length)}%). ` + (land ? `You ended on ${names[last.m % 12]}, a note of ${ch.name}: it sounds finished. ` : ch ? `You ended on ${names[last.m % 12]}; ending on a note of ${ch.name} (${ch.pcs.map((p) => names[p]).join(', ')}) sounds more finished. ` : '') + (real.length > 14 ? 'Try fewer notes and leave some space.' : real.length < 3 ? 'Try a few more notes, or copy the rhythm of the call.' : 'Nice: a short answer with a shape.');
+        sc.notes += real.length;
+      }
+      const m = $('pgMsg'); if (m) m.textContent = PG.msg;
+    }
+  }
+  /* ----- drawing: the neck window, the notes coming up, the note now, and a tab strip that moves ----- */
+  function pgWindow(boxes) {
+    let lo = Math.min(...boxes.map((b) => b.lo)), hi = Math.max(...boxes.map((b) => b.hi));
+    lo = Math.max(0, lo - 1); hi = Math.min(MAX_FRET, hi + 1);
+    if (hi - lo < 6) { hi = Math.min(MAX_FRET, lo + 6); lo = Math.max(0, hi - 6); }
+    return { lo, hi };
+  }
+  function pgPaint() {
+    const svg = $('pgNeck');
+    if (!svg || !ac) return;
+    const bNow = pgNow(), L = pgLv();
+    // the count-in
+    const ci = $('pgCount');
+    if (ci) { const show = bNow < 0 && bNow > -4.2; ci.hidden = !show; if (show) ci.textContent = String(Math.ceil(-bNow)); }
+    let cur = -1;
+    for (let i = Math.max(0, PG.cur - 2); i < PG.ev.length; i++) { const e = PG.ev[i]; if (e.b > bNow) break; if (bNow < e.b + e.len) cur = i; }
+    const curEv = PG.ev[cur];
+    const round = PG.rounds.find((r) => bNow >= r.b0 && bNow < r.b1) || PG.rounds[0];
+    const key = round ? round.round + ':' + PG.level : '';
+    if (key !== PG.posKey && round) {
+      PG.posKey = key;
+      const w = pgWindow(round.boxes);
+      const x0 = w.lo <= 0 ? 0 : Math.max(0, fx(w.lo - 1) - 6), x1 = w.hi >= MAX_FRET ? VBW : fx(w.hi) + 8;
+      svg.setAttribute('viewBox', x0.toFixed(1) + ' 0 ' + (x1 - x0).toFixed(1) + ' ' + VBH);
+      svg.style.minWidth = Math.round((x1 - x0) * 0.6) + 'px';
+      // every note of the positions in this round, faint, so you see the shape
+      const seen = new Set();
+      let dots = '';
+      round.boxes.forEach((bx) => bx.notes.forEach((n) => { const k = n.s + ':' + n.f; if (seen.has(k)) return; seen.add(k); dots += `<circle cx="${dotX(n.f).toFixed(1)}" cy="${sy(n.s)}" r="7" class="pg-ghost${n.m % 12 === PG.sc.root ? ' root' : ''}"/>`; }));
+      svg.innerHTML = boardBase() + `<g>${dots}</g><g id="pgDots"></g>`;
+      PG.cur = -2;
+      const lab = $('pgLabel'); if (lab) lab.textContent = (curEv || PG.ev.find((e) => e.round === round.round) || {}).label || '';
+    }
+    if (cur !== PG.cur) {
+      PG.cur = cur;
+      const g = $('pgDots');
+      if (g) {
+        // the note now, the next few in order (they fade in one by one), and the last two fading out
+        const names = S.flats ? FLAT_NAMES : SHARP_NAMES;
+        let h = '';
+        const next = [];
+        for (let i = cur + 1; i < PG.ev.length && next.length < L.ahead; i++) if (!PG.ev[i].rest && PG.ev[i].b > bNow) next.push(PG.ev[i]);
+        for (let k = next.length - 1; k >= 0; k--) {
+          const e = next[k];
+          h += `<g class="pg-next" style="--k:${k}"><circle cx="${dotX(e.f).toFixed(1)}" cy="${sy(e.s)}" r="15" class="pg-nc"/><text x="${dotX(e.f).toFixed(1)}" y="${sy(e.s) + 4.5}" text-anchor="middle" font-size="12" font-weight="800" class="pg-nt">${L.names ? esc(names[e.m % 12]) : k + 1}</text></g>`;
+        }
+        for (let i = Math.max(0, cur - 2); i < cur; i++) { const e = PG.ev[i]; if (e.rest) continue; h += `<circle cx="${dotX(e.f).toFixed(1)}" cy="${sy(e.s)}" r="11" class="pg-trail${e.res ? ' ' + e.res : ''}"/>`; }
+        if (curEv && !curEv.rest) h += `<g class="pg-now${curEv.call ? ' call' : ''}"><circle cx="${dotX(curEv.f).toFixed(1)}" cy="${sy(curEv.s)}" r="24" class="pg-ring"/><circle cx="${dotX(curEv.f).toFixed(1)}" cy="${sy(curEv.s)}" r="16" class="pg-nowc"/><text x="${dotX(curEv.f).toFixed(1)}" y="${sy(curEv.s) + 5}" text-anchor="middle" font-size="14" font-weight="800" class="pg-nowt">${esc(names[curEv.m % 12])}</text></g>`;
+        // your turn (improvising): the chord's notes ringed, to aim at
+        if (curEv && curEv.your) {
+          const bar = PG.bars.filter((x) => x.b <= bNow).pop();
+          if (bar && bar.ch) curEv.box.notes.forEach((n) => { if (bar.ch.pcs.includes(n.m % 12)) h += `<circle cx="${dotX(n.f).toFixed(1)}" cy="${sy(n.s)}" r="13" class="pg-aim"/>`; });
+        }
+        g.innerHTML = h;
+      }
+      const nowT = $('pgNow'), nextT = $('pgNext');
+      const strName = ['low E', 'A', 'D', 'G', 'B', 'high E'];
+      if (nowT) nowT.textContent = curEv && !curEv.rest ? `${(S.flats ? FLAT_NAMES : SHARP_NAMES)[curEv.m % 12]} · ${strName[curEv.s]} string, fret ${curEv.f}` : curEv && curEv.your ? 'Your turn: answer it' : bNow < 0 ? 'Get ready…' : '–';
+      const nx = PG.ev.slice(cur + 1).find((e) => !e.rest);
+      if (nextT) nextT.textContent = nx ? `${(S.flats ? FLAT_NAMES : SHARP_NAMES)[nx.m % 12]} (${strName[nx.s]}, fret ${nx.f})` : '';
+      if (curEv) { const lab = $('pgLabel'); if (lab) lab.textContent = curEv.label; }
+      const bar = PG.bars.filter((x) => x.b <= Math.max(0, bNow)).pop();
+      const ct = $('pgChord'); if (ct) ct.textContent = bar && bar.ch ? bar.ch.name : '–';
+      const sc = PG.score, st = $('pgScore');
+      if (st && sc) st.textContent = PG.listen ? `${sc.hit} hit · ${sc.miss} missed · streak ${sc.streak} (best ${sc.best})` : `Round ${Math.max(1, (round ? round.round : 0) + 1)}`;
+    }
+    pgTab(bNow);
+  }
+  // the tab strip: the next bars of notes as tab, moving right to left past a "now" line
+  function pgTab(bNow) {
+    const svg = $('pgTab');
+    if (!svg) return;
+    const W = 1000, H = 120, now = 160, px = 70;   // 70 px per beat
+    const top = 18, gap = 18;
+    const key = Math.floor(bNow * 2);
+    if (svg.dataset.k !== String(key)) {
+      svg.dataset.k = String(key);
+      let g = '';
+      ['e', 'B', 'G', 'D', 'A', 'E'].forEach((n, r) => { g += `<line x1="0" x2="${W}" y1="${top + r * gap}" y2="${top + r * gap}" class="pg-tl"/>`; });
+      let mv = '';
+      const b0 = Math.floor(bNow) - 2, b1 = bNow + (W - now) / px + 1;
+      for (let bb = Math.ceil(b0); bb < b1; bb++) mv += `<line x1="${now + bb * px}" x2="${now + bb * px}" y1="${top}" y2="${top + 5 * gap}" class="${((bb % 4) + 4) % 4 === 0 ? 'pg-bar' : 'pg-beat'}"/>`;
+      PG.ev.forEach((e) => {
+        if (e.rest) { if (e.b + e.len > b0 && e.b < b1) mv += `<rect x="${now + e.b * px}" y="${top - 6}" width="${e.len * px}" height="${5 * gap + 12}" class="pg-your"/><text x="${now + e.b * px + 8}" y="${top + 2.5 * gap + 5}" class="pg-yt">your turn</text>`; return; }
+        if (e.b < b0 || e.b > b1) return;
+        const x = now + e.b * px, y = top + (5 - e.s) * gap;
+        mv += `<rect x="${x - 9}" y="${y - 8}" width="${Math.max(18, String(e.f).length * 10)}" height="16" rx="4" class="pg-tn${e.call ? ' call' : ''}${e.res ? ' ' + e.res : ''}"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" class="pg-tf">${e.f}</text>`;
+      });
+      ['e', 'B', 'G', 'D', 'A', 'E'].forEach((n, r) => { g += `<text x="4" y="${top + r * gap + 4}" class="pg-sn">${n}</text>`; });
+      svg.innerHTML = g + `<g id="pgMove">${mv}</g><line x1="${now}" x2="${now}" y1="4" y2="${H - 8}" class="pg-nowl"/>`;
+    }
+    const mvG = $('pgMove');
+    if (mvG) mvG.setAttribute('transform', `translate(${(-bNow * px).toFixed(1)} 0)`);
+  }
+  /* ----- the panel ----- */
+  function renderPractice() {
+    const box = $('pgBody');
+    if (!box) return;
+    const L = pgLv();
+    const sc = PG.on && PG.sc ? PG.sc : (() => { try { return pgScale(); } catch (e) { return null; } })();
+    const boardName = (() => { try { return (S.flats ? FLAT_NAMES : SHARP_NAMES)[S.key] + ' ' + current().entry.name; } catch (e) { return 'the scale on the fretboard'; } })();
+    const seg2 = (attr, list, cur) => `<div class="seg" role="group">${list.map(([v, l]) => `<button type="button" data-${attr}="${v}" aria-pressed="${String(cur) === String(v)}"${PG.on && attr !== 'pgsound' ? '' : ''}>${l}</button>`).join('')}</div>`;
+    const ck = (id, on, label, title) => `<label class="pg-ck" title="${esc(title || '')}"><input type="checkbox" id="${id}"${on ? ' checked' : ''}> ${label}</label>`;
+    box.innerHTML = `<div class="pg-set">`
+      + `<div class="pg-row"><span class="pg-lbl">Game</span>${seg2('pgmode', [['drill', 'Scale patterns'], ['improv', 'Improvise: call and response']], PG.mode)}</div>`
+      + `<div class="pg-row"><span class="pg-lbl">Level</span>${seg2('pglevel', Object.keys(PG_LEVELS).map((k) => [k, PG_LEVELS[k].name]), PG.level)}<small class="pg-desc">${esc(L.desc)}</small></div>`
+      + `<div class="pg-row"><span class="pg-lbl">Scale</span>${seg2('pgsrc', [['board', 'The one on the fretboard'], ['mix', 'Mix it up (a new one each round)']], PG.source)}<small class="pg-desc">${PG.source === 'board' ? esc(boardName) + ' <button type="button" class="tapbtn lssmall" data-page="scales">Pick another scale</button>' : 'Scales for this level, in different keys'}</small></div>`
+      + `<div class="pg-row"><span class="pg-lbl">Tempo</span><button type="button" class="ib" data-pgbpm="-5" aria-label="5 BPM slower">${ICON.minus}</button><input type="range" id="pgBpmR" min="30" max="220" value="${PG.bpm}" aria-label="Tempo"><button type="button" class="ib" data-pgbpm="5" aria-label="5 BPM faster">${ICON.plus}</button><input type="number" id="pgBpm" min="30" max="220" value="${PG.bpm}" aria-label="Tempo in BPM"><span>BPM</span>`
+      + `<label class="pg-sel"><span>Notes per beat</span><select id="pgPer">${[[0, 'Auto (' + L.per + ')'], [1, '1 (quarter notes)'], [2, '2 (eighths)'], [3, '3 (triplets)'], [4, '4 (sixteenths)']].map(([v, l]) => `<option value="${v}"${+PG.per === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`
+      + `<button type="button" class="tapbtn" data-pglvbpm>Level tempo (${L.bpm})</button></div>`
+      + `<div class="pg-row pg-cks">${ck('pgSound', PG.sound, 'Hear the notes')}${ck('pgClick', PG.click, 'Click')}${ck('pgChordCk', PG.chord, 'Backing chords')}${ck('pgRamp', PG.ramp, 'Speed up a little each round')}${ck('pgListenCk', PG.listen, 'Listen to me and score', 'Uses the microphone; nothing is recorded or sent anywhere')}${PG.listen ? ck('pgPhones', PG.phones, 'I use headphones (keep the guide notes on)') : ''}</div>`
+      + `</div>`
+      + `<div class="pg-stage">`
+      + `<div class="pg-top"><button type="button" class="tapbtn strong pg-go" data-pggo>${PG.on ? ICON.stopf + '<span>Stop</span>' : ICON.playf + '<span>Start</span>'}</button>`
+      + `<div class="pg-info"><b id="pgLabel">${esc(PG.on ? '' : sc ? sc.name + ' · ' + (PG.mode === 'drill' ? PG_PAT[L.pats[0]] : 'listen, then answer') : '')}</b><span>Now: <b id="pgNow">${PG.on ? '' : '–'}</b> · Next: <span id="pgNext"></span></span><span>Chord: <b id="pgChord">–</b> · <span id="pgScore"></span></span></div></div>`
+      + `<div class="pg-neckw"><div class="neck-scroll"><svg id="pgNeck" role="img" aria-label="Practice neck: the note to play now is the big one; the next ones are numbered"></svg></div><div class="pg-count" id="pgCount" hidden></div></div>`
+      + `<div class="pg-tabw"><svg id="pgTab" viewBox="0 0 1000 120" preserveAspectRatio="xMinYMid slice" role="img" aria-label="The notes coming up, as tab"></svg></div>`
+      + `<p class="pg-msg" id="pgMsg" role="status">${esc(PG.msg || (PG.mode === 'drill' ? (PG.on ? 'Play each note as it lights up; the numbered ones are coming next. The tab strip below shows the same notes as string and fret.' : 'Press Start: after a one-bar count-in, the notes light up in time. Play each one as it lights. The numbered ones are coming next.') : (PG.on ? 'Watch and listen to the two-bar idea, then answer it in the two empty bars. Aim for the ringed notes: they belong to the chord.' : 'Press Start: the site plays a two-bar idea (watch it light up), then leaves two bars for you to answer. Aim for the ringed notes: they belong to the chord.')))}</p>`
+      + `</div>`;
+    if (!PG.on) pgPreview(sc);
+  }
+  // before you start: the first round's positions, still
+  function pgPreview(sc) {
+    const svg = $('pgNeck');
+    if (!svg || !sc) return;
+    const all = pgPositions(sc.pcs);
+    if (!all.length) { svg.innerHTML = boardBase(); return; }
+    let start = 0, bd = Infinity;
+    all.forEach((p, i) => { const d = Math.abs(p.lo - 5) + ((OPEN[0] + p.lo) % 12 === sc.root ? -2 : 0); if (d < bd) { bd = d; start = i; } });
+    const count = Math.min(all.length, pgLv().positions);
+    const from = count >= all.length ? 0 : Math.max(0, Math.min(start, all.length - count));
+    const boxes = all.slice(from, from + count);
+    const w = pgWindow(boxes);
+    const x0 = w.lo <= 0 ? 0 : Math.max(0, fx(w.lo - 1) - 6), x1 = w.hi >= MAX_FRET ? VBW : fx(w.hi) + 8;
+    svg.setAttribute('viewBox', x0.toFixed(1) + ' 0 ' + (x1 - x0).toFixed(1) + ' ' + VBH);
+    svg.style.minWidth = Math.round((x1 - x0) * 0.6) + 'px';
+    const seen = new Set();
+    let dots = '';
+    const names = S.flats ? FLAT_NAMES : SHARP_NAMES;
+    boxes.forEach((bx) => bx.notes.forEach((n) => { const k = n.s + ':' + n.f; if (seen.has(k)) return; seen.add(k); dots += `<circle cx="${dotX(n.f).toFixed(1)}" cy="${sy(n.s)}" r="12" class="pg-pre${n.m % 12 === sc.root ? ' root' : ''}"/><text x="${dotX(n.f).toFixed(1)}" y="${sy(n.s) + 4}" text-anchor="middle" font-size="11" font-weight="700" class="pg-pret">${esc(names[n.m % 12])}</text>`; }));
+    svg.innerHTML = boardBase() + dots;
+    const t = $('pgTab'); if (t) { t.dataset.k = ''; t.innerHTML = ''; }
+  }
+  function pgClick(t) {
+    if (!t.closest || !t.closest('#pgPanel')) return false;
+    if (t.closest('[data-pggo]')) { if (PG.on) pgStop(); else pgStart(); return true; }
+    const restart = () => { if (PG.on) { pgStop(true); pgStart(); } else renderPractice(); };
+    const md = t.closest('[data-pgmode]'); if (md) { PG.mode = md.getAttribute('data-pgmode'); pgSave(); PG.msg = ''; restart(); return true; }
+    const lv = t.closest('[data-pglevel]'); if (lv) { PG.level = lv.getAttribute('data-pglevel'); if (!PG.on) PG.bpm = PG_LEVELS[PG.level].bpm; pgSave(); PG.msg = ''; restart(); return true; }
+    const sr = t.closest('[data-pgsrc]'); if (sr) { PG.source = sr.getAttribute('data-pgsrc'); pgSave(); restart(); return true; }
+    const bp = t.closest('[data-pgbpm]'); if (bp) { pgSetBpm(PG.bpm + +bp.getAttribute('data-pgbpm')); return true; }
+    if (t.closest('[data-pglvbpm]')) { pgSetBpm(pgLv().bpm); return true; }
+    return false;
+  }
+  document.addEventListener('change', (e) => {
+    const id = e.target && e.target.id;
+    if (!id || !/^pg/.test(id)) return;
+    if (id === 'pgBpm' || id === 'pgBpmR') pgSetBpm(+e.target.value);
+    else if (id === 'pgPer') { PG.per = +e.target.value; pgSave(); if (PG.on) { pgStop(true); pgStart(); } }
+    else if (id === 'pgSound') { PG.sound = e.target.checked; pgSave(); }
+    else if (id === 'pgClick') { PG.click = e.target.checked; pgSave(); }
+    else if (id === 'pgChordCk') { PG.chord = e.target.checked; pgSave(); }
+    else if (id === 'pgRamp') { PG.ramp = e.target.checked; pgSave(); }
+    else if (id === 'pgPhones') { PG.phones = e.target.checked; pgSave(); }
+    else if (id === 'pgListenCk') { PG.listen = e.target.checked; PG.msg = PG.listen ? (PG.phones ? 'Listening. Play along; the score counts each note you hit on time.' : 'Listening. The guide notes are muted so the microphone hears only you (tick “I use headphones” to keep them). The click and chords stay on.') : ''; if (PG.on) pgListen(PG.listen); renderPractice(); }
+  });
+  if (location.protocol === 'file:') window.__fbPg = { PG, judge: () => pgJudge(pgNow()), now: () => pgNow(), time: (b) => pgTime(b) };
+  document.addEventListener('input', (e) => { if (e.target && e.target.id === 'pgBpmR') { const n = $('pgBpm'); if (n) n.value = e.target.value; } });
+
   /* ==================== Song analyzer: upload a song or a video, then see, hear and fix its chords, melody, scales and theory ====================
      The sound never leaves the device: it is decoded by the browser and analysed by songJob (theory.js), a little at a time. */
   const AS = { name: '', kind: '', url: null, x: null, sr: 0, res: null, first: null, prev: null, busy: false, stage: '', prog: 0, err: '', mode: 'both', rate: 1, volO: 0.9, volT: 0.8, view: 'chords', sel: -1, changed: [], edits: [], typing: false, note: '', demo: false };
@@ -9487,7 +9961,6 @@
     $('pcShapes').innerHTML = shapeCards(ch, res.list, 'picker');
     if (sound) strumShape(res.best, ch.tones);
   }
-  const qsa = (el, sel) => (el && el.querySelectorAll ? Array.prototype.slice.call(el.querySelectorAll(sel)) : []);
   let searchHits = [];
   function renderSearch(text) {
     searchHits = chordSearch(text, S.flats);
@@ -10157,7 +10630,7 @@
     } },
     scalemap: { t: 'The scale map', tour: 'studio', b: '<p>Every chord in your backing gets its own list of scales that fit it, best first. The labels say why:</p><ul><li><b>In the key</b>: the notes of the song\u2019s key, played from the chord\u2019s root. Chord-scale theory gives each chord of a major key its mode: I Ionian, ii Dorian, iii Phrygian, IV Lydian, V Mixolydian, vi Aeolian, vii Locrian. You never leave the key, so it always works.</li><li><b>Easy</b>: pentatonic scales and other safe choices. Pentatonics have no half steps, so nothing rubs.</li><li><b>Blues</b>: minor pentatonic or blues scale over a dominant 7th: the minor 3rd against the chord\u2019s major 3rd is the blues sound, on purpose.</li><li><b>Borrowed</b>: the chord comes from the parallel key (for example F minor in C major), so its notes do too.</li><li><b>Leads on</b>: a chord that pulls to the next one (like E7 going to A minor) takes that chord\u2019s harmonic minor.</li><li><b>Colour</b> and <b>Tension</b>: other scales that hold the chord\u2019s notes with a different flavour, or with extra tension that wants to resolve.</li></ul><p><b>On the neck</b>: <b>big amber dots</b> are the notes of the chord playing, the safest notes to land on, and the <b>amber square</b> is its root. <b>Small blue dots</b> are the other scale notes: pass through them. A <b>green ring</b> marks a note of the next chord (aim for it at the change), and a <b>white dot</b> at a corner shows a finger of your chord shape. The key above the neck switches the green rings and white dots on and off. The lit box is one hand position; pick another, or <b>All positions</b> for every note of the scale. <b>View</b> switches between a close-up of your hand position and the <b>whole fretboard</b> (all 22 frets, with the notes outside your position faded). Hover over any dot to read what it is. While the Studio plays, the map follows the bar that is sounding, and <b>each melody note lights up on the neck as it sounds</b>; <b>Hear the scale</b> and <b>Hear block</b> light their notes one by one too.</p><p><b>Building blocks</b>: pieces of the position (string pairs, low or high strings, only the chord notes) or your own block of tapped notes. Add one at the cursor; the cursor moves on, so the next block joins on. Change scale when the chord changes, or keep one scale across several chords: the map shows which notes change.</p><p><b>Into the next chord</b> shows the notes both chords share, where the chord\u2019s 3rd and 7th move (often a half step), and adds a short run that lands on a note of the next chord right on the change.</p><p>Sources: Open Music Theory (chord-scale theory, modal mixture), Gary Burton for Berklee Online (jazz scales), Yamaha (pentatonics, Dorian), Premier Guitar (mixing major and minor pentatonics), Berklee Online (guide tones).</p>' },
     imrec: { t: 'Record your guitar', b: '<p>Play single notes into your microphone and they appear in the Studio as notes you can edit, just like recording a guitar into a DAW in MIDI.</p><ul><li>Click the chord ruler to put the cursor where you want to start, then press <b>Record guitar</b>. After the count-in, play.</li><li><b>While recording, hear</b>: a click (a short tick with no pitch, so it is never mistaken for a note), the backing (wear headphones, or the microphone hears the backing too), or nothing.</li><li>Each note snaps to the grid (8ths or 16ths), so small timing slips are tidied up. Recording stops at the end of the backing, or press Stop.</li><li>It hears one note at a time: chords and notes left ringing under the next one can confuse it. Mute the strings you are not playing.</li><li><b>Replace notes where I play</b> clears what was there before; untick it to add a layer. Undo removes the whole take.</li></ul><p>It needs the microphone: allow it when your browser asks. If it was blocked, the Studio tells you how to turn it back on.</p>' },
-    improv: { t: 'The Studio', tour: 'studio', b: '<p>A small <b>melody DAW</b> on top of a backing. <b>Use my progression</b> plays the chords from your Progression tab, in their key, tempo and strumming pattern, and the roll follows when you change them. Pick a key, a scale and a backing (your own progression, a 12-bar blues or a famous progression), then:</p><ul><li><b>Pencil</b>: click to add a note, click and drag to draw a long one. <b>Drag</b> a note to move it (up or down changes the pitch), drag its <b>right edge</b> to resize, <b>double-click</b> to delete, <b>Alt/Option-drag</b> to copy. The <b>Pointer</b> (or Shift-drag) draws a box to select several notes. Click the chord ruler to set where Play starts; drag in the velocity lane to make notes louder or softer.</li><li><b>Keys</b>: Delete removes the selection, arrows move it (Shift: by a bar or an octave), Ctrl/Cmd+C, X, V, D copy, cut, paste (at the cursor) and duplicate, Ctrl/Cmd+Z undo, Shift+Ctrl/Cmd+Z redo, Ctrl/Cmd+A selects all, Space plays, B switches pencil/pointer. Click a note name on the left to hear it.</li><li><b>Ideas</b>: pick one (Three up, Question, Answer, Approach note…) and tap where it should start. It is built from the scale you chose, and its last note lands on a chord tone if that box is ticked.</li><li><b>Tinted rows</b> are the notes of the chord playing at that moment: the strongest notes to land on. Amber is the chord\'s root.</li><li><b>Suggest a start</b> fills empty bars with a question and an answer to edit.</li></ul><p><b>Tracks</b>: each part of your song has its own tab above the roll. Add a <b>Melody</b>, a <b>Bass</b> line or <b>Chords</b>, switch tabs to edit one at a time, and they all play together. Faint notes in the roll are your other tracks. The speaker on a tab mutes it; each track has its own name, volume and undo. On a bass or chords tab, <b>Suggest</b> writes a starting bass line or chords for every empty bar.</p><p>The Studio plays at the <b>song tempo</b>, the same one as the Progression and the strumming patterns.</p><p>Play loops it with the backing. Your melody also appears on the neck and as tab (copy it), and you can save it. <b>Record guitar</b> plays your own guitar into the roll, and the <b>Scale map</b> below shows which scales fit each chord and lets you build the melody from pieces of them.</p><p><b>MIDI for your DAW</b> downloads the melody, the chords and a bass line as a MIDI file, with the tempo, key and chord names, so you can sketch an idea here and finish it in Ableton, Logic, FL Studio or any other DAW.</p>' },
+    improv: { t: 'The Studio', tour: 'studio', b: '<p>A small <b>melody DAW</b> on top of a backing. <b>Use my progression</b> plays the chords from your Chords page, in their key, tempo and strumming pattern, and the roll follows when you change them. Pick a key, a scale and a backing (your own progression, a 12-bar blues or a famous progression), then:</p><ul><li><b>Pencil</b>: click to add a note, click and drag to draw a long one. <b>Drag</b> a note to move it (up or down changes the pitch), drag its <b>right edge</b> to resize, <b>double-click</b> to delete, <b>Alt/Option-drag</b> to copy. The <b>Pointer</b> (or Shift-drag) draws a box to select several notes. Click the chord ruler to set where Play starts; drag in the velocity lane to make notes louder or softer.</li><li><b>Keys</b>: Delete removes the selection, arrows move it (Shift: by a bar or an octave), Ctrl/Cmd+C, X, V, D copy, cut, paste (at the cursor) and duplicate, Ctrl/Cmd+Z undo, Shift+Ctrl/Cmd+Z redo, Ctrl/Cmd+A selects all, Space plays, B switches pencil/pointer. Click a note name on the left to hear it.</li><li><b>Ideas</b>: pick one (Three up, Question, Answer, Approach note…) and tap where it should start. It is built from the scale you chose, and its last note lands on a chord tone if that box is ticked.</li><li><b>Tinted rows</b> are the notes of the chord playing at that moment: the strongest notes to land on. Amber is the chord\'s root.</li><li><b>Suggest a start</b> fills empty bars with a question and an answer to edit.</li></ul><p><b>Tracks</b>: each part of your song has its own tab above the roll. Add a <b>Melody</b>, a <b>Bass</b> line or <b>Chords</b>, switch tabs to edit one at a time, and they all play together. Faint notes in the roll are your other tracks. The speaker on a tab mutes it; each track has its own name, volume and undo. On a bass or chords tab, <b>Suggest</b> writes a starting bass line or chords for every empty bar.</p><p>The Studio plays at the <b>song tempo</b>, the same one as the Progression and the strumming patterns.</p><p>Play loops it with the backing. Your melody also appears on the neck and as tab (copy it), and you can save it. <b>Record guitar</b> plays your own guitar into the roll, and the <b>Scale map</b> below shows which scales fit each chord and lets you build the melody from pieces of them.</p><p><b>MIDI for your DAW</b> downloads the melody, the chords and a bass line as a MIDI file, with the tempo, key and chord names, so you can sketch an idea here and finish it in Ableton, Logic, FL Studio or any other DAW.</p>' },
     tuner: { t: 'Guitar tuner', tour: 'listen', b: '<p>Press <b>Start tuner</b>, then play <b>one string at a time</b>, open (no fingers), and let it ring. The tuner finds which string it is and shows how far off it is.</p><ul><li>Needle <b>left</b> (♭): the string is too low. <b>Tighten</b> it (tune up) slowly.</li><li>Needle <b>right</b> (♯): too high. <b>Loosen</b> it a little, then come back up to the note (tuning up to a note holds better).</li><li><b>Green in the middle</b>: in tune. The string gets a ✓.</li></ul><p><b>Cents</b>: 100 cents is one fret, so 5 cents is a tiny nudge of the tuning peg.</p><p>Pick another <b>tuning</b> (Drop D, Open G, DADGAD…) from the list. Tap a string to lock the tuner to it, useful when a string is far off. <b>Hear the note</b> plays the note to tune to. The A = 440 setting is the standard reference; change it only to match a piano or a recording tuned differently.</p>' },
     trace: { t: 'What you played, on the neck', b: '<p>While the <b>Scale listener</b> is on, every note it hears is put on this fretboard. A guitar has the same note in several places, so the site picks the place closest to where your hand has been.</p><p><b>Played a wrong note?</b> With <b>Tap a dot to: Remove it</b>, tap it and it is taken out, and the scale is worked out again without it (<b>Undo</b> puts it back). Switch to <b>Move it</b> to put a note on the string you really used.</p><p><b>Show on the Fretboard</b> (or <b>Show my pattern</b> next to a scale) opens the Fretboard page on that scale, at the pattern where you played, with your notes ringed in green.</p><p>Bigger dots are notes you played more often. The amber dot is the <b>home note</b> of the scale you compare with, faint dots are the notes of that scale you have not played yet, and a red dashed ring marks a note that is <b>not in that scale</b>.</p><p>Choose another scale under <b>Compare with</b> to check it against what you played. When every dot fits and nothing is ringed red, that is your scale. It is all saved on this device until you press Clear.</p>' },
     scalelisten: { t: 'Scale listener', tour: 'listen', b: '<p>Play a scale, a riff or a melody one note at a time. The listener hears each note, keeps count of which of the 12 notes you used, and lists the scales that contain them, best first.</p><p>The same notes can make different scales (C major and A minor share every note). What decides it is the <b>home note</b>, so start and end on the note that sounds like home.</p><p>Tap <b>Show on fretboard</b> to see the scale on the neck. Live listening needs the microphone (allow it when your browser asks); you can also upload a clip.</p>' },
@@ -10276,7 +10749,7 @@
   const TOURS = {
     welcome: [
       { t: 'Welcome!', b: 'This site helps you see music theory on the guitar: scales, chords, keys and progressions on a real fretboard you can hear, plus a tuner, listeners that hear your guitar, and a studio to write and record melodies. This tour takes about a minute. You can skip it any time.' },
-      { sel: '.tabs', tab: 'fretboard', t: 'Seven areas', b: '<b>Fretboard</b>: scales, arpeggios and chord shapes on the neck. <b>Keys and chords</b>: the circle of fifths and the chords of a key. <b>Progression</b>: build and play chord progressions. <b>Listen</b>: tuner, chord listener and scale listener. <b>Studio</b>: write or record a melody over your chords. <b>Lessons</b>: music theory and improvising, with examples you can hear. <b>Analyze</b>: open a song or a video to see and hear its chords, melody and theory. The Layout switch puts everything on one page.' },
+      { sel: '.tabs', tab: 'fretboard', t: 'Four areas', b: '<b>Explore</b>: scales, arpeggios and chord shapes on the neck, and the keys and chords of the circle of fifths. <b>Learn &amp; practise</b>: lessons in theory and improvising, and a practice game. <b>Create</b>: build chord progressions, write or record a melody, or let the improviser write one. <b>Listen</b>: tuner, the chord and scale listeners, and the song analyzer. Each area has a few pages: tap their names under the areas, use the arrows, or swipe sideways. The Layout switch puts everything on one page.' },
       { sel: '#keys', tab: 'fretboard', t: 'Pick a key', b: 'The key is the home note. Everything on the neck starts from it.' },
       { sel: '.lib', tab: 'fretboard', t: 'Pick what to see', b: 'Scales, modes, arpeggios and chord voicings. The neck shows only the one you choose.' },
       { sel: '#boardPanel', tab: 'fretboard', t: 'The fretboard', b: 'Amber dots are the root, blue dots are the other notes. Tap any dot to hear it, or press <b>Play</b> to hear the whole thing light up. The small circle of fifths beside it shows the key and where to go next.' },
@@ -10285,7 +10758,7 @@
       { sel: 'details[data-sec="common"]', tab: 'progression', t: 'Start from a classic', b: 'Common progressions like the <b>2–5–1</b>, the pop anthem, the 12-bar blues and J-pop, C-pop and K-pop favourites, ready in your key. Hear them, then add one with a tap.' },
       { sel: 'details[data-sec="chords"]', tab: 'progression', t: 'Your progression', b: 'Your chords in order. Drag to reorder, change the shape or the number of beats, or tap a chord to hear it.' },
       { sel: '#progPlay', tab: 'progression', t: 'Play it', b: 'Plays your progression on a loop with the strumming pattern you choose.' },
-      { sel: '#tunerPanel', tab: 'listen', t: 'Tune up and listen', b: 'The <b>Listen</b> tab tunes your guitar, names the chords you strum and works out the scale of what you play. It needs a microphone, so it works on your own hosted site.' },
+      { sel: '#tunerPanel', tab: 'listen', t: 'Tune up and listen', b: 'The <b>Listen</b> area tunes your guitar, names the chords you strum, works out the scale of what you play and analyzes whole songs. It needs a microphone, so it works on your own hosted site.' },
       { sel: '#imPanel', tab: 'improv', t: 'Make a melody in the Studio', b: 'A small DAW over your progression: draw notes, snap in pieces of scales, or record your guitar. The <b>Scale map</b> below it shows what to play over each chord.' },
       { sel: '#guideBtn', t: 'Help is always here', b: 'Open the Guide for a tour of each part. Look for the <b>i</b> buttons too: they explain each part and the theory behind it.' },
     ],
@@ -10483,6 +10956,7 @@
     while (i >= 0 && i < steps.length) {
       const s = steps[i];
       if (s.tab && LAYOUT === 'tabs' && TAB !== s.tab) setTab(s.tab);
+      if (s.sel) { try { revealPage(document.querySelector(s.sel)); } catch (e) {} }
       if (s.sel) { const el = document.querySelector(s.sel); const d = el && el.closest ? el.closest('details') : null; if (d && !d.open) d.open = true; }
       if (!s.sel || visibleEl(s.sel)) break;
       i += dir || 1;
@@ -10734,6 +11208,7 @@
     if (cpg) { cpGenre = cpg.getAttribute('data-cpg'); try { localStorage.setItem('fretboard-cp-genre', cpGenre); } catch (e) { /* ignore */ } renderCommon(); return; }
     const cpb = t.closest('[data-cpact]');
     if (cpb) { cpAction(cpb.getAttribute('data-cp'), cpb.getAttribute('data-cpact')); return; }
+    if (pageClick(t)) return;
     const go = t.closest('[data-go]');
     if (go) { setTab(go.getAttribute('data-go')); return; }
     const lay = t.closest('[data-layout]');
@@ -10765,6 +11240,7 @@
     const plv = t.closest('[data-proglevel]');
     if (plv) { progLevel(plv.getAttribute('data-proglevel')); return; }
     if (anClick(t)) return;
+    if (pgClick(t)) return;
     if (lessonClick(t)) return;
     if (aiClick(t)) return;
     if (imClick(t, e)) return;
@@ -11107,9 +11583,6 @@
   })();
   /* tabs: Fretboard, Keys and chords, Progression, Listen (the link remembers which one: #fretboard, #keys, #progression, #listen) */
   const TABS = ['fretboard', 'keys', 'progression', 'listen', 'improv', 'lessons', 'analyze'];
-  // the Studio tab is 'improv' inside the code; its address is #studio (old #improv links still open it)
-  const tabHash = (t) => '#' + (t === 'improv' ? 'studio' : t);
-  const hashTab = (h) => (h === 'studio' ? 'improv' : h);
   let TAB = 'fretboard';
   let LAYOUT = root && root.classList && root.classList.contains('alltabs') ? 'one' : 'tabs';
   try { const l = localStorage.getItem('fretboard-layout'); if (l === 'one' || l === 'tabs') LAYOUT = l; } catch (e) {}
@@ -11125,29 +11598,87 @@
     syncDock();
     try { pinPaint(lastVM); } catch (e) {}
   }
-  const TAB_TARGET = { fretboard: 'boardPanel', keys: 'keyPanel', progression: 'progPanel', listen: 'tunerPanel', improv: 'imPanel', lessons: 'lsnPanel', analyze: 'anPanel' };
-  const TAB_LEAD = {
-    fretboard: 'Pick a key and a pattern. The neck shows only that pattern, with every position from the nut to the 22nd fret.',
-    keys: 'Explore a key: the circle of fifths, the chords that belong to it, and where each chord likes to go next.',
-    progression: 'Build a chord progression, choose its tempo and strumming, and play it on a loop.',
-    listen: 'Tune your guitar, and let the site hear the chords and scales you play.',
-    improv: 'Write or record a melody over your chords, with the scales that fit each one.',
-    lessons: 'Music theory from the first note, then how to improvise. Every lesson plays its example on the neck.',
-    analyze: 'Open a song or a video: see and hear its chords, melody, scales and theory, and fix anything that is off.',
+  /* Four areas (Explore, Learn & practise, Create, Listen), each with pages you swipe between, like GarageBand's instruments.
+     Every page lives in one of the seven tabs above (TAB), so the rest of the code keeps using TAB; PAGE says which part of it shows.
+     Old links still work: #fretboard, #keys, #progression, #studio (and #improv), #listen, #lessons, #analyze. */
+  const PAGES = {
+    scales: { tab: 'fretboard', area: 'explore', name: 'Scales on the neck', short: 'Scales',  hash: 'fretboard', lead: 'Pick a key and a pattern. The neck shows only that pattern, with every position from the nut to the 22nd fret.' },
+    keys: { tab: 'keys', area: 'explore', name: 'Keys and chords', hash: 'keys', lead: 'Explore a key: the circle of fifths, the chords that belong to it, and where each chord likes to go next.' },
+    lessons: { tab: 'lessons', area: 'learn', name: 'Lessons', hash: 'lessons', lead: 'Music theory from the first note, then how to improvise. Every lesson plays its example on the neck.' },
+    practice: { tab: 'fretboard', area: 'learn', name: 'Practice game', short: 'Practice',  hash: 'practice', lead: 'Play along as the notes light up in time, or answer the site’s phrases to practise improvising.' },
+    chords: { tab: 'progression', area: 'create', name: 'Chords', hash: 'progression', lead: 'Build a chord progression, choose its tempo and strumming, and play it on a loop.' },
+    melody: { tab: 'improv', area: 'create', name: 'Melody', hash: 'studio', lead: 'The Studio: write or record a melody over your chords, with the scales that fit each one.' },
+    improviser: { tab: 'improv', area: 'create', name: 'Improviser', hash: 'improviser', lead: 'Describe an idea in your own words. The improviser writes it over your chords and explains every bar.' },
+    tuner: { tab: 'listen', area: 'listen', name: 'Tuner', hash: 'tuner', lead: 'Tune your guitar: play one string at a time and bring the needle to the middle.' },
+    hear: { tab: 'listen', area: 'listen', name: 'Hear my playing', short: 'My playing',  hash: 'hear', lead: 'Play your guitar: the site names the chords you strum and works out the scale of what you play.' },
+    analyze: { tab: 'analyze', area: 'listen', name: 'Analyze a song', short: 'Analyze',  hash: 'analyze', lead: 'Open a song or a video: see and hear its chords, melody, scales and theory, and fix anything that is off.' },
   };
-  function tabLead(t) { try { const ld = $('tabLead'); if (ld) ld.textContent = LAYOUT === 'one' ? 'Scales, chords, keys and progressions on a real fretboard you can hear, plus a tuner, listeners and a studio.' : TAB_LEAD[t] || TAB_LEAD.fretboard; } catch (e) {} }
-  function setTab(t) {
+  const AREAS = [
+    { id: 'explore', pages: ['scales', 'keys'] },
+    { id: 'learn', pages: ['lessons', 'practice'] },
+    { id: 'create', pages: ['chords', 'melody', 'improviser'] },
+    { id: 'listen', pages: ['tuner', 'hear', 'analyze'] },
+  ];
+  const PAGE_ORDER = AREAS.reduce((a, x) => a.concat(x.pages), []);
+  const TAB_PAGE = { fretboard: 'scales', keys: 'keys', progression: 'chords', listen: 'tuner', improv: 'melody', lessons: 'lessons', analyze: 'analyze' };
+  const HASH_ALIAS = { fretboard: 'scales', progression: 'chords', studio: 'melody', improv: 'melody', listen: 'tuner' };
+  const hashPage = (h) => HASH_ALIAS[h] || (PAGES[h] ? h : null);
+  const pageHash = (p) => '#' + (PAGES[p] || PAGES.scales).hash;
+  let PAGE = 'scales';
+  const tabHash = (t) => pageHash(t === TAB ? PAGE : TAB_PAGE[t]);
+  const areaOf = (p) => AREAS.find((a) => a.id === (PAGES[p] || PAGES.scales).area);
+  const PAGE_SEL = { scales: '#boardPanel', practice: '#pgPanel', melody: '#imPanel', improviser: '.imaiwrap', tuner: '#tunerPanel', hear: '#listenPanel' };
+  const TAB_TARGET = { fretboard: 'boardPanel', keys: 'keyPanel', progression: 'progPanel', listen: 'tunerPanel', improv: 'imPanel', lessons: 'lsnPanel', analyze: 'anPanel' };
+  const ARR = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const touchy = () => { try { return !!(window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches); } catch (e) { return false; } };
+  function renderPageBar() {
+    const ar = areaOf(PAGE);
+    qsa(document, 'button[data-area]').forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-area') === ar.id)));
+    const bar = $('pageBar');
+    if (!bar) return;
+    const i = ar.pages.indexOf(PAGE), nm = (p) => esc(PAGES[p].name);
+    const arrow = (d) => { const to = ar.pages[i + d]; return `<button type="button" class="pgarr" data-pagestep="${d}" aria-label="${d < 0 ? 'Previous' : 'Next'} page${to ? ': ' + nm(to) : ''}"${to ? '' : ' disabled'}>${ARR(d)}</button>`; };
+    bar.innerHTML = arrow(-1) + `<div class="pgpills" role="tablist" aria-label="Pages">${ar.pages.map((p) => `<button type="button" role="tab" class="pgpill" data-page="${p}" aria-selected="${p === PAGE}"><i aria-hidden="true"></i>${PAGES[p].short ? `<span class="pgfull">${nm(p)}</span><span class="pgshort">${esc(PAGES[p].short)}</span>` : nm(p)}</button>`).join('')}</div>` + arrow(1);
+    const on = bar.querySelector('[aria-selected="true"]');
+    try { if (on && on.scrollIntoView && on.parentNode.scrollWidth > on.parentNode.clientWidth) on.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+    const hint = $('swipeHint');
+    let swiped = false;
+    try { swiped = localStorage.getItem('fretboard-swiped') === '1'; } catch (e) {}
+    if (hint) hint.hidden = swiped || !touchy();
+  }
+  function tabLead() { try { const ld = $('tabLead'); if (ld) ld.textContent = LAYOUT === 'one' ? 'Scales, chords, keys and progressions on a real fretboard you can hear, plus lessons, a practice game, a tuner, listeners, a studio and a song analyzer.' : (PAGES[PAGE] || PAGES.scales).lead; } catch (e) {} }
+  // the new page slides in from the side it came from
+  function pageSlide(from, to) {
+    if (calmMotion() || !from || from === to) return;
+    const lay = document.querySelector && document.querySelector('.layout');
+    if (!lay || !lay.classList) return;
+    lay.classList.remove('page-in-r', 'page-in-l');
+    void lay.offsetWidth;
+    lay.classList.add(PAGE_ORDER.indexOf(to) > PAGE_ORDER.indexOf(from) ? 'page-in-r' : 'page-in-l');
+    setTimeout(() => lay.classList.remove('page-in-r', 'page-in-l'), 320);
+  }
+  let pageReady = false;
+  function setTab(t, pg) {
+    if (pg && PAGES[pg]) t = PAGES[pg].tab;
     if (TABS.indexOf(t) < 0) t = 'fretboard';
+    if (!pg || !PAGES[pg] || PAGES[pg].tab !== t) pg = PAGES[PAGE] && PAGES[PAGE].tab === t ? PAGE : TAB_PAGE[t];
+    const before = PAGE;
+    PAGE = pg;
+    try { localStorage.setItem('fretboard-page', PAGE); localStorage.setItem('fretboard-area-' + PAGES[PAGE].area, PAGE); } catch (e) {}
     try { if (t !== 'lessons' && LAYOUT === 'tabs') ldStop(); } catch (e) {}
-    tabLead(t);
+    tabLead();
     if (t === 'improv') { try { renderImprov(); } catch (e) {} }
+    if (PAGE === 'improviser') { const d = document.querySelector && document.querySelector('.imaiwrap'); if (d && !d.open) d.open = true; }
     if (t !== 'analyze' && LAYOUT === 'tabs') { try { anPause(); } catch (e) {} }
+    if (PAGE !== 'practice' && LAYOUT === 'tabs') { try { pgStop(); } catch (e) {} }
+    renderPageBar();
+    const app = $('app');
     if (LAYOUT === 'one') {
       TAB = t;
-      qsa(document, '[data-go]').forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-go') === t)));
+      if (app && app.setAttribute) app.setAttribute('data-page', PAGE);
       try { localStorage.setItem('fretboard-tab', t); } catch (e) {}
-      try { if (mayWriteHash() && location.hash !== tabHash(t)) history.replaceState(null, '', tabHash(t)); } catch (e) {}
-      const el = $(TAB_TARGET[t]);
+      try { if (mayWriteHash() && location.hash !== pageHash(PAGE)) history.replaceState(null, '', pageHash(PAGE)); } catch (e) {}
+      const el = (PAGE_SEL[PAGE] && document.querySelector(PAGE_SEL[PAGE])) || $(TAB_TARGET[t]);
       const nav = document.querySelector && document.querySelector('.tabs');
       if (el && el.getBoundingClientRect && window.scrollTo) {
         wantJump = true;
@@ -11157,22 +11688,84 @@
       syncDock();
       return;
     }
-    const changed = t !== TAB;
+    const changed = t !== TAB, moved = PAGE !== before;
     TAB = t;
-    const app = $('app');
-    if (app && app.setAttribute) app.setAttribute('data-tab', t);
-    qsa(document, '[data-go]').forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-go') === t)));
+    if (app && app.setAttribute) { app.setAttribute('data-tab', t); app.setAttribute('data-page', PAGE); }
     try { localStorage.setItem('fretboard-tab', t); } catch (e) {}
-    try { if (mayWriteHash() && location.hash !== tabHash(t)) history.replaceState(null, '', tabHash(t)); } catch (e) {}
-    if (changed) {
-      maybeLearnTour(t);
+    try { if (mayWriteHash() && location.hash !== pageHash(PAGE)) history.replaceState(null, '', pageHash(PAGE)); } catch (e) {}
+    if (changed) maybeLearnTour(t);
+    if (moved) {
+      if (pageReady) pageSlide(before, PAGE);
       wantJump = true;
       const nav = document.querySelector && document.querySelector('.tabs');
       if (nav && window.scrollTo && nav.getBoundingClientRect().top < 0) window.scrollTo(0, window.scrollY + nav.getBoundingClientRect().top - 2);
     }
+    pageReady = true;
     syncDock();
   }
-  if (window.addEventListener) window.addEventListener('hashchange', () => { const raw = (location.hash || '').slice(1); if (raw === 'home') { if (!HERO.on) showHero(true); return; } const h = hashTab(raw); if (TABS.indexOf(h) >= 0) { if (HERO.on) showHero(false); setTab(h); } });
+  function setPage(p) { if (PAGES[p]) setTab(PAGES[p].tab, p); }
+  function stepPage(d) {
+    const ar = areaOf(PAGE), to = ar.pages[ar.pages.indexOf(PAGE) + d];
+    if (to) setPage(to);
+    return !!to;
+  }
+  function goArea(id) {
+    const ar = AREAS.find((a) => a.id === id);
+    if (!ar) return;
+    let p = ar.pages[0];
+    if (LAYOUT === 'tabs') { try { const last = localStorage.getItem('fretboard-area-' + id); if (ar.pages.indexOf(last) >= 0) p = last; } catch (e) {} }
+    setPage(p);
+  }
+  // a part of the page that sits on another page of the same area: open that page first
+  function revealPage(el) {
+    if (!el || !el.closest || LAYOUT !== 'tabs') return;
+    const host = el.closest('[data-page-of]');
+    if (!host) return;
+    const list = host.getAttribute('data-page-of').split(/\s+/);
+    if (list.indexOf(PAGE) < 0 && PAGES[list[0]]) setPage(list[0]);
+  }
+  function pageClick(t) {
+    const ar = t.closest('button[data-area]');
+    if (ar) { goArea(ar.getAttribute('data-area')); return true; }
+    const st = t.closest('[data-pagestep]');
+    if (st) { if (!st.disabled) stepPage(+st.getAttribute('data-pagestep')); return true; }
+    const pb = t.closest('button[data-page]');
+    if (pb) { setPage(pb.getAttribute('data-page')); return true; }
+    return false;
+  }
+  // swipe sideways anywhere on the page for the next or previous page of the area (not on the neck, sliders or anything that scrolls sideways)
+  const SW = { on: false, x: 0, y: 0, t: 0 };
+  function swipeStartOk(el) {
+    for (let n = el; n && n !== document.body && n.nodeType === 1; n = n.parentNode) {
+      if (n.matches && n.matches('input, select, textarea, [contenteditable="true"], svg, canvas, .neck-scroll, .imroll, .noswipe, .guide-panel, #tourCard, #hero')) return false;
+      if (n.scrollWidth > n.clientWidth + 4) {
+        let ox = '';
+        try { ox = getComputedStyle(n).overflowX; } catch (e) {}
+        if (ox === 'auto' || ox === 'scroll') return false;
+      }
+    }
+    return true;
+  }
+  document.addEventListener('touchstart', (e) => {
+    SW.on = false;
+    if (LAYOUT !== 'tabs' || HERO.on || TOUR.name || !e.touches || e.touches.length !== 1) return;
+    const tg = e.target;
+    if (!tg || !tg.closest || !tg.closest('.layout, #pageBar, #swipeHint')) return;
+    if (!swipeStartOk(tg)) return;
+    SW.on = true; SW.x = e.touches[0].clientX; SW.y = e.touches[0].clientY; SW.t = Date.now();
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => { if (SW.on && e.touches && e.touches.length > 1) SW.on = false; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!SW.on) return;
+    SW.on = false;
+    const tch = e.changedTouches && e.changedTouches[0];
+    if (!tch) return;
+    const dx = tch.clientX - SW.x, dy = tch.clientY - SW.y, dt = Date.now() - SW.t;
+    if (dt > 800 || Math.abs(dx) < 70 || Math.abs(dx) < 1.8 * Math.abs(dy)) return;
+    try { const sel = window.getSelection && String(window.getSelection()); if (sel) return; } catch (err) {}
+    if (stepPage(dx < 0 ? 1 : -1)) { try { localStorage.setItem('fretboard-swiped', '1'); } catch (err) {} const h = $('swipeHint'); if (h) h.hidden = true; }
+  }, { passive: true });
+  if (window.addEventListener) window.addEventListener('hashchange', () => { const raw = (location.hash || '').slice(1); if (raw === 'home') { if (!HERO.on) showHero(true); return; } const p = hashPage(raw); if (p) { if (HERO.on) showHero(false); setPage(p); } });
   // folded sections stay folded next time
   try {
     const open = JSON.parse(localStorage.getItem('fretboard-secs') || '{}');
@@ -11197,18 +11790,20 @@
   renderLib();
   initLib();
   try { pwDefault(); edDefault(); } catch (e) {}
-  let startTab = 'fretboard';
+  let startPage = 'scales';
   try {
-    const h = hashTab((location.hash || '').slice(1));
-    startTab = TABS.indexOf(h) >= 0 ? h : localStorage.getItem('fretboard-tab') || 'fretboard';
+    const h = hashPage((location.hash || '').slice(1));
+    const saved = localStorage.getItem('fretboard-page');
+    startPage = h || (PAGES[saved] ? saved : TAB_PAGE[localStorage.getItem('fretboard-tab')] || 'scales');
   } catch (e) {}
+  const startTab = PAGES[startPage].tab;
   // a shared idea in the address (read here, once everything it needs is set up)
   try { const m = /[?&]idea=([^&#]+)/.exec(location.search || ''); if (m) IDEA = ideaUnpack(m[1]); } catch (e) { IDEA = null; }
   try { renderIdeaBar(); } catch (e) {}
   syncLearn();
   setLayout(LAYOUT);
-  if (LAYOUT === 'tabs') setTab(startTab);
-  else { TAB = startTab; qsa(document, '[data-go]').forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-go') === TAB))); }
+  if (LAYOUT === 'tabs') setTab(startTab, startPage);
+  else { TAB = startTab; PAGE = startPage; renderPageBar(); tabLead(); }
   // the welcome page opens whenever the site is opened at its plain address (not a link to a tab or a shared idea), unless the visitor turned it off
   let heroAtStart = true;
   try { heroAtStart = localStorage.getItem('fretboard-hero-skip') !== '1'; } catch (e) {}
