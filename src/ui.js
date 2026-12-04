@@ -7509,10 +7509,21 @@
       const x0 = w.lo <= 0 ? 0 : Math.max(0, fx(w.lo - 1) - 6), x1 = w.hi >= MAX_FRET ? VBW : fx(w.hi) + 8;
       svg.setAttribute('viewBox', x0.toFixed(1) + ' 0 ' + (x1 - x0).toFixed(1) + ' ' + VBH);
       svg.style.minWidth = Math.round((x1 - x0) * 0.6) + 'px';
-      // every note of the positions in this round, faint, so you see the shape
-      const seen = new Set();
+      // on a small screen the neck is drawn small: make the dots and names bigger so they stay readable
+      let shown = 0;
+      try { shown = svg.getBoundingClientRect().width; } catch (e) {}
+      PG.z = shown ? Math.min(1.4, Math.max(1, 0.8 / (shown / (x1 - x0)))) : 1;
+      // every note of the scale in view, with its name, so you always see the whole scale; the notes of this round's positions a little brighter
+      const inBox = new Set();
+      round.boxes.forEach((bx) => bx.notes.forEach((n) => inBox.add(n.s + ':' + n.f)));
+      const gNames = S.flats ? FLAT_NAMES : SHARP_NAMES;
       let dots = '';
-      round.boxes.forEach((bx) => bx.notes.forEach((n) => { const k = n.s + ':' + n.f; if (seen.has(k)) return; seen.add(k); dots += `<circle cx="${dotX(n.f).toFixed(1)}" cy="${sy(n.s)}" r="7" class="pg-ghost${n.m % 12 === PG.sc.root ? ' root' : ''}"/>`; }));
+      for (let s0 = 0; s0 < 6; s0++) for (let f = w.lo; f <= w.hi; f++) {
+        const m = OPEN[s0] + f;
+        if (!PG.sc.pcs.includes(m % 12)) continue;
+        const x = dotX(f).toFixed(1), y = sy(s0);
+        dots += `<g class="pg-ghost${m % 12 === PG.sc.root ? ' root' : ''}${inBox.has(s0 + ':' + f) ? '' : ' out'}" transform="translate(${x} ${y}) scale(${(PG.z || 1).toFixed(2)})"><circle r="10"/><text y="3.2" text-anchor="middle">${esc(gNames[m % 12])}</text></g>`;
+      }
       svg.innerHTML = boardBase() + `<g>${dots}</g><g id="pgDots"></g>`;
       PG.cur = -2;
       const lab = $('pgLabel'); if (lab) lab.textContent = (curEv || PG.ev.find((e) => e.round === round.round) || {}).label || '';
@@ -7525,13 +7536,17 @@
         const names = S.flats ? FLAT_NAMES : SHARP_NAMES;
         let h = '';
         const next = [];
-        for (let i = cur + 1; i < PG.ev.length && next.length < L.ahead; i++) if (!PG.ev[i].rest && PG.ev[i].b > bNow) next.push(PG.ev[i]);
+        for (let i = cur + 1; i < PG.ev.length && next.length < Math.min(3, L.ahead); i++) if (!PG.ev[i].rest && PG.ev[i].b > bNow) next.push(PG.ev[i]);
+        const P = (e) => [+dotX(e.f).toFixed(1), sy(e.s)];
+        const z = (PG.z || 1).toFixed(2);
+        // the last two notes, fading out
+        for (let i = Math.max(0, cur - 2); i < cur; i++) { const e = PG.ev[i]; if (e.rest) continue; h += `<circle cx="${dotX(e.f).toFixed(1)}" cy="${sy(e.s)}" r="${(9 * z).toFixed(1)}" class="pg-trail${e.res ? ' ' + e.res : ''}"/>`; }
+        // the next 2 or 3 notes: a soft highlight, fainter the further ahead (the furthest drawn first, so the nearest sits on top)
         for (let k = next.length - 1; k >= 0; k--) {
-          const e = next[k];
-          h += `<g class="pg-next" style="--k:${k}"><circle cx="${dotX(e.f).toFixed(1)}" cy="${sy(e.s)}" r="15" class="pg-nc"/><text x="${dotX(e.f).toFixed(1)}" y="${sy(e.s) + 4.5}" text-anchor="middle" font-size="12" font-weight="800" class="pg-nt">${L.names ? esc(names[e.m % 12]) : k + 1}</text></g>`;
+          const e = next[k], [x, y] = P(e);
+          h += `<g transform="translate(${x} ${y}) scale(${z})"><g class="pg-next${k === next.length - 1 && next.length > 1 ? ' new' : ''}" style="--k:${k}"><circle r="${k === 0 ? 15 : 13}" class="pg-nc"/>${L.names ? `<text y="4" text-anchor="middle" font-size="11" font-weight="800" class="pg-nt">${esc(names[e.m % 12])}</text>` : ''}</g></g>`;
         }
-        for (let i = Math.max(0, cur - 2); i < cur; i++) { const e = PG.ev[i]; if (e.rest) continue; h += `<circle cx="${dotX(e.f).toFixed(1)}" cy="${sy(e.s)}" r="11" class="pg-trail${e.res ? ' ' + e.res : ''}"/>`; }
-        if (curEv && !curEv.rest) h += `<g class="pg-now${curEv.call ? ' call' : ''}"><circle cx="${dotX(curEv.f).toFixed(1)}" cy="${sy(curEv.s)}" r="24" class="pg-ring"/><circle cx="${dotX(curEv.f).toFixed(1)}" cy="${sy(curEv.s)}" r="16" class="pg-nowc"/><text x="${dotX(curEv.f).toFixed(1)}" y="${sy(curEv.s) + 5}" text-anchor="middle" font-size="14" font-weight="800" class="pg-nowt">${esc(names[curEv.m % 12])}</text></g>`;
+        if (curEv && !curEv.rest) { const [x, y] = P(curEv); h += `<g transform="translate(${x} ${y}) scale(${z})"><g class="pg-now${curEv.call ? ' call' : ''}"><circle r="27" class="pg-ring"/><circle r="19" class="pg-nowc"/><text y="5.5" text-anchor="middle" font-size="16" font-weight="800" class="pg-nowt">${esc(names[curEv.m % 12])}</text></g></g>`; }
         // your turn (improvising): the chord's notes ringed, to aim at
         if (curEv && curEv.your) {
           const bar = PG.bars.filter((x) => x.b <= bNow).pop();
