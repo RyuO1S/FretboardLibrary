@@ -172,7 +172,14 @@ header p { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
 .hero-card svg { width: 32px; height: 32px; color: var(--accent); }
 .hero-card b { font-family: var(--font-head); font-size: 1.25rem; }
 .hero-card span { font-size: 1rem; color: var(--muted); line-height: 1.5; }
-.hero-card:hover, .hero-card:focus-visible { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 25%, transparent); }
+.hero-card:hover, .hero-card:focus-within { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 25%, transparent); }
+.hero-card { cursor: default; }
+.hero-cardgo { display: grid; gap: 8px; justify-items: start; text-align: left; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.hero-cardgo:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.hero-pages { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.hero-pages button { border: 1px solid var(--line); background: var(--panel); color: var(--fg); border-radius: 999px; padding: 7px 12px; min-height: 36px; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.hero-pages button:hover, .hero-pages button:focus-visible { border-color: var(--accent); color: var(--accent); }
+.hero-pages em { font-style: normal; font-size: 0.7rem; font-weight: 700; padding: 1px 6px; margin-left: 4px; border-radius: 999px; background: var(--root-dot); color: #17120a; }
 .hero-stats { margin: 0; font-size: 1.05rem; color: var(--muted); animation: heroUp 0.6s 0.9s ease-out both; }
 .hero-keep { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1rem; cursor: pointer; color: var(--muted); animation: heroUp 0.6s 1s ease-out both; }
 .homebtn { display: inline-flex; align-items: center; gap: 6px; }
@@ -809,11 +816,57 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 :root:not(.alltabs) .app[data-tab="lessons"] [data-tab-of]:not([data-tab-of="lessons"]),
 :root:not(.alltabs) .app[data-tab="analyze"] [data-tab-of]:not([data-tab-of="analyze"]) { display: none !important; }
 :root:not(.alltabs) .app:not([data-tab="fretboard"]) .layout { grid-template-columns: minmax(0, 1fr); }
-@media (max-width: 420px) { .tabs button[role="tab"] { font-size: 0.76rem; padding: 6px 3px; gap: 4px; } .tabs .tabic { width: 15px; height: 15px; } }
+/* four areas, each with pages you swipe between */
+:root:not(.alltabs) .app[data-page="scales"] [data-page-of]:not([data-page-of~="scales"]),
+:root:not(.alltabs) .app[data-page="keys"] [data-page-of]:not([data-page-of~="keys"]),
+:root:not(.alltabs) .app[data-page="lessons"] [data-page-of]:not([data-page-of~="lessons"]),
+:root:not(.alltabs) .app[data-page="practice"] [data-page-of]:not([data-page-of~="practice"]),
+:root:not(.alltabs) .app[data-page="chords"] [data-page-of]:not([data-page-of~="chords"]),
+:root:not(.alltabs) .app[data-page="melody"] [data-page-of]:not([data-page-of~="melody"]),
+:root:not(.alltabs) .app[data-page="improviser"] [data-page-of]:not([data-page-of~="improviser"]),
+:root:not(.alltabs) .app[data-page="tuner"] [data-page-of]:not([data-page-of~="tuner"]),
+:root:not(.alltabs) .app[data-page="hear"] [data-page-of]:not([data-page-of~="hear"]),
+:root:not(.alltabs) .app[data-page="analyze"] [data-page-of]:not([data-page-of~="analyze"]) { display: none !important; }
+:root.alltabs .pagebar, :root.alltabs .swipehint { display: none !important; }
+.pagebar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 0 4px; flex-wrap: nowrap; min-width: 0; }
+.pagebar .pgpill { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--fg); font: inherit; font-weight: 600; font-size: 0.95rem; white-space: nowrap; cursor: pointer; min-width: 0; }
+.pagebar .pgpill i { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--muted); }
+.pagebar .pgpill:hover { border-color: var(--accent); }
+.pagebar .pgpill[aria-selected="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.pagebar .pgpill[aria-selected="true"] i { background: var(--accent-fg); }
+.pagebar .pgarr { flex: none; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--fg); cursor: pointer; padding: 0; }
+.pagebar .pgarr svg { width: 18px; height: 18px; }
+.pagebar .pgarr:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.pagebar .pgarr:disabled { opacity: 0.35; cursor: default; }
+.pagebar .pgpills { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.pagebar .pgpills::-webkit-scrollbar { display: none; }
+.swipehint { margin: 2px 0 0; text-align: center; color: var(--muted); font-size: 0.8rem; }
+@keyframes pageInR { from { opacity: 0.2; transform: translateX(42px); } to { opacity: 1; transform: none; } }
+@keyframes pageInL { from { opacity: 0.2; transform: translateX(-42px); } to { opacity: 1; transform: none; } }
+.layout.page-in-r { animation: pageInR 0.26s ease-out; }
+.layout.page-in-l { animation: pageInL 0.26s ease-out; }
+@media (prefers-reduced-motion: reduce) { .layout.page-in-r, .layout.page-in-l { animation: none; } }
+@media (max-width: 520px) {
+  .pagebar { gap: 4px; padding-top: 10px; }
+  .pagebar .pgpill { padding: 7px 11px; font-size: 0.84rem; gap: 6px; min-height: 38px; }
+  .pagebar .pgpill i { width: 6px; height: 6px; }
+  .pagebar .pgarr { width: 34px; height: 34px; }
+  .tabs button[role="tab"] { flex-direction: column; gap: 3px; padding: 6px 4px; }
+  .tabs .tabic { display: block; width: 19px; height: 19px; }
+}
+.pagebar .pgpill { flex: none; }
+.pagebar .pgshort { display: none; }
+@media (max-width: 560px) { .pagebar .pgfull { display: none; } .pagebar .pgshort { display: inline; } }
+:root:not(.alltabs) .app[data-page="practice"] main > #boardPanel { order: -3; }
+:root:not(.alltabs) .app[data-page="practice"] main > #pgPanel { order: -2; }
+@media (max-width: 920px) { :root:not(.alltabs) .app[data-page="practice"] .lib { display: none !important; } }
+@media (max-width: 360px) { .pagebar .pgpill { padding: 7px 8px; font-size: 0.8rem; } .pagebar .pgpill i { display: none; } }
+@media (max-width: 420px) { .tabs button[role="tab"] { font-size: 0.8rem; padding: 6px 3px; gap: 4px; } .tabs .tabic { display: none; } }
 @media (max-width: 1420px) and (min-width: 521px) { .tabs button[role="tab"] { padding: 11px 14px; gap: 6px; } }
 @media (max-width: 700px) { .tabs { flex-wrap: wrap; } .layoutsw { margin-left: 0; width: 100%; justify-content: flex-end; order: -1; } }
-/* phones: seven tabs in two rows (four, then three), so every name fits */
+/* phones: the four areas in one row, icon above the name */
 @media (max-width: 520px) { .tabs button[role="tab"] { flex: 1 1 calc(25% - 6px); min-width: 0; min-height: 44px; justify-content: center; gap: 6px; padding: 7px 6px; font-size: 0.82rem; line-height: 1.15; text-align: center; border-radius: 12px; } .tabic { flex: none; width: 18px; height: 18px; } .tabcount { min-width: 18px; padding: 1px 5px; } }
+@media (max-width: 520px) { .tabs button[role="tab"] { flex-direction: column; gap: 3px; padding: 6px 4px; position: relative; } .tabs .tabic { display: block; width: 19px; height: 19px; } .tabs .tabcount { position: absolute; top: 3px; right: 4px; font-size: 0.7rem; } }
 /* Workspace sections that fold away */
 .wsec { border-top: 1px solid var(--line); padding: 4px 0 12px; }
 .wsec > summary { display: flex; align-items: baseline; gap: 10px; padding: 10px 0; cursor: pointer; list-style: none; font-family: var(--font-head); font-weight: 700; font-size: 1.02rem; }
@@ -1735,6 +1788,69 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
   .an-nowc { margin-left: 0; }
   .an-vol input { width: 110px; }
 }
+/* Practice game */
+.pg-panel h2 { font-size: 1.2rem; }
+.pg-set { display: grid; gap: 10px; margin: 6px 0 14px; }
+.pg-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+.pg-lbl { min-width: 54px; color: var(--muted); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
+.pg-desc { color: var(--muted); flex: 1 1 220px; }
+.pg-row .seg { flex-wrap: wrap; }
+.pg-row .seg button { padding: 7px 12px; }
+.pg-row .ib svg { width: 16px; height: 16px; }
+#pgBpmR { width: 160px; }
+#pgBpm { width: 68px; padding: 6px 8px; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--panel); }
+.pg-sel { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+.pg-sel select { padding: 6px 8px; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--panel); }
+.pg-cks { gap: 6px 16px; }
+.pg-ck { display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; }
+.pg-stage { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); min-width: 0; }
+.pg-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 10px; }
+.pg-go { display: inline-flex; align-items: center; gap: 8px; min-width: 120px; justify-content: center; font-size: 1.05rem; }
+.pg-go svg { width: 18px; height: 18px; }
+.pg-info { display: grid; gap: 2px; min-width: 0; flex: 1 1 260px; }
+.pg-info b#pgLabel { font-family: var(--font-head); }
+.pg-info span { color: var(--muted); font-size: 0.92rem; }
+.pg-info span b { color: var(--fg); }
+.pg-neckw { position: relative; }
+.pg-neckw svg { display: block; width: 100%; height: auto; }
+.pg-count { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-head); font-size: 4.5rem; font-weight: 700; color: var(--root-dot); pointer-events: none; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5); }
+.pg-ghost { fill: var(--dot); opacity: 0.22; }
+.pg-ghost.root { fill: var(--root-dot); opacity: 0.4; }
+.pg-pre { fill: var(--dot); stroke: var(--board); stroke-width: 2; }
+.pg-pre.root { fill: var(--root-dot); }
+.pg-pret { fill: var(--dot-fg); pointer-events: none; }
+.pg-next { animation: pgIn 0.45s ease-out both; opacity: calc(1 - var(--k) * 0.2); }
+.pg-nc { fill: var(--board); stroke: var(--dot); stroke-width: 3; }
+.pg-nt { fill: var(--dot); pointer-events: none; }
+.pg-now .pg-nowc { fill: var(--root-dot); stroke: #fff; stroke-width: 2; }
+.pg-now.call .pg-nowc { fill: var(--dot); }
+.pg-nowt { fill: var(--root-fg); pointer-events: none; }
+.pg-now.call .pg-nowt { fill: var(--dot-fg); }
+.pg-ring { fill: none; stroke: var(--root-dot); stroke-width: 3; animation: pgRing 0.5s ease-out both; transform-box: fill-box; transform-origin: center; }
+.pg-trail { fill: var(--dot); opacity: 0.4; }
+.pg-trail.hit { fill: #22c55e; opacity: 0.8; }
+.pg-trail.miss { fill: #ef4444; opacity: 0.7; }
+.pg-aim { fill: none; stroke: var(--root-dot); stroke-width: 3; stroke-dasharray: 4 3; }
+@keyframes pgIn { from { opacity: 0; transform: scale(0.6); } }
+.pg-next { transform-box: fill-box; transform-origin: center; }
+@keyframes pgRing { from { transform: scale(0.6); opacity: 1; } to { transform: scale(1.15); opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .pg-next, .pg-ring { animation: none; } }
+.pg-tabw { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+.pg-tabw svg { display: block; width: 100%; height: 120px; }
+.pg-tl { stroke: var(--line); stroke-width: 1.2; }
+.pg-bar { stroke: var(--muted); stroke-width: 1.2; }
+.pg-beat { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.pg-sn { fill: var(--muted); font-size: 11px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.pg-tn { fill: var(--accent); }
+.pg-tn.call { fill: var(--dot); }
+.pg-tn.hit { fill: #16a34a; }
+.pg-tn.miss { fill: #dc2626; }
+.pg-tf { fill: var(--accent-fg); font-size: 12px; font-weight: 700; font-family: ui-monospace, Menlo, Consolas, monospace; }
+.pg-your { fill: var(--an-key); stroke: var(--root-dot); stroke-dasharray: 5 4; }
+.pg-yt { fill: var(--fg); font-size: 13px; font-weight: 700; }
+.pg-nowl { stroke: var(--root-dot); stroke-width: 3; }
+.pg-msg { margin: 10px 0 0; }
+@media (max-width: 600px) { #pgBpmR { width: 110px; } .pg-lbl { min-width: 0; width: 100%; } .pg-count { font-size: 3rem; } }
 .sitegate { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: var(--bg); }
 .sitegate[hidden] { display: none; }
 .gatebox { width: min(380px,100%); display: grid; gap: 12px; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: 0 12px 40px rgba(0,0,0,.18); }
@@ -1782,7 +1898,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
     <div class="hero-neckw"><svg class="hero-neck" id="heroNeck" viewBox="0 0 1000 250" role="img" aria-label="A guitar neck: strum its strings"></svg></div>
     <div class="hero-lickrow"><p class="hero-lick" id="heroLick" aria-live="off">A minor pentatonic · 5th position</p><button type="button" class="hero-hear" id="heroHear" aria-pressed="false">♪ Hear the scales</button></div>
     <p class="hero-hint"><span class="kbonly">Click, then sweep your mouse across the strings to strum.</span><span class="touchonly">Tap, then swipe across the strings to strum.</span> The chord matches the scale on screen.</p>
-    <div class="hero-cards"><button type="button" class="hero-card" data-hero="fretboard" style="--d:0"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6v12M14 6v12M2 10h20M2 14h20" stroke="currentColor" stroke-width="1.2"/></svg><b>Fretboard</b><span>Every scale, mode and arpeggio on the whole neck, with patterns you can hear.</span></button><button type="button" class="hero-card" data-hero="keys" style="--d:1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21" stroke="currentColor" stroke-width="1.4"/></svg><b>Keys and chords</b><span>The circle of fifths, the chords of any key, and where each chord wants to go next.</span></button><button type="button" class="hero-card" data-hero="progression" style="--d:2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="5" height="14" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="5" width="5" height="14" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M17.5 8l3 4-3 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Progression</b><span>Build chord progressions, pick a strumming pattern, play them on a loop.</span></button><button type="button" class="hero-card" data-hero="listen" style="--d:3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><b>Listen</b><span>Tune up, then let the site name the chords and scales you play.</span></button><button type="button" class="hero-card" data-hero="improv" style="--d:4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><b>Studio</b><span>Write or record a melody over your chords, and take it to your DAW as MIDI.</span></button><button type="button" class="hero-card" data-hero="lessons" style="--d:5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="22" cy="16" r="1.2" fill="currentColor"/></svg><b>Lessons</b><span>Music theory from the first note, then how to improvise in twelve styles, with examples you can hear.</span></button><button type="button" class="hero-card hero-new" data-hero="analyze" style="--d:6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><b>Analyze a song <em>New</em></b><span>Open a song or a video: see and hear its chords, melody, tab, scales and theory, and fix anything that is off.</span></button></div>
+    <div class="hero-cards"><div class="hero-card" style="--d:0"><button type="button" class="hero-cardgo" data-hero="scales"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6v12M14 6v12M2 10h20M2 14h20" stroke="currentColor" stroke-width="1.2"/></svg><b>Explore</b><span>Every scale, mode, arpeggio and chord shape on the whole neck, and every key on the circle of fifths.</span></button><div class="hero-pages" role="group" aria-label="Explore pages"><button type="button" data-hero="scales">Scales on the neck</button><button type="button" data-hero="keys">Keys and chords</button></div></div><div class="hero-card" style="--d:1"><button type="button" class="hero-cardgo" data-hero="lessons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="22" cy="16" r="1.2" fill="currentColor"/></svg><b>Learn &amp; practise</b><span>Music theory from the first note, how to improvise in twelve styles, and a game to play along with.</span></button><div class="hero-pages" role="group" aria-label="Learn &amp; practise pages"><button type="button" data-hero="lessons">Lessons</button><button type="button" data-hero="practice">Practice game</button></div></div><div class="hero-card" style="--d:2"><button type="button" class="hero-cardgo" data-hero="chords"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><b>Create</b><span>Build a chord progression, write or record a melody over it, or let the improviser write one for you.</span></button><div class="hero-pages" role="group" aria-label="Create pages"><button type="button" data-hero="chords">Chords</button><button type="button" data-hero="melody">Melody</button><button type="button" data-hero="improviser">Improviser</button></div></div><div class="hero-card" style="--d:3"><button type="button" class="hero-cardgo" data-hero="analyze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><b>Listen</b><span>Tune up, let the site name the chords and scales you play, or open any song to see its chords, melody and tab.</span></button><div class="hero-pages" role="group" aria-label="Listen pages"><button type="button" data-hero="tuner">Tuner</button><button type="button" data-hero="hear">Hear my playing</button><button type="button" data-hero="analyze">Analyze a song <em>New</em></button></div></div></div>
     <p class="hero-stats" id="heroStats"></p>
     <label class="check hero-keep"><input type="checkbox" id="heroKeep" checked> Show this welcome page when I open the site</label>
   </div>
@@ -1806,28 +1922,27 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
     <div class="guide-panel acct-panel" id="acctPanel" role="dialog" aria-label="Your account" hidden></div>
   </header>
   <div class="ideabar" id="ideaBar" role="status" hidden></div>
-  <nav class="tabs" role="tablist" aria-label="Sections">
-    <button type="button" role="tab" id="tabFret" data-go="fretboard" aria-selected="true"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6v12M14 6v12M2 10h20M2 14h20" stroke="currentColor" stroke-width="1" opacity="0.7"/><circle cx="11" cy="10" r="1.7" fill="currentColor"/><circle cx="17" cy="14" r="1.7" fill="currentColor"/><circle cx="5" cy="14" r="1.7" fill="currentColor"/></svg><span class="tablbl">Fretboard</span></button>
-    <button type="button" role="tab" id="tabKeys" data-go="keys" aria-selected="false"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.7"/><circle cx="12" cy="3" r="1.9" fill="currentColor"/><circle cx="19.8" cy="7.5" r="1.4" fill="currentColor"/><circle cx="4.2" cy="7.5" r="1.4" fill="currentColor"/><path d="M12 7.8V5" stroke="currentColor" stroke-width="1.2"/></svg><span class="tablbl">Keys and chords</span></button>
-    <button type="button" role="tab" id="tabProg" data-go="progression" aria-selected="false"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="7" width="5.5" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="9.25" y="7" width="5.5" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="17" y="7" width="5.5" height="10" rx="1.2" fill="currentColor"/><path d="M4.2 4.5h15.5M17.5 2.5l2.2 2-2.2 2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.2 20h2.2M11 20h2.2M18.7 20h2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="tablbl">Progression</span> <span class="tabcount" id="tabProgCount"></span></button>
-    <button type="button" role="tab" id="tabListen" data-go="listen" aria-selected="false" title="Tuner, chord listener and scale listener"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 11a6 6 0 0 0 12 0M10 17v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.5 7.5c1 1.2 1 3.3 0 4.5M20.8 5.5c2 2.4 2 6.1 0 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="tablbl">Listen</span></button>
-    <button type="button" role="tab" id="tabImprov" data-go="improv" aria-selected="false" title="Studio: write and record melodies over a backing, scale map, lessons and example melodies"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/><path d="M3 4.5l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="currentColor" transform="translate(1 0) scale(0.8)"/></svg><span class="tablbl">Studio</span></button>
-    <button type="button" role="tab" id="tabLessons" data-go="lessons" aria-selected="false" title="Music theory basics, improvising lessons and example melodies, each with an example you can hear"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="22" cy="16" r="1.2" fill="currentColor"/></svg><span class="tablbl">Lessons</span></button>
-    <button type="button" role="tab" id="tabAnalyze" data-go="analyze" aria-selected="false" title="Song analyzer: open a song or a video and see its chords, melody, scales and theory"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Analyze</button>
+  <nav class="tabs" role="tablist" aria-label="Areas">
+    <button type="button" role="tab" id="areaExplore" data-area="explore" aria-selected="false" title="Scales on the neck, and keys and chords"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6v12M14 6v12M2 10h20M2 14h20" stroke="currentColor" stroke-width="1" opacity="0.7"/><circle cx="11" cy="10" r="1.7" fill="currentColor"/><circle cx="17" cy="14" r="1.7" fill="currentColor"/><circle cx="5" cy="14" r="1.7" fill="currentColor"/></svg><span class="tablbl">Explore</span></button>
+    <button type="button" role="tab" id="areaLearn" data-area="learn" aria-selected="false" title="Lessons and the practice game"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="22" cy="16" r="1.2" fill="currentColor"/></svg><span class="tablbl">Learn &amp; practise</span></button>
+    <button type="button" role="tab" id="areaCreate" data-area="create" aria-selected="false" title="Chords, melody and the improviser"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/><path d="M3 4.5l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="currentColor" transform="translate(1 0) scale(0.8)"/></svg><span class="tablbl">Create</span> <span class="tabcount" id="tabProgCount"></span></button>
+    <button type="button" role="tab" id="areaListen" data-area="listen" aria-selected="false" title="Tuner, hear my playing, and analyze a song"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 11a6 6 0 0 0 12 0M10 17v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.5 7.5c1 1.2 1 3.3 0 4.5M20.8 5.5c2 2.4 2 6.1 0 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="tablbl">Listen</span></button>
     <div class="layoutsw" role="group" aria-label="Page layout">
       <span>Layout</span>
       <div class="seg"><button type="button" id="layTabs" data-layout="tabs" aria-pressed="true">Tabs</button><button type="button" id="layOne" data-layout="one" aria-pressed="false">One page</button></div>
     </div>
   </nav>
+  <div class="pagebar" id="pageBar" role="group" aria-label="Pages in this area"></div>
+  <p class="swipehint" id="swipeHint" hidden>Swipe sideways for the other pages</p>
   <div class="layout">
-    <aside class="lib" data-tab-of="fretboard" aria-label="Library">
+    <aside class="lib" data-page-of="scales practice" data-tab-of="fretboard" aria-label="Library">
       <div class="libhead"><span>Library</span><button type="button" class="info" data-info="library" aria-label="About the library">i</button></div>
       <input type="search" id="q" placeholder="Search the library" aria-label="Search the library">
       <div class="libcats" id="libCats" role="group" aria-label="Library categories"></div>
       <div class="lib-list" id="libList"></div>
     </aside>
     <main>
-      <section class="panel" data-tab-of="fretboard" aria-label="Key and display options">
+      <section class="panel" data-page-of="scales practice" data-tab-of="fretboard" aria-label="Key and display options">
         <div class="field" style="margin-bottom:12px">
           <span id="keyLbl">Key <button type="button" class="info" data-info="keyopts" aria-label="About the key and display options">i</button></span>
           <div class="keys" id="keys" role="group" aria-labelledby="keyLbl"></div>
@@ -1854,7 +1969,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         </div>
       </section>
 
-      <section class="panel" id="dropCtl" data-tab-of="fretboard" hidden aria-label="Voicing options">
+      <section class="panel" id="dropCtl" data-page-of="scales" data-tab-of="fretboard" hidden aria-label="Voicing options">
         <div class="row">
           <div class="field"><span>Voicing <button type="button" class="info" data-info="drop" aria-label="About drop 2 and drop 3 voicings">i</button></span></div>
           <label class="field"><span>String set</span><select id="dSet"></select></label>
@@ -1863,7 +1978,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         </div>
       </section>
 
-      <section class="panel" id="boardPanel" data-tab-of="fretboard" aria-label="Fretboard">
+      <section class="panel" id="boardPanel" data-page-of="scales practice" data-tab-of="fretboard" aria-label="Fretboard">
         <div class="board-head">
           <div>
             <div class="h2row"><h2 id="patTitle"></h2><button type="button" class="info" data-info="entry" aria-label="About this scale or chord">i</button><button type="button" class="info" data-info="board" aria-label="About reading the fretboard" title="Reading the fretboard">?</button></div>
@@ -1881,7 +1996,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         <div class="minebar" id="mineBar" hidden></div>
       </section>
 
-      <section class="panel" id="shapePanel" data-tab-of="fretboard" hidden aria-label="Chord shapes">
+      <section class="panel" id="shapePanel" data-page-of="scales" data-tab-of="fretboard" hidden aria-label="Chord shapes">
         <div class="board-head" style="margin-bottom:10px">
           <div>
             <div class="h2row"><h2 id="shapeTitle" style="font-size:1.15rem"></h2><button type="button" class="info" data-info="shapes" aria-label="About reading chord diagrams">i</button></div>
@@ -1891,7 +2006,13 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         <div class="shapes-grid" id="shapeGrid"></div>
       </section>
 
-      <section class="panel listen" id="tunerPanel" data-tab-of="listen" aria-label="Guitar tuner">
+      <section class="panel pg-panel" id="pgPanel" data-page-of="practice" data-tab-of="fretboard" aria-label="Practice game">
+        <div class="h2row"><h2>Practice game</h2></div>
+        <p class="hint">Play along as the notes light up in time, through the positions of a scale and from one into the next, or answer the site’s phrases to practise improvising. Choose the level and the tempo; turn the sound off to play on your own.</p>
+        <div id="pgBody"></div>
+      </section>
+
+      <section class="panel listen" id="tunerPanel" data-page-of="tuner" data-tab-of="listen" aria-label="Guitar tuner">
         <div class="lshead">
           <div style="flex:1 1 260px;min-width:0">
             <div class="h2row"><h2 style="font-size:1.15rem">Tuner</h2><button type="button" class="info" data-info="tuner" aria-label="About the tuner">i</button></div>
@@ -1917,7 +2038,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         <p class="lsmsg" id="tuMsg" role="status"></p>
       </section>
 
-      <section class="panel listen" id="listenPanel" data-tab-of="listen" aria-label="Chord listener">
+      <section class="panel listen" id="listenPanel" data-page-of="hear" data-tab-of="listen" aria-label="Chord listener">
         <div class="lshead">
           <div style="flex:1 1 260px;min-width:0">
             <div class="h2row"><h2 style="font-size:1.15rem">Chord listener</h2><button type="button" class="info" data-info="listen" aria-label="About the chord listener">i</button></div>
@@ -1967,7 +2088,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         </div>
       </section>
 
-      <section class="panel listen" id="scalePanel" data-tab-of="listen" aria-label="Scale listener">
+      <section class="panel listen" id="scalePanel" data-page-of="hear" data-tab-of="listen" aria-label="Scale listener">
         <div class="lshead">
           <div style="flex:1 1 260px;min-width:0">
             <div class="h2row"><h2 style="font-size:1.15rem">Scale listener</h2><button type="button" class="info" data-info="scalelisten" aria-label="About the scale listener">i</button></div>
@@ -1991,7 +2112,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         </div>
       </section>
 
-      <section class="panel listen" id="tracePanel" data-tab-of="listen" aria-label="What you played on the neck">
+      <section class="panel listen" id="tracePanel" data-page-of="hear" data-tab-of="listen" aria-label="What you played on the neck">
         <div class="lshead">
           <div style="flex:1 1 300px;min-width:0">
             <div class="h2row"><h2 style="font-size:1.15rem">What you played, on the neck</h2><button type="button" class="info" data-info="trace" aria-label="About the live neck">i</button></div>
@@ -2023,15 +2144,16 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
           </div>
           <div class="lsacts">
             <button type="button" class="play" id="imPlay" aria-pressed="false" title="Play / Stop (Space)">Play</button>
-            <button type="button" class="tapbtn key" id="imMine" hidden title="Write a melody over the chords on your Progression tab, in their key, tempo and strumming pattern">Use my progression</button>
+            <button type="button" class="tapbtn key" id="imMine" hidden title="Write a melody over the chords on your Chords page, in their key, tempo and strumming pattern">Use my progression</button>
             <button type="button" class="tapbtn" id="imSuggest">Suggest a start</button>
+            <button type="button" class="tapbtn key" data-page="improviser" data-page-of="melody" title="Describe an idea in words and get a melody with an explanation">✦ Improvise for me</button>
             <button type="button" class="tapbtn" id="imUndo" data-kbtitle="Undo (Mod+Z)">Undo</button>
             <button type="button" class="tapbtn" id="imClear">Clear</button>
           </div>
         </div>
-        <div class="imlesson" id="imLesson" hidden></div>
+        <div class="imlesson" id="imLesson" hidden data-page-of="melody"></div>
         <div class="songtempo" data-songtempo="full" role="group" aria-label="Song tempo, shared by every station"></div>
-        <details class="imaiwrap" data-sec="imai" open><summary><span class="imai-ic" aria-hidden="true">✦</span> Improvise for me <small>describe an idea, get a track and an explanation</small></summary><div class="imai" id="imAi"></div></details>
+        <details class="imaiwrap" data-sec="imai" open data-page-of="improviser"><summary><span class="imai-ic" aria-hidden="true">✦</span> Improvise for me <small>describe an idea, get a track and an explanation</small></summary><div class="imai" id="imAi"></div></details>
         <div class="row imctl" id="imCtl">
           <label class="field"><span>Key</span><select id="imKey"></select></label>
           <label class="field"><span>Scale</span><select id="imScale"></select></label>
@@ -2041,16 +2163,16 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
           <div class="field"><span>Grid</span><div class="seg" id="imGrid"></div></div>
           <div class="field"><span>Note length</span><div class="seg" id="imLen"></div></div>
         </div>
-        <div class="field imtoolsf"><span>Draw, erase, or drop in an idea</span><div class="qbtns tools" id="imTools"></div></div>
-        <p class="imhint" id="imToolHint"></p>
-        <div class="row imchecks">
+        <div class="field imtoolsf" data-page-of="melody"><span>Draw, erase, or drop in an idea</span><div class="qbtns tools" id="imTools"></div></div>
+        <p class="imhint" id="imToolHint" data-page-of="melody"></p>
+        <div class="row imchecks" data-page-of="melody">
           <label class="check"><input type="checkbox" id="imSnap" checked> Ideas land on a chord tone</label>
           <label class="check"><input type="checkbox" id="imChrom"> Show all 12 notes</label>
           <label class="check"><input type="checkbox" id="imLoop" checked> Loop</label>
           <span class="imzoom"><button type="button" class="ib" data-imzoom="out" aria-label="Zoom out">−</button><span>Zoom</span><button type="button" class="ib" data-imzoom="in" aria-label="Zoom in">+</button></span>
           <button type="button" class="tapbtn lssmall imkbtn" id="imKeysBtn" data-info="imkeys" title="Keyboard shortcuts (?)"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="vertical-align:-3px;margin-right:5px"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 9.5h1.5M9.5 9.5H11M13 9.5h1.5M16.5 9.5H18M6 12.5h1.5M16.5 12.5H18M9 15h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Shortcuts</button>
         </div>
-        <div class="row imrecrow" id="imRecRow">
+        <div class="row imrecrow" id="imRecRow" data-page-of="melody">
           <button type="button" class="tapbtn imrec" id="imRec" aria-pressed="false" title="Record guitar (R)"><span class="recdot" aria-hidden="true"></span> Record guitar</button>
           <label class="field"><span>Count-in</span><select id="imRecCount"></select></label>
           <label class="field"><span>While recording, hear</span><select id="imRecHear"></select></label>
@@ -2059,7 +2181,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
           <p class="imrecmsg" id="imRecMsg" role="status">Play your guitar into the melody: notes land on the grid from the cursor (click the chord ruler to move it).</p>
         </div>
         <div class="imtracks" id="imTracks"></div>
-        <div class="imforms" id="imForms" role="group" aria-label="Chord shapes of the backing, bar by bar"></div>
+        <div class="imforms" id="imForms" role="group" aria-label="Chord shapes of the backing, bar by bar" data-page-of="melody"></div>
         <div class="imroll" id="imRoll"></div>
         <p class="imsum" id="imSum" role="status"></p>
         <div class="imout">
@@ -2070,7 +2192,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         <div class="midibox" id="midiIm" hidden></div>
       </section>
 
-      <section class="panel" id="imMapPanel" data-tab-of="improv" aria-label="Scale map">
+      <section class="panel" id="imMapPanel" data-page-of="melody" data-tab-of="improv" aria-label="Scale map">
         <div class="h2row"><h2 style="font-size:1.15rem">Scale map: what to play over each chord</h2><button type="button" class="info" data-info="scalemap" aria-label="About the scale map">i</button></div>
         <p class="hint">Pick a bar, pick a scale for its chord, and see it on the neck with the chord’s own notes lit up. Then snap pieces of the scale into your melody like building blocks, bar after bar, and use the “Into the next chord” tips to move from one chord to the next.</p>
         <div class="mapbars" id="mapBars"></div>
@@ -2255,7 +2377,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         </div>
       </section>
 
-      <section class="panel" id="chordPanel" data-tab-of="fretboard" hidden aria-label="Chords in this scale">
+      <section class="panel" id="chordPanel" data-page-of="scales" data-tab-of="fretboard" hidden aria-label="Chords in this scale">
         <div class="board-head" style="margin-bottom:10px">
           <div>
             <div class="h2row"><h2 style="font-size:1.15rem">Chords in this scale</h2><button type="button" class="info" data-info="chordsScale" aria-label="About chords from a scale">i</button></div>
@@ -2273,7 +2395,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         </div>
       </section>
 
-      <section class="panel info-grid" data-tab-of="fretboard" aria-label="Pattern details">
+      <section class="panel info-grid" data-page-of="scales" data-tab-of="fretboard" aria-label="Pattern details">
         <div>
           <div class="label">Notes in this pattern <button type="button" class="info" data-info="details" aria-label="About pattern details">i</button></div>
           <ul class="chips" id="chips"></ul>
