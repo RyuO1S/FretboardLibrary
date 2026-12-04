@@ -1383,8 +1383,10 @@ function downTo11k(x, sr) {
 }
 // One frame (CHROMA_N samples from `start`): how strongly each of the 12 notes sounds, plus the same for the bass alone
 // tune: how far (in semitones, -0.5 to 0.5) the guitar is from standard A = 440 tuning; the notes are read relative to it
-function chromaFrame(x, sr, start, tune) {
+function chromaFrame(x, sr, start, tune, deepBass) {
   const tn = tune || 0;
+  // low: for whole songs, listen further down for the bass (a bass guitar goes to E1, 41 Hz)
+  const lowHz = deepBass ? 45 : 75, lowM = deepBass ? 31 : 38;
   const re = new Float64Array(CHROMA_N), im = new Float64Array(CHROMA_N);
   let e = 0;
   for (let i = 0; i < CHROMA_N; i++) { const v = x[start + i] || 0; e += v * v; re[i] = v * HANN[i]; }
@@ -1395,7 +1397,7 @@ function chromaFrame(x, sr, start, tune) {
   for (let i = 1; i < half; i++) { mag[i] = Math.hypot(re[i], im[i]); if (mag[i] > mx) mx = mag[i]; }
   const chroma = new Float64Array(12), bass = new Float64Array(12);
   const binHz = sr / CHROMA_N;
-  const lo = Math.floor(75 / binHz), hi = Math.min(half - 2, Math.ceil(1700 / binHz));
+  const lo = Math.floor(lowHz / binHz), hi = Math.min(half - 2, Math.ceil(1700 / binHz));
   let lowest = -1;
   const peaks = [];
   for (let i = Math.max(2, lo); i <= hi; i++) {
@@ -1426,7 +1428,7 @@ function chromaFrame(x, sr, start, tune) {
   const at = (f) => { const i = Math.round(f / binHz); let m = 0; for (let j = i - 1; j <= i + 1; j++) if (j > 0 && j < half) m = Math.max(m, mag[j]); return m; };
   const cands = [];
   let sMax = 0;
-  for (let m = 38; m <= 66; m++) {
+  for (let m = lowM; m <= 66; m++) {
     const f0 = 440 * Math.pow(2, (m - tn - 69) / 12);
     const a1 = at(f0), sc = a1 + 0.8 * at(2 * f0) + 0.6 * at(3 * f0) + 0.4 * at(4 * f0);
     cands.push({ m, a1, sc });
@@ -1713,6 +1715,499 @@ function chordTrack(x, sr, opts) {
   const tot = new Float64Array(12);
   frames.forEach((f, i) => { if (!quiet(f)) for (let p = 0; p < 12; p++) tot[p] += sm[i].c[p]; });
   return { segments: chords, frames: frames.length, key: guessKey(tot, chords), dur: x.length / sr, tune };
+}
+
+/* ---------- Analysing a whole song: tuning, beats and bars, key, chords, melody and scales ----------
+   Everything runs on the listener's own device. The methods are the standard ones from music information retrieval:
+   spectral-flux onsets and tempo by autocorrelation; beat tracking by dynamic programming (Ellis, "Beat tracking by
+   dynamic programming", 2007); chords from beat-synchronous chroma with a hidden-Markov-style smoothing that prefers
+   changes on bar lines and chords that belong to the key (as in Mauch's and Bello's chord recognisers); the key from
+   Krumhansl's profiles and the chords themselves; the melody from harmonic summation (the salience idea behind Klapuri's
+   and Salamon's melody extractors); drums separated by median filtering (Fitzgerald, 2010) in the deeper "recheck" pass.
+   songJob() returns a job that does a little work at a time (job.step(ms)), so the page never freezes. */
+const SONG_TYPES = ['', 'm', '7', 'maj7', 'm7', 'sus4', 'sus2', '°'];
+function songChord(root, sym, bass, flats) {
+  let qi = ARP_ENTRIES.findIndex((e) => e.sym === sym);
+  if (qi < 0) qi = 0;
+  let ch = pickerChord(qi, root, flats);
+  if (Number.isInteger(bass) && bass !== root) ch = withBass(ch, bass, flats);
+  return ch;
+}
+// The key of a song from its chords: the progression analysis, plus what dominant 7th chords say
+// (a 12-bar blues is I7, IV7 and V7 of one key; any other X7 is the V7 of the key a 5th below)
+function songKey(list) {
+  const ch = (list || []).filter((c) => c && Number.isInteger(c.root)).map((c) => ({ root: c.root, sym: c.sym === undefined ? '' : c.sym, n: c.beats || 1 }));
+  if (!ch.length) return null;
+  const pcsOf = (c) => { const h = HEAR_TYPES.find((t) => t.sym === c.sym); const iv = h ? h.iv : (ARP_ENTRIES.find((e) => e.sym === c.sym) ? buildPattern(ARP_ENTRIES.find((e) => e.sym === c.sym), c.root, true).notes.map((x) => (x.pc - c.root + 12) % 12) : [0, 4, 7]); return iv.map((i) => (c.root + i) % 12); };
+  const a = analyzeProg(ch.map((c) => ({ name: '', tones: pcsOf(c).map((pc) => ({ pc })), beats: c.n })));
+  const total = ch.reduce((q, c) => q + c.n, 0) || 1;
+  const dom = ch.filter((c) => c.sym === '7' || c.sym === '9');
+  const domBeats = dom.reduce((q, c) => q + c.n, 0);
+  if (domBeats >= total * 0.6) {
+    const roots = new Set(dom.map((c) => c.root));
+    for (const r of roots) if (roots.has((r + 5) % 12) && [...roots].every((x) => [r, (r + 5) % 12, (r + 7) % 12].includes(x))) return { tonic: r, mode: 'major', blues: true };
+  }
+  if (!a) return null;
+  if (!dom.length) return { tonic: a.key.tonic, mode: a.key.mode };
+  const cands = [{ tonic: a.key.tonic, mode: a.key.mode, s: 1 }].concat((a.key.alt || []).map((k, i) => ({ tonic: k.tonic, mode: k.mode, s: i ? 0.4 : 0.6 })));
+  cands.forEach((k) => {
+    dom.forEach((c) => { if ((c.root + 5) % 12 === k.tonic) k.s += (k.mode === 'major' ? 0.8 : 0.5) * c.n / Math.max(1, domBeats); });
+    for (let i = 0; i + 1 < ch.length; i++) if ((ch[i].sym === '7' || ch[i].sym === '9') && (ch[i].root + 5) % 12 === ch[i + 1].root && ch[i + 1].root === k.tonic && (k.mode === 'major' ? !MINORISH.has(ch[i + 1].sym) : MINORISH.has(ch[i + 1].sym))) k.s += 0.5;
+  });
+  cands.sort((p, q) => q.s - p.s);
+  return { tonic: cands[0].tonic, mode: cands[0].mode };
+}
+function songJob(x, sr, opts) {
+  const gen = songWork(x, sr, opts || {});
+  const job = { done: false, progress: 0, stage: 'Starting', result: null, error: null };
+  job.step = (ms) => {
+    const t0 = Date.now();
+    try {
+      while (!job.done) {
+        const r = gen.next();
+        if (r.done) { job.done = true; job.result = r.value; job.progress = 1; break; }
+        if (r.value) { job.progress = r.value.p; job.stage = r.value.s; }
+        if (Date.now() - t0 >= ms) break;
+      }
+    } catch (e) { job.done = true; job.error = e; }
+  };
+  return job;
+}
+function* songWork(x, sr, o) {
+  const deep = !!o.deep;
+  yield { p: 0.01, s: 'Reading the sound' };
+  const d = downTo11k(x, sr);
+  const X = d.x, fs = d.sr;
+  const dur = x.length / sr;
+  if (X.length < CHROMA_N * 2) throw new Error('too short');
+  // 1. tuning: how far the whole recording sits from A = 440
+  let TS = 0, TC = 0, k = 0;
+  for (let s = 0; s + CHROMA_N <= X.length; s += 3072) {
+    const f = chromaFrame(X, fs, s, 0); TS += f.ts; TC += f.tc;
+    if (++k % 40 === 0) yield { p: 0.02 + 0.06 * s / X.length, s: 'Finding the tuning' };
+  }
+  const tune = o.tune !== undefined ? o.tune : tuneFrom(TS, TC);
+  // 2. notes over time (chroma, every 46 ms), for the chords
+  const hop = deep ? 256 : 512;
+  const frames = [];
+  let peakRms = 0;
+  k = 0;
+  for (let s = 0; s + CHROMA_N <= X.length; s += hop) {
+    const f = chromaFrame(X, fs, s, tune, true);
+    frames.push({ t: (s + CHROMA_N / 2) / fs, c: f.chroma, b: f.bass, low: f.lowest, rms: f.rms });
+    if (f.rms > peakRms) peakRms = f.rms;
+    if (++k % 60 === 0) yield { p: 0.08 + 0.27 * s / X.length, s: 'Listening for the notes' };
+  }
+  // 3. a finer look (every 23 ms): note onsets for the beat, and the strongest pitch for the melody
+  const N = 2048, H = 256, half = N / 2, binHz = fs / N;
+  const win = new Float64Array(N);
+  for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1));
+  const re = new Float64Array(N), im = new Float64Array(N);
+  const kMax = Math.min(half - 1, Math.floor(4000 / binHz)), kLow = Math.floor(160 / binHz);
+  const nF = Math.max(0, Math.floor((X.length - N) / H) + 1);
+  const flux = new Float32Array(nF), lowFlux = new Float32Array(nF);
+  const mags = deep ? [] : null;
+  let prevL = new Float32Array(kMax + 1);
+  // the melody: a grid of thirds of a semitone from MIDI 40 to 120, filled from the spectrum's peaks
+  const GRID0 = 40, GRES = 3, GN = (120 - GRID0) * GRES;
+  const MEL_LO = o.melLo || 50, MEL_HI = o.melHi || 88;
+  const HARM = [0, 12, 19.02, 24, 27.86, 31.02], HW = [1, 0.8, 0.64, 0.51, 0.41, 0.33];
+  const melCand = [];   // per frame: [midi, salience] best few
+  const grid = new Float32Array(GN);
+  const salienceOf = (mag) => {
+    grid.fill(0);
+    let mx = 0;
+    for (let i = 2; i < kMax; i++) if (mag[i] > mx) mx = mag[i];
+    if (!(mx > 0)) return [];
+    const lo = Math.floor(90 / binHz), hi = Math.min(kMax - 1, Math.floor(3200 / binHz));
+    for (let i = Math.max(2, lo); i <= hi; i++) {
+      const m = mag[i];
+      if (m < mx * 0.03 || m < mag[i - 1] || m < mag[i + 1]) continue;
+      const a = mag[i - 1], c = mag[i + 1], dd = (a - c) / (2 * (a - 2 * m + c) || 1);
+      const midi = 69 + 12 * Math.log2((i + dd) * binHz / 440) - tune;
+      const g = Math.round((midi - GRID0) * GRES);
+      if (g >= 0 && g < GN && m > grid[g]) grid[g] = m;
+    }
+    const at = (mm) => { const g = Math.round((mm - GRID0) * GRES); let v = 0; for (let j = g - 1; j <= g + 1; j++) if (j >= 0 && j < GN && grid[j] > v) v = grid[j]; return v; };
+    const out = [];
+    for (let m = MEL_LO; m <= MEL_HI; m++) {
+      let s = 0;
+      for (let h = 0; h < HARM.length; h++) s += HW[h] * Math.sqrt(at(m + HARM[h]));
+      // a pitch whose own fundamental is missing is usually a lower note's overtone
+      if (at(m) < mx * 0.06) s *= 0.45;
+      // melodies sit above the bass and most of the strumming: low pitches need more proof
+      if (m < 57) s *= 0.6 + 0.4 * (m - MEL_LO) / (57 - MEL_LO);
+      out.push([m, s]);
+    }
+    out.sort((a, b) => b[1] - a[1]);
+    return out.slice(0, 6);
+  };
+  for (let f = 0; f < nF; f++) {
+    const s0 = f * H;
+    for (let i = 0; i < N; i++) { re[i] = X[s0 + i] * win[i]; im[i] = 0; }
+    fftInPlace(re, im);
+    const mag = new Float32Array(kMax + 1);
+    const L = new Float32Array(kMax + 1);
+    let fl = 0, lf = 0;
+    for (let i = 1; i <= kMax; i++) {
+      const m = Math.hypot(re[i], im[i]);
+      mag[i] = m; L[i] = Math.log(1 + 100 * m);
+      const dlt = L[i] - prevL[i];
+      if (dlt > 0) { fl += dlt; if (i <= kLow) lf += dlt; }
+    }
+    prevL = L;
+    flux[f] = fl; lowFlux[f] = lf;
+    if (deep) mags.push(mag); else melCand.push(salienceOf(mag));
+    if (f % 200 === 0) yield { p: 0.35 + 0.3 * f / Math.max(1, nF), s: deep ? 'Separating the drums' : 'Following the beat and the melody' };
+  }
+  const fr = fs / H;   // onset frames per second
+  if (deep) {
+    // drums vs. the rest (median filtering): a sound that lasts in time is harmonic, one spread across frequency is a hit
+    const W = 8;
+    const harm = [];
+    for (let f = 0; f < nF; f++) {
+      const hm = new Float32Array(kMax + 1);
+      const col = [];
+      for (let i = 1; i <= kMax; i++) {
+        col.length = 0;
+        for (let j = Math.max(0, f - W); j <= Math.min(nF - 1, f + W); j++) col.push(mags[j][i]);
+        col.sort((a, b) => a - b);
+        const hv = col[col.length >> 1];
+        const fv = [];
+        for (let j = Math.max(1, i - 8); j <= Math.min(kMax, i + 8); j++) fv.push(mags[f][j]);
+        fv.sort((a, b) => a - b);
+        const pv = fv[fv.length >> 1];
+        hm[i] = mags[f][i] * (hv * hv / (hv * hv + pv * pv + 1e-12));
+      }
+      harm.push(hm);
+      if (f % 100 === 0) yield { p: 0.5 + 0.15 * f / nF, s: 'Separating the drums' };
+    }
+    for (let f = 0; f < nF; f++) { melCand.push(salienceOf(harm[f])); if (f % 300 === 0) yield { p: 0.65 + 0.05 * f / nF, s: 'Following the melody' }; }
+    // onsets from what the drums left out (percussive part)
+    let pL = new Float32Array(kMax + 1);
+    for (let f = 0; f < nF; f++) {
+      const L = new Float32Array(kMax + 1);
+      let fl = 0;
+      for (let i = 1; i <= kMax; i++) { const p = Math.max(0, mags[f][i] - harm[f][i]); L[i] = Math.log(1 + 100 * p); const dlt = L[i] - pL[i]; if (dlt > 0) fl += dlt; }
+      pL = L; flux[f] = 0.6 * flux[f] + 0.4 * fl;
+    }
+  }
+  // 4. the tempo: how the onsets repeat (autocorrelation), leaning toward moderate tempos
+  yield { p: 0.7, s: 'Finding the tempo' };
+  const on = new Float32Array(nF);
+  {
+    const w = Math.round(fr);   // subtract the local average (one second), keep what sticks out
+    let acc = 0;
+    const pre = new Float64Array(nF + 1);
+    for (let f = 0; f < nF; f++) { acc += flux[f]; pre[f + 1] = acc; }
+    let sd = 0;
+    for (let f = 0; f < nF; f++) { const a = Math.max(0, f - w), b = Math.min(nF, f + w + 1); on[f] = Math.max(0, flux[f] - (pre[b] - pre[a]) / (b - a)); sd += on[f] * on[f]; }
+    sd = Math.sqrt(sd / Math.max(1, nF)) || 1;
+    for (let f = 0; f < nF; f++) on[f] /= sd;
+  }
+  let bpm = o.bpm || 0;
+  let period;
+  if (!bpm) {
+    const lagLo = Math.round(fr * 60 / 200), lagHi = Math.round(fr * 60 / 50);
+    let best = -1, bestL = Math.round(fr * 0.5);
+    const acf = new Float64Array(lagHi + 2);
+    for (let L = lagLo; L <= lagHi; L++) { let s = 0; for (let f = 0; f + L < nF; f++) s += on[f] * on[f + L]; acf[L] = s / (nF - L); }
+    for (let L = lagLo; L <= lagHi; L++) {
+      // a beat's lag also shows at twice the lag: count both, and prefer tempos near 110 BPM (a log-Gaussian weight)
+      const b = 60 * fr / L, w = Math.exp(-0.5 * Math.pow(Math.log2(b / 110) / 0.9, 2));
+      const sc = w * (acf[L] + 0.5 * (2 * L <= lagHi ? acf[2 * L] : 0) + 0.25 * (Math.round(L / 2) >= lagLo ? acf[Math.round(L / 2)] : 0));
+      if (sc > best) { best = sc; bestL = L; }
+    }
+    // the exact lag between frames (a parabola through the peak)
+    const a = acf[bestL - 1] || 0, b0 = acf[bestL], c = acf[bestL + 1] || 0, den = a - 2 * b0 + c;
+    period = bestL + (den ? Math.max(-0.5, Math.min(0.5, (a - c) / (2 * den))) : 0);
+    bpm = 60 * fr / period;
+  } else period = 60 * fr / bpm;
+  // 5. the beats: the best chain of strong onsets about one period apart (Ellis's dynamic programming)
+  yield { p: 0.74, s: 'Finding the beats' };
+  const tight = 120;
+  const C = new Float64Array(nF), back = new Int32Array(nF).fill(-1);
+  for (let f = 0; f < nF; f++) {
+    let bv = 0, bi = -1;
+    const lo = Math.max(0, Math.round(f - 2 * period)), hi = f - Math.round(period / 2);
+    for (let j = lo; j <= hi; j++) { const v = C[j] - tight * Math.pow(Math.log((f - j) / period), 2); if (v > bv || bi < 0) { bv = v; bi = j; } }
+    C[f] = on[f] + (bi >= 0 ? Math.max(0, bv) : 0);
+    back[f] = bi >= 0 && bv > 0 ? bi : -1;
+  }
+  let end = nF - 1, bestEnd = -Infinity;
+  for (let f = Math.max(0, nF - Math.round(period * 1.5)); f < nF; f++) if (C[f] > bestEnd) { bestEnd = C[f]; end = f; }
+  const beatF = [];
+  for (let f = end; f >= 0; f = back[f]) { beatF.push(f); if (back[f] < 0) break; }
+  beatF.reverse();
+  const frameT = (f) => (f * H + N / 2) / fs;
+  let beats = beatF.map(frameT);
+  // the music's start and end: trim beats in silence
+  const loud = (t) => { const i = frames.findIndex((g) => g.t >= t); const g = frames[Math.max(0, i)]; return g && g.rms > peakRms * 0.05; };
+  while (beats.length > 2 && !loud(beats[0] + 0.05) && !loud(beats[1])) beats.shift();
+  while (beats.length > 2 && !loud(beats[beats.length - 1]) && !loud(beats[beats.length - 2])) beats.pop();
+  // extend the grid to cover the sound at both ends
+  const bp = 60 / bpm;
+  // (only where something is really playing: the last chord fading away is not more music)
+  const busy = (t) => { const f = Math.round((t * fs - N / 2) / H); let m = 0; for (let j = Math.max(0, f - 4); j <= Math.min(nF - 1, f + 4); j++) m = Math.max(m, on[j] || 0); return m > 0.8; };
+  while (beats.length && beats[0] - bp > 0 && loud(beats[0] - bp * 0.5) && busy(beats[0] - bp)) beats.unshift(beats[0] - bp);
+  while (beats.length && beats[beats.length - 1] + bp < dur && loud(beats[beats.length - 1] + bp * 0.5) && busy(beats[beats.length - 1] + bp)) beats.push(beats[beats.length - 1] + bp);
+  while (beats.length > 4 && !busy(beats[beats.length - 1]) && !busy(beats[beats.length - 2])) beats.pop();
+  if (o.beatShift) beats = beats.map((b) => b + o.beatShift);
+  if (beats.length < 4) throw new Error('no beat');
+  // the melody line, frame by frame (written out as notes further down)
+  const best = melCand.map((c) => (c.length ? c[0][1] : 0));
+  const sorted = Array.from(best).sort((a, b) => a - b);
+  const p90 = sorted[Math.floor(sorted.length * 0.9)] || 1;
+  const vthr = (o.melThr || 0.32) * p90;
+  const pitch = new Int16Array(melCand.length).fill(-1), psal = new Float32Array(melCand.length);
+  let prevP = -1, prevF = -99;
+  for (let f = 0; f < melCand.length; f++) {
+    const cands = melCand[f];
+    if (!cands.length || cands[0][1] < vthr || !frames.length) continue;
+    // stay near the last note when another pitch is nearly as strong (melodies move mostly by steps)
+    // the tune usually rides on top of the accompaniment: among strong pitches, lean toward the higher one
+    const sky = (c) => c[1] * (1 + (o.sky === undefined ? 0.02 : o.sky) * (c[0] - 60));
+    let pick = cands.reduce((a2, c) => (c[1] >= cands[0][1] * 0.6 && sky(c) > sky(a2) ? c : a2), cands[0]);
+    if (prevP >= 0 && f - prevF < 8) {
+      let bs = -Infinity;
+      cands.forEach((c) => { if (c[1] < cands[0][1] * 0.6) return; const v = sky(c) / cands[0][1] - 0.035 * Math.min(12, Math.abs(c[0] - prevP)); if (v > bs) { bs = v; pick = c; } });
+    }
+    // octave errors: a strong pitch an octave below the chosen one, with the chosen one as its overtone, is the real one
+    pitch[f] = pick[0]; psal[f] = pick[1]; prevP = pick[0]; prevF = f;
+  }
+  // smooth: a median over five frames
+  const pm = new Int16Array(pitch.length).fill(-1);
+  for (let f = 0; f < pitch.length; f++) {
+    const w = [];
+    for (let j = f - 2; j <= f + 2; j++) if (j >= 0 && j < pitch.length) w.push(pitch[j]);
+    w.sort((a, b) => a - b);
+    pm[f] = pitch[f] < 0 && w.filter((v) => v >= 0).length < 3 ? -1 : w[w.length >> 1];
+  }
+  // 6. chroma per beat (the median-like average of the frames inside each beat)
+  yield { p: 0.78, s: 'Reading the chords' };
+  const nb = beats.length;
+  const bEnd = (i) => (i + 1 < nb ? beats[i + 1] : beats[i] + bp);
+  const B = [];
+  let fi = 0;
+  for (let i = 0; i < nb; i++) {
+    const c = new Float64Array(12), b = new Float64Array(12), lv = new Float64Array(12);
+    let n = 0, rms = 0;
+    while (fi < frames.length && frames[fi].t < beats[i]) fi++;
+    for (let j = fi; j < frames.length && frames[j].t < bEnd(i); j++) {
+      const g = frames[j];
+      // the first frames right on the beat still ring with the chord before: count them less
+      const w = g.t - beats[i] < 0.06 ? 0.4 : 1;
+      // the melody's own note counts less: a passing note in the tune is not part of the chord
+      const fm = Math.round((g.t * fs - N / 2) / H), mp = fm >= 0 && fm < pm.length ? pm[fm] : -1, mpc = mp >= 0 ? mp % 12 : -1;
+      for (let p = 0; p < 12; p++) { c[p] += w * g.c[p] * (p === mpc ? 0.6 : 1); b[p] += w * g.b[p]; }
+      if (g.low >= 0) lv[g.low] += w;
+      rms += g.rms; n++;
+    }
+    let low = -1, lb = 0;
+    for (let p = 0; p < 12; p++) if (lv[p] > lb) { lb = lv[p]; low = p; }
+    B.push({ c, b, low: n && lb >= n * 0.4 ? low : -1, rms: n ? rms / n : 0, t: beats[i], e: bEnd(i) });
+  }
+  // 7. the meter (3 or 4 beats a bar) and where bar 1 starts: chords change most on the first beat of a bar
+  const cosd = (a, b) => { let s = 0, na = 0, nb2 = 0; for (let p = 0; p < 12; p++) { s += a[p] * b[p]; na += a[p] * a[p]; nb2 += b[p] * b[p]; } return na && nb2 ? 1 - s / Math.sqrt(na * nb2) : 0; };
+  const nov = B.map((g, i) => (i ? cosd(g.c, B[i - 1].c) + 0.5 * cosd(g.b, B[i - 1].b) : 0));
+  const lowAt = B.map((g) => { const f = Math.round((g.t * fs - N / 2) / H); let m = 0; for (let j = Math.max(0, f - 2); j <= Math.min(nF - 1, f + 2); j++) m = Math.max(m, lowFlux[j]); return m; });
+  const lmx = Math.max(1e-9, ...lowAt);
+  const meterScore = (m, p) => {
+    let a = 0, na = 0, r = 0, nr = 0;
+    for (let i = 1; i < nb; i++) { const v = nov[i] + 0.25 * lowAt[i] / lmx; if ((i - p) % m === 0) { a += v; na++; } else { r += v; nr++; } }
+    return na && nr ? a / na - r / nr : 0;
+  };
+  let meter = o.meter || 4, down = 0;
+  {
+    let b4 = -Infinity, p4 = 0, b3 = -Infinity, p3 = 0;
+    for (let p = 0; p < 4; p++) { const s = meterScore(4, p); if (s > b4) { b4 = s; p4 = p; } }
+    for (let p = 0; p < 3; p++) { const s = meterScore(3, p); if (s > b3) { b3 = s; p3 = p; } }
+    if (!o.meter) meter = b3 > b4 * 1.3 && b3 > 0.04 ? 3 : 4;
+    down = meter === 3 ? p3 : p4;
+    if (o.downbeat !== undefined) down = ((o.downbeat % meter) + meter) % meter;
+  }
+  const posIn = (i) => (((i - down) % meter) + meter) % meter;
+  // 8. the chords: score every chord on every beat, then find the best path, where changing chord costs something
+  //    (less on the first beat of a bar, a little more mid-bar, most on the other beats)
+  const types = SONG_TYPES.map((s) => HEAR_TYPES.findIndex((h) => h.sym === s)).filter((i) => i >= 0);
+  const states = [];
+  for (let r = 0; r < 12; r++) types.forEach((ti) => states.push({ root: r, ti, sym: HEAR_TYPES[ti].sym }));
+  const S = states.length;   // state S = no chord
+  const quiet = (g) => g.rms < Math.max(0.003, peakRms * 0.05);
+  const emitBase = B.map((g) => {
+    const e = new Float64Array(S + 1);
+    if (quiet(g)) { e[S] = 10; return e; }
+    const sc = scoreChroma(g.c, g.b, g.low);
+    const byKey = new Map(sc.map((c) => [c.root * 100 + c.type, c.score]));
+    // in a full band the bass line is the best clue to the root
+    let bm = 0; for (let p = 0; p < 12; p++) bm = Math.max(bm, g.b[p]);
+    // (an inversion's bass is its 3rd or 5th: it counts too, a little less, so G/B is not taken for Bm)
+    states.forEach((st, k) => {
+      const v = byKey.get(st.root * 100 + st.ti);
+      if (v === undefined) { e[k] = 0; return; }
+      const iv = HEAR_TYPES[st.ti].iv;
+      const bv = bm > 0 ? Math.max(g.b[st.root], 0.75 * g.b[(st.root + iv[1]) % 12], 0.6 * g.b[(st.root + iv[2]) % 12]) / bm : 0;
+      e[k] = 12 * (v + (o.bassW || 0.1) * bv + (g.low === st.root ? 0.04 : 0));
+    });
+    e[S] = 12 * 0.42;
+    return e;
+  });
+  const locked = (o.locked || []).filter((l) => l && Number.isInteger(l.root));
+  const viterbi = (prior) => {
+    const emit = emitBase.map((e, i) => {
+      const out = Float64Array.from(e);
+      if (prior) states.forEach((st, k) => { out[k] += prior(st.root, st.sym); });
+      // chords you corrected stay as you set them
+      const mid = (B[i].t + B[i].e) / 2;
+      const lk = locked.find((l) => mid >= l.start && mid < l.end);
+      if (lk) states.forEach((st, k) => { out[k] = st.root === lk.root && st.sym === (SONG_TYPES.includes(lk.sym) ? lk.sym : (MINORISH.has(lk.sym) ? 'm' : '')) ? 40 : 0; });
+      return out;
+    });
+    const cost = (i) => { const p = posIn(i); return p === 0 ? 1.1 : (meter === 4 && p === 2) ? 1.9 : 3.2; };
+    let prev = emit[0].slice();
+    const bk = [];
+    for (let i = 1; i < nb; i++) {
+      let bi = 0;
+      for (let q = 1; q <= S; q++) if (prev[q] > prev[bi]) bi = q;
+      const cur = new Float64Array(S + 1), bb = new Int16Array(S + 1), sw = cost(i);
+      for (let q = 0; q <= S; q++) { const stay = prev[q], jump = prev[bi] - sw; if (stay >= jump) { cur[q] = stay + emit[i][q]; bb[q] = q; } else { cur[q] = jump + emit[i][q]; bb[q] = bi; } }
+      bk.push(bb); prev = cur;
+    }
+    let st = 0;
+    for (let q = 1; q <= S; q++) if (prev[q] > prev[st]) st = q;
+    const path = new Int16Array(nb);
+    path[nb - 1] = st;
+    for (let i = nb - 2; i >= 0; i--) { st = bk[i][st]; path[i] = st; }
+    return path;
+  };
+  const segsOf = (path) => {
+    const out = [];
+    for (let i = 0; i < nb; i++) { const l = out[out.length - 1]; if (l && l.st === path[i]) { l.b1 = i; } else out.push({ st: path[i], b0: i, b1: i }); }
+    return out;
+  };
+  // first pass without a key, then the key, then again preferring the key's own chords
+  const pass1 = segsOf(viterbi(null));
+  const toSlots = (segs) => segs.filter((g) => g.st < S).map((g) => { const st = states[g.st]; const pcs = HEAR_TYPES[st.ti].iv.map((i) => (st.root + i) % 12); return { name: '', tones: pcs.map((pc) => ({ pc })), beats: g.b1 - g.b0 + 1 }; });
+  const tot = new Float64Array(12);
+  B.forEach((g) => { if (!quiet(g)) for (let p = 0; p < 12; p++) tot[p] += g.c[p]; });
+  const keyOf = (segs) => songKey(segs.filter((g) => g.st < S).map((g) => ({ root: states[g.st].root, sym: states[g.st].sym, beats: g.b1 - g.b0 + 1 })));
+  let key = o.key || keyOf(pass1);
+  yield { p: 0.84, s: 'Checking the chords against the key' };
+  let path = viterbi(key ? ((r, sym) => {
+    const sc = keyScale(key.tonic, key.mode);
+    if (key.mode === 'minor') sc.push((key.tonic + 11) % 12);
+    const h = HEAR_TYPES.find((t) => t.sym === sym);
+    const inn = h.iv.every((i) => sc.includes((r + i) % 12));
+    return inn ? 0.55 : 0;
+  }) : null);
+  let segs = segsOf(path);
+  // very short chords (one beat) between two of the same are usually passing notes: join them
+  for (let i = 1; i + 1 < segs.length; i++) {
+    const g = segs[i];
+    if (g.b1 === g.b0 && segs[i - 1].st === segs[i + 1].st && !locked.length) { segs[i - 1].b1 = segs[i + 1].b1; segs.splice(i, 2); i--; }
+  }
+  if (!o.key) key = keyOf(segs) || key;
+  // 9. name each chord from all of its beats together: 7ths, 6ths, sus, slash chords and the bass note
+  yield { p: 0.88, s: 'Naming the chords' };
+  const flats = key ? ([5, 10, 3, 8, 1, 6].includes(key.tonic) && key.mode === 'major') || ([2, 7, 0, 5, 10, 3].includes(key.tonic) && key.mode === 'minor') : false;
+  const keyPcs = key ? keyScale(key.tonic, key.mode).concat(key.mode === 'minor' ? [(key.tonic + 11) % 12] : []) : null;
+  const prior = keyPcs ? (r, sym) => { const h = HEAR_TYPES.find((t) => t.sym === sym); return h && h.iv.every((i) => keyPcs.includes((r + i) % 12)) ? 0.03 : 0; } : null;
+  const chords = [];
+  segs.forEach((g) => {
+    const start = B[g.b0].t, endT = B[g.b1].e;
+    if (g.st === S) { chords.push({ none: true, start, end: endT, b0: g.b0, b1: g.b1 }); return; }
+    const st = states[g.st];
+    const c = new Float64Array(12), b = new Float64Array(12), lv = new Float64Array(12);
+    let n = 0;
+    for (let i = g.b0; i <= g.b1; i++) { if (quiet(B[i])) continue; n++; for (let p = 0; p < 12; p++) { c[p] += B[i].c[p]; b[p] += B[i].b[p]; } if (B[i].low >= 0) lv[B[i].low]++; }
+    let low = -1, lb = 0;
+    for (let p = 0; p < 12; p++) if (lv[p] > lb) { lb = lv[p]; low = p; }
+    const lk = locked.find((l) => (start + endT) / 2 >= l.start && (start + endT) / 2 < l.end);
+    let root = st.root, sym = st.sym, bass, conf = 0.5, others = [];
+    if (lk) { root = lk.root; sym = lk.sym; bass = lk.bass; conf = 1; }
+    else if (n) {
+      const h = hearChord(c, b, 1, prior, lb >= n * 0.5 ? low : -1, null, lb >= n * 0.75);
+      // keep the path's root unless the full look is clearly sure of another one
+      if (h && (h.root === root || h.conf > 0.6)) { root = h.root; sym = h.sym; bass = h.bass; }
+      else if (h) { sym = extendOf(c, root, sym, null) || sym; }
+      conf = h ? h.conf : 0.4;
+      // a richer name (7th, 6th, 9th, sus, dim) only when it fits the sound clearly better than the plain chord
+      const plainOf = (q) => ({ '°': 'm', '°7': 'm', 'm7♭5': 'm', 'm6': 'm', m7: 'm', m9: 'm', '6': '', '+': '', maj7: '', '7': '', '9': '', maj9: '', '7sus4': 'sus4', sus2: '', sus4: '' })[q];
+      const pl = plainOf(sym);
+      if (pl !== undefined && pl !== sym) {
+        const gain = chordFit(c, root, sym) - chordFit(c, root, pl);
+        const need = ['°', '°7', 'm7♭5', '+'].includes(sym) ? 0.05 : ['sus2', 'sus4', '6', 'm6'].includes(sym) ? 0.03 : 0.016;
+        if (gain < need) sym = pl === 'sus4' && chordFit(c, root, 'sus4') - chordFit(c, root, '') < 0.03 ? '' : pl;
+      }
+      others = h ? h.others.filter((x) => !(x.root === root && x.sym === sym)).slice(0, 3).map((x) => ({ root: x.root, sym: x.sym, bass: x.bass })) : [];
+      // a strong bass note under a triad that is one of its own notes: a slash chord (C/E)
+      if (bass === undefined && lb >= n * 0.6 && low !== root) {
+        let bm = 0; for (let p = 0; p < 12; p++) bm = Math.max(bm, b[p]);
+        const tones = (HEAR_TYPES.find((t) => t.sym === sym) || HEAR_TYPES[0]).iv.map((i) => (root + i) % 12);
+        if (tones.includes(low) && b[low] >= 0.85 * bm && b[root] < 0.35 * b[low]) bass = low;
+      }
+    }
+    const ch = songChord(root, sym, bass, flats);
+    chords.push({ root, sym, bass, name: ch.name, pcs: ch.tones.map((t) => t.pc), start, end: endT, b0: g.b0, b1: g.b1, beats: g.b1 - g.b0 + 1, conf, locked: !!lk, others: others.map((x) => songChord(x.root, x.sym, x.bass, flats).name) });
+  });
+  // the same chord twice in a row after naming: join
+  const merged = [];
+  chords.forEach((c) => { const l = merged[merged.length - 1]; if (l && !l.none && !c.none && l.name === c.name) { l.end = c.end; l.b1 = c.b1; l.beats += c.beats; l.conf = Math.max(l.conf, c.conf); } else merged.push(c); });
+  // 10. the melody: the strongest pitch frame by frame, kept smooth, cut into notes at onsets and pitch changes
+  yield { p: 0.92, s: 'Writing out the melody' };
+  // onsets inside a held pitch split it (repeated notes)
+  const onPeak = (f) => on[f] > 1.3 && on[f] >= (on[f - 1] || 0) && on[f] >= (on[f + 1] || 0);
+  const melody = [];
+  let cur = null;
+  const tOf = frameT;
+  // the melody's own level, smoothed a little: a dip and a rise again inside one pitch is a new note
+  const lv = new Float32Array(pm.length);
+  for (let f = 0; f < pm.length; f++) { let q = 0, n = 0; for (let j = f - 1; j <= f + 1; j++) if (j >= 0 && j < pm.length && pm[j] === pm[f]) { q += psal[j]; n++; } lv[f] = n ? q / n : 0; }
+  const dipAt = (f, f0) => { if (f - f0 < 4 || f + 3 >= pm.length) return false; const before = Math.max(...Array.from(lv.slice(Math.max(f0, f - 8), f))); const after = Math.max(lv[f + 1], lv[f + 2], lv[f + 3]); return lv[f] < 0.72 * before && lv[f] < 0.72 * after && lv[f] <= lv[f - 1] && lv[f] <= lv[f + 1]; };
+  for (let f = 0; f < pm.length; f++) {
+    const p = pm[f];
+    if (cur && (p !== cur.midi || (onPeak(f) && f - cur.f0 > 4 && dipAt(f, cur.f0)) || dipAt(f, cur.f0))) { cur.f1 = f; melody.push(cur); cur = null; }
+    if (p >= 0 && !cur) cur = { midi: p, f0: f };
+  }
+  if (cur) { cur.f1 = pm.length; melody.push(cur); }
+  const minF = Math.round(0.075 * fr);
+  let notes = melody.filter((m) => m.f1 - m.f0 >= minF).map((m) => ({ midi: m.midi, start: tOf(m.f0), dur: (m.f1 - m.f0) * H / fs }));
+  // the grid: every note's place in 16ths of the beat
+  const stepOf = (t) => {
+    let i = 0;
+    while (i + 1 < nb && beats[i + 1] <= t) i++;
+    const len = bEnd(i) - beats[i];
+    return i * 4 + Math.max(0, Math.min(3, Math.round(((t - beats[i]) / len) * 4)));
+  };
+  notes.forEach((m) => { m.step = stepOf(m.start); m.len = Math.max(1, stepOf(m.start + m.dur) - m.step); });
+  // join a note to the previous one at the same pitch when no gap or onset separates them
+  const mel2 = [];
+  notes.forEach((m) => { const l = mel2[mel2.length - 1]; if (l && l.midi === m.midi && m.start - (l.start + l.dur) < 0.03 && m.step === l.step + l.len) { l.dur = m.start + m.dur - l.start; l.len += m.len; } else mel2.push(m); });
+  notes = mel2;
+  // 11. which notes were played (melody and chords), and the scales that fit
+  const w = new Float64Array(12);
+  notes.forEach((m) => { w[m.midi % 12] += m.dur; });
+  merged.forEach((c) => { if (!c.none) c.pcs.forEach((p) => { w[p] += 0.25 * (c.end - c.start); }); });
+  const plain = merged.filter((c) => !c.none);
+  const ana = plain.length ? analyzeProg(plain.map((c) => ({ name: c.name, tones: c.pcs.map((pc) => ({ pc })), bass: c.bass, beats: c.beats })), key ? { hk: key.tonic, hm: key.mode } : null) : null;
+  if (ana && key && !key.blues && !plain.some((c) => c.sym === '7') && (ana.key.tonic !== key.tonic || ana.key.mode !== key.mode) && !o.key) {
+    // the naming step can tip the balance: take the chord analysis' key when it is clearly better
+    key = { tonic: ana.key.tonic, mode: ana.key.mode };
+  }
+  yield { p: 0.98, s: 'Explaining it' };
+  const scales = scaleMatches(Array.from(w), { first: notes.length ? notes[0].midi % 12 : -1, last: notes.length ? notes[notes.length - 1].midi % 12 : -1, lowest: plain.length ? plain[plain.length - 1].root : -1 });
+  return {
+    dur, tune, bpm, beats, meter, down, chords: merged, key, ana, melody: notes, scales, weights: Array.from(w), flats, deep,
+    bars: (() => {
+      const out = [];
+      for (let i = down - meter; i < nb; i += meter) { const a = Math.max(0, i), b = Math.min(nb - 1, i + meter - 1); if (b >= a) out.push({ b0: a, b1: b, start: beats[a], end: bEnd(b), pickup: i < 0 }); }
+      // no empty bars after the music, or before it
+      const has = (bar) => merged.some((c) => !c.none && c.end > bar.start + 0.05 && c.start < bar.end - 0.05);
+      while (out.length > 1 && !has(out[out.length - 1])) out.pop();
+      while (out.length > 1 && !has(out[0])) out.shift();
+      return out;
+    })(),
+  };
 }
 
 /* ---------- Tuner ---------- */
@@ -2295,7 +2790,7 @@ function chordAtLevel(root, pcs, level, key) {
 
 /* ---------- MIDI files for a DAW ----------
    A standard MIDI file (type 1, 480 ticks per quarter note): a first track with the name, tempo, time signature, key
-   signature and the chord names as markers, then one track per part (chords, bass, solo), each with its own channel and
+   signature and the chord names as markers, then one track per part (chords, bass, melody), each with its own channel and
    General MIDI instrument. Any DAW opens it: Ableton, Logic, FL Studio, Cubase, Reaper, GarageBand… */
 const MIDI_PPQ = 480;
 const KEY_SHARPS = { 0: 0, 7: 1, 2: 2, 9: 3, 4: 4, 11: 5, 6: 6, 1: -5, 8: -4, 3: -3, 10: -2, 5: -1 };   // major keys on the circle
@@ -2393,5 +2888,5 @@ function zipStore(files) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { spell, buildPattern, dotsFor, findVoicings, patternsFor, harmonize, relatedChords, chordShapes, ENTRIES, INV, SETS, SHARP_NAMES, FLAT_NAMES, OPEN, fmtLabel, slotMidis, slotPlan, tempoFromTaps, moveItem, cleanProg, PROG_MAX, SPEEDS, chordSearch, pickerChord, QUAL, ARP_ENTRIES, RHYTHMS, rhythmOf, CUSTOM_RHYTHMS, cleanRhythm, regridSteps, regridPicks, stringNote, analyzeHits, classifyHits, estimateStep, hitsToPattern, detectPitch, stringForPitch, stringForHit, COMMON_PROGS, progChords, GUITARS, ksRender, romanBase, nextMoves, fftInPlace, chromaFrame, downTo11k, scoreChroma, hearChord, chordTrack, guessKey, HEAR_TYPES, CHROMA_N, tuneFrom, withBass, analyzeProg, chordFromRoman, chordSym, romanOf, keyScale, scaleMatches, grooveFromHits, GROOVE_MAX_BEATS, HEAR_LOW, HEAR_7, HEAR_9, HEAR_X, HEAR_SLASH, tunerPitch, tunerRead, TUNINGS, chordQuality, chordScales, progressionScales, chordTransition, notesFromPitch, scalePcsOf, toneRole, mapEntry, chordAtLevel, chordFamily, midiFile, chordParts, zipStore, MIDI_PPQ };
+  module.exports = { songJob, songChord, songKey, SONG_TYPES, spell, buildPattern, dotsFor, findVoicings, patternsFor, harmonize, relatedChords, chordShapes, ENTRIES, INV, SETS, SHARP_NAMES, FLAT_NAMES, OPEN, fmtLabel, slotMidis, slotPlan, tempoFromTaps, moveItem, cleanProg, PROG_MAX, SPEEDS, chordSearch, pickerChord, QUAL, ARP_ENTRIES, RHYTHMS, rhythmOf, CUSTOM_RHYTHMS, cleanRhythm, regridSteps, regridPicks, stringNote, analyzeHits, classifyHits, estimateStep, hitsToPattern, detectPitch, stringForPitch, stringForHit, COMMON_PROGS, progChords, GUITARS, ksRender, romanBase, nextMoves, fftInPlace, chromaFrame, downTo11k, scoreChroma, hearChord, chordTrack, guessKey, HEAR_TYPES, CHROMA_N, tuneFrom, withBass, analyzeProg, chordFromRoman, chordSym, romanOf, keyScale, scaleMatches, grooveFromHits, GROOVE_MAX_BEATS, HEAR_LOW, HEAR_7, HEAR_9, HEAR_X, HEAR_SLASH, tunerPitch, tunerRead, TUNINGS, chordQuality, chordScales, progressionScales, chordTransition, notesFromPitch, scalePcsOf, toneRole, mapEntry, chordAtLevel, chordFamily, midiFile, chordParts, zipStore, MIDI_PPQ };
 }
