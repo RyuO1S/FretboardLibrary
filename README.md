@@ -1,6 +1,6 @@
 # Fretboard Library
 
-A guitar music-theory site organized into four areas: Explore scales and keys, Learn & practise with lessons and a play-along game, Create progressions and melodies, and Listen with a tuner, chord listener and song analyzer. The Studio can write or record solos over your own progression and export them as MIDI; song analysis runs locally in the browser.
+A guitar music-theory site: scales, arpeggios and chord shapes on the fretboard, a key explorer with the circle of fifths, a progression workspace with strumming and picking patterns, and a chord listener.
 
 ## Run it on your own computer
 
@@ -13,21 +13,31 @@ python3 -m http.server 8000
 
 Then open http://localhost:8000 in Chrome, Edge or Safari and press **Listen live**.
 
-## Learn and practise
+## Accounts (sign in and save progressions)
 
-Open **Learn & practise → Practice game** to play scale drills across fretboard positions or answer the site's improvisation phrases. Set the level and tempo; optional microphone scoring listens to your playing.
+The site can let people sign in with an emailed link (no password), or with Google, and keep their saved progressions in their own account. It uses [Supabase](https://supabase.com) (free plan). Until it is set up, progressions are saved in each person's browser.
 
-## Analyze a song
+1. Create a free Supabase account and a new project.
+2. In the project, open **SQL Editor → New query**, paste everything from `supabase/setup.sql`, and press **Run**. This makes the `progressions` table and the rules that keep each person's rows private.
+3. Open **Authentication → URL Configuration**:
+   - **Site URL**: where the site lives, for now `http://localhost:8000`.
+   - **Redirect URLs**: add `http://localhost:8000/**`, and later your real address (for example `https://your-site.vercel.app/**`).
+4. Open **Settings → API** and copy the **Project URL** and the **anon public** key into `config.js`. Never use the `service_role` key in the site.
+5. Reload the site. "My progressions" in the Progression tab now shows the sign-in box.
 
-Open **Listen → Analyze a song** and choose an audio or video file. Its audio is decoded and analyzed in the browser; it is not uploaded to a server. The analyzer shows the song's chords, melody, tempo and key, and lets you review and edit the transcription.
+Optional:
+- **Google sign-in**: in **Authentication → Providers → Google**, follow Supabase's steps to add a Google client ID, then set `google: true` in `config.js`.
+- **Email limits**: Supabase's built-in email sender only sends a few sign-in emails per hour. Before real users arrive, add your own email service under **Authentication → Emails → SMTP Settings** (Resend, Brevo and others have free plans).
 
 ## Files
 
 - `src/head.html`: styles and page markup
-- `src/theory.js`: the music engine (scales, chords, rhythm, recording, song analysis and MIDI export)
-- `src/ui.js`: the app, including its four areas and page navigation, practice game, Studio, lessons, scale map and song analyzer
-- `config.js`: optional Supabase settings for account-based progression sync
+- `src/theory.js`: the music engine (scales, chords, rhythm, recording and chord analysis)
+- `src/ui.js`: the app
 - `snd/`: guitar samples (one MP3 per instrument, with a JSON index of where each note starts)
+- `config.js`: your Supabase settings for accounts (see above)
+- `sw.js`, `manifest.webmanifest`, `icons/`: let the site work offline and be installed as an app (keep them next to `index.html`)
+- `supabase/setup.sql`: the database table and privacy rules for accounts
 - `build.sh`: joins the sources into `index.html`
 
 ## Credits

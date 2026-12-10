@@ -1,0 +1,29 @@
+Fretboard Library: Supabase email templates (OPTIONAL)
+The site works with Supabase's standard emails. Use these only if you want your own wording;
+Supabase lets you edit templates after you set up your own email sender (SMTP).
+Paste each one in Supabase: Authentication -> Emails -> Templates.
+These links carry their own one-time code, so they work in any browser and on any device.
+They use your Site URL (Authentication -> URL Configuration), which must be https://fretboardlibrary.pages.dev
+
+=== Confirm signup ===
+Subject: Confirm your Fretboard account
+Body:
+<h2>Welcome to Fretboard Theory Library</h2>
+<p>Confirm your email to finish creating your account:</p>
+<p><a href="{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=email">Confirm my email</a></p>
+<p>If you didn't sign up, you can ignore this email.</p>
+
+=== Magic Link ===
+Subject: Your sign-in link for Fretboard Theory Library
+Body:
+<h2>Sign in to Fretboard Theory Library</h2>
+<p><a href="{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=email">Sign me in</a></p>
+<p>This link works once and expires in an hour. If you didn't ask for it, you can ignore this email.</p>
+
+=== Reset Password ===
+Subject: Reset your Fretboard password
+Body:
+<h2>Reset your password</h2>
+<p>Someone asked to reset the password for your Fretboard Theory Library account. If it was you, choose a new one here:</p>
+<p><a href="{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=recovery">Choose a new password</a></p>
+<p>This link works once and expires in an hour. If you didn't ask, you can ignore this email: your password stays the same.</p>
