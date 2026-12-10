@@ -2246,6 +2246,60 @@ select, .lib input[type="search"] { border-radius: 10px; }
   .hero2 .hero-stats .hstat { padding: 18px 14px; }
   .hero2 .hero-stats .hstat:nth-child(odd) { padding-left: 0; }
 }
+/* ==================== The whole site in the welcome page's look ====================
+   Dark theme: a near-black stage lit from two corners (cyan top left, amber bottom right) with a fine grain;
+   panels as dark frosted glass over that light; the wordmark, kicker gradient and tight headlines of the welcome page.
+   Layouts are untouched: only colour, light, type and edges change. */
+:root:not([data-theme="light"]) { --bg: #050607; --panel: #101317; --btn: #161a1f; --line: #1f252b; }
+:root:not([data-theme="light"]) { background: #050607; }
+:root:not([data-theme="light"]) body { background: transparent; }
+/* the two corner lights, fixed to the window so every page is lit the same way while you scroll */
+:root:not([data-theme="light"]) .app::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse min(64vw, 1000px) min(72vh, 780px) at 0% 0%, rgba(56, 189, 216, 0.22), rgba(56, 189, 216, 0.07) 44%, transparent 72%),
+    radial-gradient(ellipse min(64vw, 1000px) min(72vh, 780px) at 100% 100%, rgba(245, 165, 36, 0.18), rgba(245, 165, 36, 0.06) 44%, transparent 72%); }
+:root:not([data-theme="light"]) .app::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.05; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* panels: dark frosted glass. Only these single-layer surfaces blur (stacked blur is slow); phones get a solid fill instead */
+:root:not([data-theme="light"]) .panel, :root:not([data-theme="light"]) .dock-in, :root:not([data-theme="light"]) .tabs {
+  background: rgba(14, 17, 21, 0.74); -webkit-backdrop-filter: blur(16px) saturate(140%); backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.075), 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 18px 40px -22px rgba(0, 0, 0, 0.8); }
+:root:not([data-theme="light"]) .dock-in { border: 0; border-radius: 999px; }
+@media (max-width: 720px) { :root:not([data-theme="light"]) .panel, :root:not([data-theme="light"]) .dock-in, :root:not([data-theme="light"]) .tabs { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(14, 17, 21, 0.94); } }
+/* the wordmark: the welcome page's ring with the amber note, and the name in spaced capitals */
+header h1.homelink { display: inline-flex; align-items: center; gap: 12px; font-family: var(--font-head); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; }
+header h1.homelink::before { content: ""; flex: none; width: 24px; height: 24px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid currentColor; background: radial-gradient(circle, var(--root-dot) 0 3.6px, transparent 4.6px); box-shadow: 0 0 12px -2px rgba(245, 165, 36, 0.45); }
+/* the tagline: the welcome page's kicker, cyan into amber */
+header p.tagline { margin-top: 10px; font-size: 0.92rem; font-weight: 600; letter-spacing: 0.005em; background: linear-gradient(90deg, #7fe3f5, #38bdd8 35%, #ffcf5a 75%, #f5a524); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 1; width: fit-content; }
+:root[data-theme="light"] header p.tagline { background-image: linear-gradient(90deg, #0b6b84, #0e7490 40%, #b45309 80%, #9a5800); }
+#tabLead { margin-top: 8px; }
+/* sub-page tabs: the chosen one underlined in the two light colours */
+.pagebar .pgpill[aria-selected="true"]::after { background: linear-gradient(90deg, #38bdd8, #f5a524); }
+.pagebar .pgpill { letter-spacing: -0.005em; }
+/* headlines inside pages: tight like the welcome page */
+.panel h2, .board-head h2 { letter-spacing: -0.025em; }
+.board-head h2 { font-size: clamp(1.45rem, 1.2rem + 0.8vw, 1.9rem); font-weight: 600; }
+.panel h3 { letter-spacing: -0.01em; }
+/* small details */
+:root:not([data-theme="light"]) { scrollbar-color: #2a3138 transparent; }
+::selection { background: rgba(56, 189, 216, 0.32); }
+:root:not([data-theme="light"]) .info { background: transparent; }
+/* ---- the rules carried over from the earlier research, applied site-wide ----
+   Linear: "structure felt, not seen" and warmer, less saturated greys -> neutral greys, hairlines instead of bars.
+   Swiss grid / no AI tropes -> no thick coloured left-border cards; section heads get a thin rule in the two light colours.
+   Spotify / Vercel: one accent, depth from lighter surfaces, hairline (shadow) borders. */
+:root:not([data-theme="light"]) { --muted: #a2a5a9; }
+.lsnhead, .imaiwrap, .songtempo { border: 0; border-left: 0; position: relative; overflow: hidden; box-shadow: 0 0 0 1px var(--hair, rgba(255, 255, 255, 0.08)); }
+.lsnhead::before, .imaiwrap::before, .songtempo::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, #38bdd8, rgba(56, 189, 216, 0.4) 45%, rgba(245, 165, 36, 0.6) 80%, #f5a524); opacity: 0.85; pointer-events: none; }
+:root:not([data-theme="light"]) .lsnhead { background: rgba(5, 6, 7, 0.55); }
+.lsnhead h2 { font-size: clamp(1.4rem, 1.2rem + 0.8vw, 1.9rem); letter-spacing: -0.03em; }
+.imtask, .lsn-listen, .anmatch, #earBody .earfb { border-left: 0; box-shadow: 0 0 0 1px var(--hair, rgba(255, 255, 255, 0.08)); }
+.imtask { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.anmatch { background: color-mix(in srgb, var(--root-dot) 6%, transparent); }
+.lsn-listen { background: color-mix(in srgb, var(--trk-chords) 7%, transparent); }
+.libitem.cur { box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 60%, transparent); }
+/* the lessons' "Part" headings and other section heads in the welcome page's spaced capitals, flush left */
+.lsnpart, .lsn-part, h3.part { letter-spacing: -0.01em; }
 .sitegate { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; background: var(--bg); }
 .sitegate[hidden] { display: none; }
 .gatebox { width: min(380px,100%); display: grid; gap: 12px; padding: 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); box-shadow: 0 12px 40px rgba(0,0,0,.18); }
