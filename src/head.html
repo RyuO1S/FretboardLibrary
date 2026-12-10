@@ -862,7 +862,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 :root:not(.alltabs) .app[data-tab="improv"] [data-tab-of]:not([data-tab-of="improv"]),
 :root:not(.alltabs) .app[data-tab="lessons"] [data-tab-of]:not([data-tab-of="lessons"]),
 :root:not(.alltabs) .app[data-tab="analyze"] [data-tab-of]:not([data-tab-of="analyze"]) { display: none !important; }
-:root:not(.alltabs) .app:not([data-tab="fretboard"]) .layout { grid-template-columns: minmax(0, 1fr); }
+:root:not(.alltabs) .app:not([data-tab="fretboard"]) .layout, :root:not(.alltabs) .app[data-page="compare"] .layout { grid-template-columns: minmax(0, 1fr); }
 /* comparing two scales on one neck */
 .cmpwrap { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin-bottom: 12px; }
 .cmppanel[hidden], .cmppanel .neck-scroll[hidden], .cmplegend[hidden], .autobar[hidden] { display: none !important; }
@@ -879,13 +879,16 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .cmpkey .k.a, .cmpkey .k.b2 { background: var(--cmp-a); box-shadow: 0 0 0 2px var(--board); }
 .cmpkey .k.b { background: var(--board); box-shadow: inset 0 0 0 3px var(--cmp-b), 0 0 0 1px var(--board); }
 .cmptickf { flex: 1 1 100%; }
-.cmpticks { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
-.cmptick { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 12px 6px 9px; border: 1px solid var(--btn-line); border-radius: 8px; background: var(--btn); color: var(--fg); font: inherit; font-size: .9rem; cursor: pointer; }
+.cmpticks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 10px; margin: 4px 0 6px; align-items: start; }
+.cmptick { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 6px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--fg); font: inherit; font-size: .95rem; text-align: left; cursor: pointer; user-select: none; }
+.cmptick:hover { background: var(--btn); border-color: var(--btn-line); }
+.cmptick .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmptick .fm { color: var(--muted); font-size: .76rem; white-space: nowrap; }
 .cmptick .box { width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 4px; flex: none; display: grid; place-items: center; }
 .cmptick[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
 .cmptick[aria-checked="true"] .box { background: var(--accent); border-color: var(--accent); }
 .cmptick[aria-checked="true"] .box::after { content: ''; width: 4px; height: 8px; border: solid var(--accent-fg); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
-.cmptick small { color: var(--muted); font-size: .74rem; }
+.cmptick small { color: var(--accent); font-size: .72rem; font-weight: 600; white-space: nowrap; }
 .cmptick[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .cmpmore > summary { cursor: pointer; color: var(--muted); font-size: .86rem; margin: 4px 0; }
 .cmptickhint { margin: 2px 0 0; }
@@ -907,6 +910,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .autobar:not(.on) .autoprog { display: none; }
 /* four areas, each with pages you swipe between */
 :root:not(.alltabs) .app[data-page="scales"] [data-page-of]:not([data-page-of~="scales"]),
+:root:not(.alltabs) .app[data-page="compare"] [data-page-of]:not([data-page-of~="compare"]),
 :root:not(.alltabs) .app[data-page="keys"] [data-page-of]:not([data-page-of~="keys"]),
 :root:not(.alltabs) .app[data-page="lessons"] [data-page-of]:not([data-page-of~="lessons"]),
 :root:not(.alltabs) .app[data-page="ear"] [data-page-of]:not([data-page-of~="ear"]),
@@ -954,6 +958,19 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .tabs .tabic { display: block; width: 19px; height: 19px; }
 }
 :root:not(.alltabs) .app[data-page="practice"] main > #boardPanel { order: -3; }
+/* the Compare page: the picker, then the two necks right on top of each other */
+:root:not(.alltabs) .app[data-page="compare"] main > #cmpPick { order: -6; }
+:root:not(.alltabs) .app[data-page="compare"] main > #boardPanel { order: -5; margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+:root:not(.alltabs) .app[data-page="compare"] main > #cmpPanel { order: -4; margin-top: -1px; border-top-left-radius: 0; border-top-right-radius: 0; border-top-style: dashed; }
+.app[data-page="compare"] #pinBtn, .app[data-page="compare"] #pickBtn, .app[data-page="compare"] #autoBar { display: none !important; }
+:root:not(.alltabs) .app[data-page="compare"] #boardPanel { padding-bottom: 6px; }
+:root:not(.alltabs) .app[data-page="compare"] #cmpPanel { padding-top: 8px; }
+.app[data-page="compare"] #cmpPanel .board-head { margin: 0 0 4px; }
+.app[data-page="compare"] #cmpPanel .board-head h2 { font-size: 1.1rem; }
+.app[data-page="compare"] #cmpPanel .board-head p { margin: 0; }
+.cmppick .cmpopts { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end; margin-top: 10px; }
+.cmppick .cmpopts .field { display: flex; flex-direction: column; gap: 4px; }
+.cmppick .cmpopts .field > span { font-size: .74rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 :root:not(.alltabs) .app[data-page="practice"] main > #pgPanel { order: -2; }
 @media (max-width: 920px) { :root:not(.alltabs) .app[data-page="practice"] .lib { display: none !important; } }
 @media (max-width: 420px) { .tabs button[role="tab"] { font-size: 0.8rem; padding: 6px 3px; gap: 4px; } .tabs .tabic { display: none; } }
@@ -2084,7 +2101,21 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         </div>
       </section>
 
-      <section class="panel" id="boardPanel" data-page-of="scales practice" data-tab-of="fretboard" aria-label="Fretboard">
+      <section class="panel cmppick" id="cmpPick" data-page-of="compare" data-tab-of="fretboard" aria-label="Pick two scales to compare">
+        <div class="h2row"><h2>Compare two scales</h2><button type="button" class="info" data-info="compare" aria-label="About comparing two scales">i</button></div>
+        <p class="hint" style="margin-top:0">Tick two scales (click, or Shift-click to add one more). The first goes on the top fretboard, the second on the fretboard right under it.</p>
+        <div id="cmpTicks" role="group" aria-label="Scales to compare"></div>
+        <p class="hint cmptickhint" id="cmpTickHint"></p>
+        <div class="cmpopts">
+          <label class="field"><span>Key of the top scale</span><select id="cmpKeyA" aria-label="Key of the top scale"></select></label>
+          <label class="field" id="cmpKeyRow"><span>Key of the second scale</span><select id="cmpKey" aria-label="Key of the second scale"></select></label>
+          <label class="field"><span>Where on the neck</span><select id="cmpPat" aria-label="Where on the neck"></select></label>
+          <div class="field"><span>Show</span><div class="seg cmpview" role="group" aria-label="How to show the two scales"><button type="button" data-cmpview="two" aria-pressed="true">Two necks</button><button type="button" data-cmpview="one" aria-pressed="false">One neck, combined</button></div></div>
+        </div>
+        <button type="button" class="tapbtn key" id="cmpShow" hidden>Show the comparison</button>
+      </section>
+
+      <section class="panel" id="boardPanel" data-page-of="scales practice compare" data-tab-of="fretboard" aria-label="Fretboard">
         <div class="board-head">
           <div>
             <div class="h2row"><h2 id="patTitle"></h2><button type="button" class="info" data-info="entry" aria-label="About this scale or chord">i</button><button type="button" class="info" data-info="board" aria-label="About reading the fretboard" title="Reading the fretboard">?</button></div>
@@ -2092,7 +2123,6 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
           </div>
           <div class="now" id="now" style="visibility:hidden"><span>♪</span> <b>C</b></div>
           <button type="button" class="tapbtn pinbtn" id="pinBtn" aria-pressed="true" hidden title="Keep the neck in view while you scroll">Neck pinned</button>
-          <button type="button" class="tapbtn cmpbtn" id="cmpBtn" aria-pressed="false" title="Show a second scale on its own neck, to compare">Compare</button>
           <button type="button" class="tapbtn pickbtn key" id="pickBtn" aria-pressed="false" title="Tap notes on the neck to build a chord from them">Pick notes</button>
           <div class="songtempo mini" data-songtempo="mini" role="group" aria-label="Song tempo, shared by every station"></div>
           <button type="button" class="play" id="playBtn"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg> Play</button>
@@ -2111,23 +2141,12 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
         <div class="minebar" id="mineBar" hidden></div>
       </section>
 
-      <section class="panel cmppanel" id="cmpPanel" data-page-of="scales" data-tab-of="fretboard" aria-label="Second scale, to compare" hidden>
+      <section class="panel cmppanel" id="cmpPanel" data-page-of="compare" data-tab-of="fretboard" aria-label="Second scale" hidden>
         <div class="board-head">
           <div>
-            <div class="h2row"><h2 id="cmpTitle"></h2><button type="button" class="info" data-info="compare" aria-label="About comparing two scales">i</button></div>
+            <div class="h2row"><h2 id="cmpTitle"></h2></div>
             <p id="cmpMeta"></p>
           </div>
-          <button type="button" class="tapbtn" id="cmpClose">Close compare</button>
-        </div>
-        <div class="cmpwrap" id="cmpField">
-          <div class="field cmptickf"><span id="cmpLbl">Tick two scales to compare</span>
-            <div id="cmpTicks" role="group" aria-labelledby="cmpLbl"></div>
-          </div>
-          <div class="field" id="cmpKeyRow"><span>Key of the second scale</span>
-            <select id="cmpKey" aria-label="Key of the second scale"></select>
-          </div>
-          <div class="cmpquick" id="cmpQuick" hidden></div>
-          <div class="seg cmpview" role="group" aria-label="How to show the two scales"><button type="button" data-cmpview="two" aria-pressed="true">Two necks</button><button type="button" data-cmpview="one" aria-pressed="false">One neck, combined</button></div>
         </div>
         <div class="neck-scroll" id="cmpNeckWrap"><svg id="neck2" role="img" aria-label="Fretboard of the second scale"></svg></div>
         <div class="cmplegend" id="cmpLegend"></div>
