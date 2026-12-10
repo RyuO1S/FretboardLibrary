@@ -2269,8 +2269,9 @@ select, .lib input[type="search"] { border-radius: 10px; }
 /* the two corner lights, fixed to the window so every page is lit the same way while you scroll */
 :root:not([data-theme="light"]) .app::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(ellipse min(64vw, 1000px) min(72vh, 780px) at 0% 0%, rgba(56, 189, 216, 0.22), rgba(56, 189, 216, 0.07) 44%, transparent 72%),
-    radial-gradient(ellipse min(64vw, 1000px) min(72vh, 780px) at 100% 100%, rgba(245, 165, 36, 0.18), rgba(245, 165, 36, 0.06) 44%, transparent 72%); }
+    radial-gradient(ellipse min(56vw, 880px) min(62vh, 660px) at 0% 0%, rgba(56, 189, 216, 0.12), rgba(56, 189, 216, 0.035) 44%, transparent 70%),
+    radial-gradient(ellipse min(56vw, 880px) min(62vh, 660px) at 100% 100%, rgba(245, 165, 36, 0.09), rgba(245, 165, 36, 0.03) 44%, transparent 70%); }
+/* the work pages keep the corner light quiet so it never pulls the eye from the neck and the controls (the welcome page has its own, stronger light) */
 :root:not([data-theme="light"]) .app::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.05; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 /* panels: dark frosted glass. Only these single-layer surfaces blur (stacked blur is slow); phones get a solid fill instead */
