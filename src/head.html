@@ -29,6 +29,11 @@
   --dot: #3cc6e0;
   --dot-fg: #04222a;
   --root-dot: #f5a524;
+  --cmp-a: #74e08a;      /* compare: notes only in the first scale (filled green) */
+  --cmp-a-fg: #0b2a12;
+  --cmp-b: #c9a2ff;      /* compare: notes only in the second scale (violet ring) */
+  --cmp-a-ink: #15803d;  /* the same two colours for keys and text off the neck */
+  --cmp-b-ink: #7c3aed;
   --live: #16a34a;
   --amber-text: #9a5800;
   --green-text: #15803d;
@@ -45,6 +50,8 @@
 }
 /* dark is the default look; light is a choice (the theme button) */
 :root:not([data-theme="light"]) {
+  --cmp-a-ink: #74e08a;
+  --cmp-b-ink: #c9a2ff;
   --live: #4ade80;
   --amber-text: #f5a524;
   --green-text: #4ade80;
@@ -68,6 +75,8 @@
   color-scheme: dark;
 }
 :root[data-theme="dark"] {
+  --cmp-a-ink: #74e08a;
+  --cmp-b-ink: #c9a2ff;
   --live: #4ade80;
   --amber-text: #f5a524;
   --green-text: #4ade80;
@@ -391,9 +400,9 @@ main { display: grid; gap: 16px; min-width: 0; }
   #boardPanel.pin { position: sticky; top: calc(var(--tabsH, 60px) + env(safe-area-inset-top, 0px)); z-index: 20; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22); }
   #boardPanel.pin #patMeta, #boardPanel.pin .note-empty { display: none; }
   #boardPanel.pin .board-head { margin-bottom: 4px; }
-  #boardPanel.pin #neck { max-height: 34vh; }
+  #boardPanel.pin #neck, #boardPanel.pin ~ #cmpPanel #neck2 { max-height: 34vh; }
 }
-@media (min-width: 700px) and (min-height: 540px) and (max-height: 760px) { #boardPanel.pin #neck { max-height: 28vh; } #boardPanel.pin { padding-block: 10px; } }
+@media (min-width: 700px) and (min-height: 540px) and (max-height: 760px) { #boardPanel.pin #neck, #boardPanel.pin ~ #cmpPanel #neck2 { max-height: 28vh; } #boardPanel.pin { padding-block: 10px; } }
 .pinbtn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 /* circle of fifths beside the scale's chords */
 .chordwrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; align-items: start; }
@@ -442,6 +451,41 @@ main { display: grid; gap: 16px; min-width: 0; }
 .kxrow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
 .kxrow .keys { flex: 1 1 520px; min-width: 0; }
 .kxrow .seg button { min-height: 40px; }
+.lsdone { margin-left: 8px; color: var(--green-text); font-weight: 700; }
+.lsncount { margin-left: auto; color: var(--muted); font-size: .86rem; }
+#earBody .earbar { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 0 0 12px; }
+#earBody .seg { flex-wrap: wrap; }
+#earBody .earq { border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: var(--bg); }
+#earBody .earrow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#earBody .earrow .play { white-space: nowrap; }
+#earBody .earscore { margin-left: auto; color: var(--muted); }
+#earBody .earask { margin: 14px 0 10px; font-weight: 600; }
+#earBody .earans-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+#earBody .earans { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: 8px 12px; text-align: left; }
+#earBody .earans b { font-size: 1.05rem; }
+#earBody .earans small { color: var(--muted); font-size: .78rem; }
+#earBody .earans .earpct { position: absolute; top: 6px; right: 8px; font-style: normal; font-size: .72rem; color: var(--muted); }
+#earBody .earans kbd { position: absolute; bottom: 6px; right: 8px; font-size: .68rem; color: var(--muted); font-family: inherit; }
+#earBody .earans[aria-disabled="true"] { cursor: default; }
+#earBody .earans.ok { border-color: var(--green-text); box-shadow: inset 0 0 0 1px var(--green-text); }
+#earBody .earans.no { border-color: var(--amber-text); box-shadow: inset 0 0 0 1px var(--amber-text); }
+#earBody .earans-grid.wide { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+#earBody .earans.wide b { font-size: .98rem; }
+#earBody .earans.wide { padding-right: 30px; }
+#earBody .earans.wide b { width: 100%; }
+#earBody .earrh { display: flex; width: 100%; gap: 3px; padding: 4px 0 2px; }
+#earBody .earrh i { flex: 1 1 0; min-width: 6px; max-width: 16px; height: 18px; border: 1px solid var(--muted); border-radius: 3px; }
+#earBody .earrh i.beat { margin-left: 5px; }
+#earBody .earrh i:first-child { margin-left: 0; }
+#earBody .earrh i.on { background: var(--accent); border-color: var(--accent); }
+#earBody .earpicks { margin: 0 0 10px; font-size: 1.05rem; }
+#earBody .earpicks b.ok { color: var(--green-text); }
+#earBody .earpicks b.no { color: var(--amber-text); text-decoration: line-through; }
+#earBody .earfb { margin: 14px 0 10px; padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--line); background: var(--panel); line-height: 1.5; }
+#earBody .earfb.ok { border-left-color: var(--green-text); }
+#earBody .earfb.ok b { color: var(--green-text); }
+#earBody .earfb.no { border-left-color: var(--amber-text); }
+#earBody .earfb.no b { color: var(--amber-text); }
 .seg { display: inline-flex; border: 1px solid var(--btn-line); border-radius: 8px; overflow: hidden; background: var(--btn); }
 .seg button { border: 0; background: transparent; padding: 7px 12px; }
 .seg button + button { border-left: 1px solid var(--btn-line); }
@@ -463,8 +507,8 @@ option:checked { background-color: var(--accent-soft); color: var(--fg); }
 .play { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; background: var(--accent); color: var(--accent-fg); padding: 10px 20px; min-height: 44px; border-radius: 10px; font-weight: 700; min-width: 112px; }
 .play:disabled { opacity: 0.6; cursor: default; }
 .neck-scroll { overflow-x: auto; border-radius: 10px; }
-#neck { display: block; width: 100%; height: auto; }
-#neck text { font-family: var(--font-body); }
+#neck, #neck2 { display: block; width: 100%; height: auto; }
+#neck text, #neck2 text { font-family: var(--font-body); }
 #neck .dot.picked { transform: scale(1.25); filter: drop-shadow(0 0 6px var(--lit-glow)); }
 #neck .dot.picked circle { fill: var(--lit); stroke: var(--accent); stroke-width: 4; opacity: 1; }
 #neck .dot.picked text { fill: var(--root-fg); }
@@ -477,15 +521,15 @@ option:checked { background-color: var(--accent-soft); color: var(--fg); }
 .pickbar .pknote { font: inherit; font-size: 0.8rem; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
 .pickbar .pknote small { color: var(--muted); margin-left: 4px; font-size: 0.68rem; }
 .pickbar .lsbtns { display: flex; flex-wrap: wrap; gap: 6px; }
-#neck .dot { cursor: pointer; transform-box: fill-box; transform-origin: center; }
-#neck .dot circle { transition: fill 0.12s, stroke 0.12s, stroke-width 0.12s; }
-#neck .dot.lit { transform: scale(1.4); filter: drop-shadow(0 0 7px var(--lit-glow)); }
-#neck .dot.lit circle { fill: var(--lit); stroke: var(--root-dot); stroke-width: 3.5; }
-#neck .dot.lit text { fill: var(--root-fg); }
-#neck .dot.echo circle { stroke: var(--lit); stroke-width: 3; }
+#neck .dot, #neck2 .dot { cursor: pointer; transform-box: fill-box; transform-origin: center; }
+#neck .dot circle, #neck2 .dot circle { transition: fill 0.12s, stroke 0.12s, stroke-width 0.12s; }
+#neck .dot.lit, #neck2 .dot.lit { transform: scale(1.4); filter: drop-shadow(0 0 7px var(--lit-glow)); }
+#neck .dot.lit circle, #neck2 .dot.lit circle { fill: var(--lit); stroke: var(--root-dot); stroke-width: 3.5; }
+#neck .dot.lit text, #neck2 .dot.lit text { fill: var(--root-fg); }
+#neck .dot.echo circle, #neck2 .dot.echo circle { stroke: var(--lit); stroke-width: 3; }
 .now { display: flex; align-items: baseline; justify-content: center; gap: 8px; min-width: 120px; padding: 6px 16px; border-radius: 999px; background: var(--root-dot); color: var(--root-fg); font-family: var(--font-head); font-weight: 700; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
 .now small { font-size: 0.8rem; font-weight: 500; }
-@media (prefers-reduced-motion: no-preference) { #neck .dot { transition: transform 0.14s ease-out, filter 0.14s; } }
+@media (prefers-reduced-motion: no-preference) { #neck .dot, #neck2 .dot { transition: transform 0.14s ease-out, filter 0.14s; } }
 .note-empty { color: var(--muted); padding: 8px 2px 0; }
 
 /* Chords in scale */
@@ -556,7 +600,7 @@ option:checked { background-color: var(--accent-soft); color: var(--fg); }
 .cw { position: relative; display: grid; min-width: 0; }
 .cw .chordbtn { width: 100%; }
 .addbtn { position: absolute; right: 6px; bottom: 6px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--panel); color: var(--fg); box-shadow: 0 2px 0 var(--edge); }
-.cw .addbtn::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+.cw .addbtn::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }   /* a bigger place to tap than the button looks */
 .addbtn svg { display: block; width: 12px; height: 12px; }
 .ib svg, .shapeadd svg, .hearlbl svg { display: block; width: 15px; height: 15px; }
 .addbtn:hover, .ib:hover:not(:disabled), .shapeadd:hover, .tapbtn:hover:not(:disabled) { border-color: var(--accent); }
@@ -806,6 +850,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .tabic { width: 20px; height: 20px; flex: none; }
 .layoutsw { margin-left: auto; flex: none; display: flex; align-items: center; gap: 8px; }
 .layoutsw > span { color: var(--muted); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.layoutsw .langseg { margin-left: 4px; }
 .layoutsw .seg button { padding: 8px 12px; font-family: var(--font-body); font-weight: 600; font-size: 0.86rem; box-shadow: none; border-radius: 0; }
 /* one page: the tab buttons become jump links */
 :root.alltabs .tabs button[role="tab"][aria-selected="true"] { background: var(--panel); color: var(--fg); border-color: var(--accent); box-shadow: 0 2px 0 var(--edge); }
@@ -818,10 +863,42 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 :root:not(.alltabs) .app[data-tab="lessons"] [data-tab-of]:not([data-tab-of="lessons"]),
 :root:not(.alltabs) .app[data-tab="analyze"] [data-tab-of]:not([data-tab-of="analyze"]) { display: none !important; }
 :root:not(.alltabs) .app:not([data-tab="fretboard"]) .layout { grid-template-columns: minmax(0, 1fr); }
+/* comparing two scales on one neck */
+.cmpwrap { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin-bottom: 12px; }
+.cmppanel[hidden], .cmppanel .neck-scroll[hidden], .cmplegend[hidden], .autobar[hidden] { display: none !important; }
+.cmpbtn[aria-pressed="true"] { background: var(--cmp-b-ink); border-color: var(--cmp-b-ink); color: var(--panel); }
+.cmpbtn[hidden] { display: none; }
+.cmprow { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmpquick { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }
+.cmpquick .tapbtn { min-height: 40px; }
+.cmplegend { display: grid; gap: 8px; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.cmpkey { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 0.9rem; }
+.cmpkey span { display: inline-flex; align-items: center; gap: 7px; }
+.cmpkey .k { width: 16px; height: 16px; flex: none; border-radius: 50%; box-sizing: border-box; }
+.cmpkey .k.both { background: var(--dot); }
+.cmpkey .k.a { background: var(--cmp-a-ink); }
+.cmpkey .k.b { border: 3px solid var(--cmp-b-ink); background: transparent; }
+.cmpkey .k.b2 { background: var(--cmp-b-ink); }
+.cmpkey .k.r { background: var(--root-dot); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--root-dot); width: 12px; height: 12px; margin: 0 2px; }
+.cmplegend p { margin: 0; color: var(--muted); font-size: 0.9rem; max-width: 72ch; }
+.cmplegend p b { color: var(--fg); }
+.cmpacts { display: flex; flex-wrap: wrap; gap: 8px; }
+/* stepping through the patterns by itself, in time */
+.autobar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; margin-top: 12px; }
+.autobar .autoopt { display: grid; gap: 4px; font-size: 0.85rem; color: var(--muted); }
+.autobar .check.autoopt { display: inline-flex; color: var(--fg); font-size: 0.95rem; }
+.autobtn { min-height: 40px; padding-left: 16px; padding-right: 16px; }
+.autobtn[aria-pressed="true"] { background: var(--root-dot); border-color: var(--root-dot); color: var(--root-fg); }
+.autostat { flex: 1 1 220px; min-width: 0; align-self: center; font-size: 0.92rem; color: var(--muted); }
+.autostat b { color: var(--fg); }
+.autoprog { flex-basis: 100%; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.autoprog i { display: block; height: 100%; width: 0; background: var(--root-dot); border-radius: 2px; }
+.autobar:not(.on) .autoprog { display: none; }
 /* four areas, each with pages you swipe between */
 :root:not(.alltabs) .app[data-page="scales"] [data-page-of]:not([data-page-of~="scales"]),
 :root:not(.alltabs) .app[data-page="keys"] [data-page-of]:not([data-page-of~="keys"]),
 :root:not(.alltabs) .app[data-page="lessons"] [data-page-of]:not([data-page-of~="lessons"]),
+:root:not(.alltabs) .app[data-page="ear"] [data-page-of]:not([data-page-of~="ear"]),
 :root:not(.alltabs) .app[data-page="practice"] [data-page-of]:not([data-page-of~="practice"]),
 :root:not(.alltabs) .app[data-page="chords"] [data-page-of]:not([data-page-of~="chords"]),
 :root:not(.alltabs) .app[data-page="melody"] [data-page-of]:not([data-page-of~="melody"]),
@@ -1835,7 +1912,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
 .pg-pret { fill: var(--dot-fg); pointer-events: none; }
 /* the next 2-3 notes: a soft highlight, fainter the further ahead */
 .pg-next { opacity: calc(0.95 - var(--k) * 0.25); }
-.pg-next.new { animation: pgIn 0.3s ease-out both; }
+.pg-next.new { animation: pgIn 0.3s ease-out both; }   /* only the note that just came into view fades in; the others stay put */
 .pg-nc { fill: color-mix(in srgb, var(--dot) 55%, #fff); stroke: #fff; stroke-opacity: 0.55; stroke-width: 2; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--dot) 70%, transparent)); }
 .pg-nt { fill: var(--dot-fg); pointer-events: none; }
 .pg-now .pg-nowc { fill: var(--root-dot); stroke: #fff; stroke-width: 3; filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.6)); }
@@ -1940,12 +2017,13 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
   <div class="ideabar" id="ideaBar" role="status" hidden></div>
   <nav class="tabs" role="tablist" aria-label="Areas">
     <button type="button" role="tab" id="areaExplore" data-area="explore" aria-selected="false" title="Scales on the neck, and keys and chords"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6v12M14 6v12M2 10h20M2 14h20" stroke="currentColor" stroke-width="1" opacity="0.7"/><circle cx="11" cy="10" r="1.7" fill="currentColor"/><circle cx="17" cy="14" r="1.7" fill="currentColor"/><circle cx="5" cy="14" r="1.7" fill="currentColor"/></svg><span class="tablbl">Explore</span></button>
-    <button type="button" role="tab" id="areaLearn" data-area="learn" aria-selected="false" title="Lessons and the practice game"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="22" cy="16" r="1.2" fill="currentColor"/></svg><span class="tablbl">Learn &amp; practise</span></button>
+    <button type="button" role="tab" id="areaLearn" data-area="learn" aria-selected="false" title="Lessons, ear training and the practice game"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22 9v6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="22" cy="16" r="1.2" fill="currentColor"/></svg><span class="tablbl">Learn &amp; practise</span></button>
     <button type="button" role="tab" id="areaCreate" data-area="create" aria-selected="false" title="Chords, melody and the improviser"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/><path d="M3 4.5l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="currentColor" transform="translate(1 0) scale(0.8)"/></svg><span class="tablbl">Create</span> <span class="tabcount" id="tabProgCount"></span></button>
     <button type="button" role="tab" id="areaListen" data-area="listen" aria-selected="false" title="Tuner, hear my playing, and analyze a song"><svg class="tabic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 11a6 6 0 0 0 12 0M10 17v4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M18.5 7.5c1 1.2 1 3.3 0 4.5M20.8 5.5c2 2.4 2 6.1 0 8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="tablbl">Listen</span></button>
     <div class="layoutsw" role="group" aria-label="Page layout">
       <span>Layout</span>
       <div class="seg"><button type="button" id="layTabs" data-layout="tabs" aria-pressed="true">Tabs</button><button type="button" id="layOne" data-layout="one" aria-pressed="false">One page</button></div>
+      <div class="seg langseg" role="group" aria-label="Language / ภาษา"><button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button><button type="button" data-lang="th" aria-pressed="false" lang="th">ไทย</button></div>
     </div>
   </nav>
   <div class="pagebar" id="pageBar" role="group" aria-label="Pages in this area"></div>
@@ -1979,6 +2057,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
           </div>
           <label class="field" id="patField"><span id="patLbl">Pattern</span><select id="pat"></select></label>
           <label class="check" id="zoomField" hidden><input type="checkbox" id="zoom"> Zoom to pattern</label>
+          <label class="field" id="occField" hidden><span>Where</span><select id="patOcc" aria-label="Which copy of the pattern (it repeats 12 frets higher)"></select></label>
           <label class="field"><span>From fret</span><select id="from"></select></label>
           <label class="field"><span>To fret</span><select id="to"></select></label>
           <label class="check"><input type="checkbox" id="ghost"> Show other notes faintly</label>
@@ -2002,14 +2081,45 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
           </div>
           <div class="now" id="now" style="visibility:hidden"><span>♪</span> <b>C</b></div>
           <button type="button" class="tapbtn pinbtn" id="pinBtn" aria-pressed="true" hidden title="Keep the neck in view while you scroll">Neck pinned</button>
+          <button type="button" class="tapbtn cmpbtn" id="cmpBtn" aria-pressed="false" title="Show a second scale on its own neck, to compare">Compare</button>
           <button type="button" class="tapbtn pickbtn key" id="pickBtn" aria-pressed="false" title="Tap notes on the neck to build a chord from them">Pick notes</button>
           <div class="songtempo mini" data-songtempo="mini" role="group" aria-label="Song tempo, shared by every station"></div>
           <button type="button" class="play" id="playBtn"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 4l14 8-14 8z" fill="currentColor"/></svg> Play</button>
         </div>
         <div class="neck-scroll"><svg id="neck" role="img" aria-label="Guitar fretboard"></svg></div>
+        <div class="autobar" data-page-of="scales" id="autoBar" hidden>
+          <button type="button" class="tapbtn key autobtn" id="autoBtn" aria-pressed="false" title="Step through the patterns in time, so you can keep playing">Auto</button>
+          <label class="autoopt"><span>Next pattern every</span><select id="autoBars" aria-label="How long each pattern stays"><option value="1">1 bar</option><option value="2">2 bars</option><option value="4">4 bars</option><option value="8">8 bars</option></select></label>
+          <label class="autoopt"><span>Order</span><select id="autoOrder" aria-label="Order of the patterns"><option value="bounce">Up the neck and back</option><option value="up">Up the neck, then start again</option></select></label>
+          <label class="check autoopt"><input type="checkbox" id="autoClick"> Click</label>
+          <div class="autostat" id="autoStat" aria-live="polite"></div>
+          <div class="autoprog" aria-hidden="true"><i id="autoProg"></i></div>
+        </div>
         <div class="note-empty" id="boardNote" hidden></div>
         <div class="pickbar" id="pickBar" hidden></div>
         <div class="minebar" id="mineBar" hidden></div>
+      </section>
+
+      <section class="panel cmppanel" id="cmpPanel" data-page-of="scales" data-tab-of="fretboard" aria-label="Second scale, to compare" hidden>
+        <div class="board-head">
+          <div>
+            <div class="h2row"><h2 id="cmpTitle"></h2><button type="button" class="info" data-info="compare" aria-label="About comparing two scales">i</button></div>
+            <p id="cmpMeta"></p>
+          </div>
+          <button type="button" class="tapbtn" id="cmpClose">Close compare</button>
+        </div>
+        <div class="cmpwrap" id="cmpField">
+          <div class="field"><span id="cmpLbl">Second scale</span>
+            <div class="cmprow" role="group" aria-labelledby="cmpLbl">
+              <select id="cmpKey" aria-label="Key of the second scale"></select>
+              <select id="cmpScale" aria-label="Second scale"></select>
+            </div>
+          </div>
+          <div class="cmpquick" id="cmpQuick" role="group" aria-label="Quick choices"></div>
+          <label class="check"><input type="checkbox" id="cmpJoin"> Combine on one neck</label>
+        </div>
+        <div class="neck-scroll" id="cmpNeckWrap"><svg id="neck2" role="img" aria-label="Fretboard of the second scale"></svg></div>
+        <div class="cmplegend" id="cmpLegend"></div>
       </section>
 
       <section class="panel" id="shapePanel" data-page-of="scales" data-tab-of="fretboard" hidden aria-label="Chord shapes">
@@ -2227,35 +2337,42 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
 
 
       <div class="lsnwrap" id="lessonsWrap" data-tab-of="lessons">
-      <section class="panel" id="lsnPanel" data-tab-of="lessons" aria-label="Music theory basics">
+      <section class="panel" id="lsnPanel" data-page-of="lessons" data-tab-of="lessons" aria-label="Music theory basics">
         <div class="lsnhead"><div><h2>Lessons</h2><p>Start with the basics of music theory, then learn to improvise. Every lesson has an example you can play: the notes light up on the neck as they sound, and the words follow along.</p></div></div>
-        <div class="h2row"><h2 style="font-size:1.15rem">Part 1 · Music theory basics</h2></div>
-        <p class="hint">Eight short ideas everything on this site is built on, from the twelve notes to rhythm.</p>
+        <div class="h2row"><h2 style="font-size:1.15rem">Part 1 · Music theory basics</h2><span class="lsncount" id="lsnCount"></span></div>
+        <p class="hint">Fourteen short ideas everything on this site is built on, from the twelve notes to intervals, minor keys, seventh chords, the circle of fifths, modes and the CAGED system.</p>
         <div class="imguide" id="lsnTheory"></div>
       </section>
-      <section class="panel" id="imLearnPanel" data-tab-of="lessons" aria-label="Learn to improvise">
+      <section class="panel" id="imLearnPanel" data-page-of="lessons" data-tab-of="lessons" aria-label="Learn to improvise">
         <div class="h2row"><h2 style="font-size:1.15rem">Part 2 · Learn to improvise</h2></div>
         <p class="hint">Nine short steps, from three notes to a whole melody. Play each example to hear the idea, then try it yourself in the Studio.</p>
         <div class="imguide" id="imGuide"></div>
         <p class="imsrc">Based on: <a href="https://online.berklee.edu/courses/basic-improvisation" target="_blank" rel="noopener">Berklee Online, Basic Improvisation</a> (lesson order: few notes, call and response, rhythm, motifs, chord tones, approach notes) · <a href="https://hub.yamaha.com/music-educators/prof-dev/teaching-tips/off-the-page-part-2" target="_blank" rel="noopener">Yamaha Music Educators: Off the page</a> (melodies built on chord tones) · <a href="https://www.musicteachermagazine.co.uk/content/quick-tips/quick-tips-for-teaching-improvisation-to-beginners" target="_blank" rel="noopener">Music Teacher: improvisation for beginners</a> (imitation, restrictions) · <a href="https://elissamilne.com/2016/02/16/5-brilliant-ways-to-begin-teaching-improvisation-to-beginners/" target="_blank" rel="noopener">Elissa Milne: first improvisation games</a> · <a href="https://www.premierguitar.com/beyond-blues-how-to-use-guide-tones" target="_blank" rel="noopener">Premier Guitar: guide tones</a></p>
       </section>
 
-      <section class="panel" id="imExPanel" data-tab-of="lessons" aria-label="Example melodies">
+      <section class="panel" id="imExPanel" data-page-of="lessons" data-tab-of="lessons" aria-label="Example melodies">
         <div class="h2row"><h2 style="font-size:1.15rem">Part 3 · Example melodies, bar by bar</h2></div>
         <p class="hint">Short melodies written for this site in four styles, with what every bar does. Play one here: each bar’s explanation lights up as it plays. Open it in the Studio to change it.</p>
         <div id="imExamples"></div>
       </section>
 
-      <section class="panel" id="lsnStylesPanel" data-tab-of="lessons" aria-label="Improvising in different styles">
+      <section class="panel" id="lsnStylesPanel" data-page-of="lessons" data-tab-of="lessons" aria-label="Improvising in different styles">
         <div class="h2row"><h2 style="font-size:1.15rem">Part 4 · Improvising in different styles</h2></div>
         <p class="hint">How blues, jazz, rock, country, funk, pop, J-pop, Latin, metal, neo-soul, luk thung and mor lam players improvise, from teachers, schools and research (sources under each). Every example is written by the Studio’s improviser in that style and explained bar by bar; press Improvise in this style to make your own.</p>
         <div class="imguide" id="lsnStyles"></div>
       </section>
 
-      <section class="panel" id="lsnSongsPanel" data-tab-of="lessons" aria-label="Famous progressions in real songs">
+      <section class="panel" id="lsnSongsPanel" data-page-of="lessons" data-tab-of="lessons" aria-label="Famous progressions in real songs">
         <div class="h2row"><h2 style="font-size:1.15rem">Part 5 · Famous progressions in real songs</h2></div>
         <p class="hint">The chord loops behind well-known songs, Thai and international, with the songs each source names. Hear the chords on the neck, then use them in the Studio to write your own melody over them.</p>
         <div class="imguide" id="lsnSongs"></div>
+      </section>
+
+      <section class="panel" id="earPanel" data-page-of="ear" data-tab-of="lessons" aria-label="Ear training">
+        <div class="h2row"><h2>Ear training</h2></div>
+        <p class="hint">Hear it, then name it. Start with a few sounds that are easy to tell apart and add more as you get them right: the ones you miss come back more often. Keys: 1–9 to answer, Space to hear it again, Enter for the next one.</p>
+        <div id="earBody"></div>
+        <p class="imsrc">How it works: <a href="https://openbooks.library.baylor.edu/eartraining/" target="_blank" rel="noopener">Baylor University, Ear Training (open textbook)</a> (a cadence sets the key, then one note; do, mi and sol first, then every degree) · <a href="https://en.wikipedia.org/wiki/Ear_training#Functional_pitch_recognition" target="_blank" rel="noopener">Functional pitch recognition</a> (hearing a note by its role in the key) · <a href="https://en.wikipedia.org/wiki/Interval_recognition" target="_blank" rel="noopener">Interval recognition and reference songs</a> (song openings help, but only as a start)</p>
       </section>
       </div>
 
@@ -2303,6 +2420,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
           <div class="progfoot">
             <span id="progSum" class="progsum"></span>
             <span class="proglevel" role="group" aria-label="Change every chord"><span>All chords:</span><button type="button" class="tapbtn lssmall" data-proglevel="triad" title="Plain three-note chords">Triads</button><button type="button" class="tapbtn lssmall" data-proglevel="7th" title="Add each chord's 7th from the key (Cmaj7, Dm7, G7…)">7ths</button><button type="button" class="tapbtn lssmall" data-proglevel="9th" title="Add the 9th too, where the key allows it (Cmaj9, Dm9, G9…)">9ths</button></span>
+            <button type="button" class="tapbtn strong" id="progSave" title="Save this progression to My progressions">Save progression</button>
             <button type="button" class="tapbtn" id="midiProgBtn" aria-expanded="false" title="Download your progression as a MIDI file for your DAW"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-3px;margin-right:5px"><path d="M12 4v11M7 10l5 5 5-5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>MIDI for your DAW</button>
             <button type="button" class="tapbtn" id="pwCreate">Chord creator</button>
             <button type="button" class="tapbtn" id="progClear">Clear all</button>

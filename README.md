@@ -21,14 +21,24 @@ Open **Learn & practise → Practice game** to play scale drills across fretboar
 
 Open **Listen → Analyze a song** and choose an audio or video file. Its audio is decoded and analyzed in the browser; it is not uploaded to a server. The analyzer shows the song's chords, melody, tempo and key, and lets you review and edit the transcription.
 
+## Compare scales
+
+On the Fretboard page, choose **Compare** to display a second scale beside the first. Compare scales in the same key or scales that share notes, and optionally combine them on one neck.
+
+## Install and use offline
+
+On supported browsers, open **Share and export → Install as an app** (or use the browser's install/Add to Home Screen command). The app shell and loaded sounds are cached on the device. Use **Keep all the guitar sounds for offline** in the same panel to cache every instrument sample. Account sign-in and cloud sync still require a network connection.
+
 ## Files
 
 - `src/head.html`: styles and page markup
 - `src/theory.js`: the music engine (scales, chords, rhythm, recording, song analysis and MIDI export)
 - `src/ui.js`: the app, including its four areas and page navigation, practice game, Studio, lessons, scale map and song analyzer
 - `config.js`: optional Supabase settings for account-based progression sync
+- `supabase/setup.sql`: creates the progression table and per-account row security policies
 - `snd/`: guitar samples (one MP3 per instrument, with a JSON index of where each note starts)
-- `build.sh`: joins the sources into `index.html`
+- `sw.js`, `manifest.webmanifest`, `icons/`: offline caching and installable-app metadata
+- `build.sh`: joins the sources into `index.html`, including app metadata
 
 ## Credits
 

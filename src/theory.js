@@ -74,7 +74,7 @@ add('Modes', 'Locrian', '1 b2 b3 4 b5 b6 b7');
 // Dominant scales
 add('Dominant scales', 'Dominant (Mixolydian)', '1 2 3 4 5 6 b7');
 add('Dominant scales', 'Lydian dominant', '1 2 3 #4 5 6 b7');
-add('Dominant scales', 'Altered', '1 b2 b3 3 b5 b6 b7');
+add('Dominant scales', 'Altered', '1 b2 b3 b4 b5 b6 b7');   // C D♭ E♭ F♭ G♭ A♭ B♭: the 7th mode of melodic minor (its ♭4 is the chord's major 3rd)
 add('Dominant scales', 'Phrygian dominant', '1 b2 3 4 5 b6 b7');
 add('Dominant scales', 'Diminished (half-whole)', '1 b2 b3 3 #4 5 6 b7');
 add('Dominant scales', 'Bebop dominant', '1 2 3 4 5 6 b7 7');
@@ -171,12 +171,30 @@ function setLabel(set) {
   return set.map((s) => 6 - s).join('-');
 }
 
-function buildPattern(entry, keyPc, useFlats) {
+// how many sharps and flats a spelling needs (a double sharp or flat counts twice), and whether it has any doubles
+const accCount = (notes) => notes.reduce((a, n) => a + (n.name.length - 1), 0);
+const hasDouble = (notes) => notes.some((n) => /♯♯|♭♭/.test(n.name));
+function spellAll(entry, keyPc, useFlats) {
   const keyName = (useFlats ? FLAT_NAMES : SHARP_NAMES)[keyPc];
   let rootName = keyName;
   if (entry.kind === 'diatonic') rootName = spell(keyName, entry.rootLabel).name;
-  const notes = entry.f.split(' ').map((l) => spell(rootName, l));
+  let notes = entry.f.split(' ').map((l) => spell(rootName, l));
+  // the blues scale's blue note between 4 and 5 is written ♯4 where ♭5 would need a double flat (E♭ blues: A, not B♭♭)
+  // (and where it would be C♭ or F♭: B♭ blues has E, not F♭)
+  notes = notes.map((n) => (n.label === 'b5' && /♭♭|^[CF]♭$/.test(n.name) && notes.some((m) => m.label === '5') ? Object.assign(spell(rootName, '#4'), { label: 'b5', semis: n.semis }) : n));
   return { keyName, rootName, notes };
+}
+function buildPattern(entry, keyPc, useFlats) {
+  const a = spellAll(entry, keyPc, useFlats);
+  // keys that would need double sharps or flats (D♯ major, G♭ minor) are written the usual way instead (E♭ major, F♯ minor),
+  // when that is simpler; keys that are fine either way (F♯ / G♭ major, G♯ minor with its F𝄪 leading note) follow the choice
+  // so are keys that need a C♭, F♭, E♯ or B♯ when the other spelling needs none (A♭ minor → G♯ minor, D♭ blues → C♯ blues)
+  const odd = (ns) => ns.some((n) => /^([CF]♭|[EB]♯)$/.test(n.name));
+  if (entry.kind !== 'drop' && entry.kind !== 'arp' && (hasDouble(a.notes) || odd(a.notes))) {
+    const b = spellAll(entry, keyPc, !useFlats);
+    if (accCount(b.notes) < accCount(a.notes) && (hasDouble(a.notes) || (!odd(b.notes) && !hasDouble(b.notes)))) return b;
+  }
+  return a;
 }
 
 function dotsFor(notes) {
@@ -694,7 +712,7 @@ function cleanProg(raw) {
   if (Array.isArray(raw.slots)) {
     raw.slots.slice(0, PROG_MAX).forEach((s) => {
       if (!s || typeof s.name !== 'string' || !Array.isArray(s.tones) || !s.tones.length || s.tones.length > 8) return;
-      const ok = s.tones.every((t) => t && Number.isInteger(t.pc) && t.pc >= 0 && t.pc < 12 && typeof t.name === 'string' && /^(bb|b|#)?\d+$/.test(t.label));
+      const ok = s.tones.every((t) => t && Number.isInteger(t.pc) && t.pc >= 0 && t.pc < 12 && typeof t.name === 'string' && /^(bb|b|#|♭♭|♭|♯)?\d+$/.test(t.label));
       if (!ok) return;
       const frets = Array.isArray(s.frets) && s.frets.length === 6 && s.frets.every((f) => Number.isInteger(f) && f >= -1 && f <= MAX_FRET) && s.frets.some((f) => f >= 0) ? s.frets.slice() : null;
       out.slots.push({
@@ -1108,14 +1126,15 @@ function grooveFromHits(raw, o) {
   return out;
 }
 // pitch of a single picked note (autocorrelation), in Hz, or 0
-function detectPitch(x, sr, start, len) {
+// pitch of a stretch of sound (YIN): { f: Hz or 0, q: how clear, 0 = perfectly periodic, 1 = noise }
+function pitchQ(x, sr, start, len) {
   const a = Math.max(0, Math.floor(start * sr)), n = Math.min(x.length - a, Math.floor(len * sr));
-  if (n < 256) return 0;
+  if (n < 256) return { f: 0, q: 1 };
   const minLag = Math.floor(sr / 1100), maxLag = Math.min(Math.floor(sr / 70), n - 1);
   let e0 = 0;
   for (let i = 0; i < n; i++) e0 += x[a + i] * x[a + i];
-  if (!e0) return 0;
-  const d = new Float32Array(maxLag + 1);
+  if (!e0) return { f: 0, q: 1 };
+  const d = new Float32Array(maxLag + 1), cm = new Float32Array(maxLag + 1);
   for (let lag = minLag; lag <= maxLag; lag++) {
     let s = 0;
     for (let i = 0; i + lag < n; i++) { const v = x[a + i] - x[a + i + lag]; s += v * v; }
@@ -1125,12 +1144,25 @@ function detectPitch(x, sr, start, len) {
   let run = 0, best = 0;
   for (let lag = 1; lag <= maxLag; lag++) {
     run += d[lag];
-    const cm = lag < minLag || !run ? 1 : (d[lag] * lag) / run;
-    if (lag >= minLag && cm < 0.15) { best = lag; while (best + 1 <= maxLag && d[best + 1] < d[best]) best++; break; }
+    cm[lag] = lag < minLag || !run ? 1 : (d[lag] * lag) / run;
+    if (!best && lag >= minLag && cm[lag] < 0.15) best = lag;
+    if (best && lag > best + 1 && cm[lag] > cm[lag - 1]) break;
   }
-  if (!best) { let m = Infinity; for (let lag = minLag; lag <= maxLag; lag++) if (d[lag] < m) { m = d[lag]; best = lag; } }
-  return best ? sr / best : 0;
+  if (best) { while (best + 1 <= maxLag && cm[best + 1] < cm[best]) best++; }
+  else {
+    // no clear period (two notes overlapping, a noisy attack): take the shortest period that is about as good as the best one,
+    // not the longest (that one gives the sub-octave errors: a G4 read as a G2)
+    let gm = Infinity;
+    for (let lag = minLag; lag <= maxLag; lag++) if (cm[lag] < gm) gm = cm[lag];
+    for (let lag = minLag + 1; lag < maxLag; lag++) if (cm[lag] <= cm[lag - 1] && cm[lag] <= cm[lag + 1] && cm[lag] <= gm * 1.15 + 0.02) { best = lag; break; }
+  }
+  if (!best) return { f: 0, q: 1 };
+  // a parabola through the dip for a finer period
+  let lag = best;
+  if (best > minLag && best < maxLag) { const y0 = cm[best - 1], y1 = cm[best], y2 = cm[best + 1], dn = y0 - 2 * y1 + y2; if (dn > 0) lag = best + (0.5 * (y0 - y2)) / dn; }
+  return { f: sr / lag, q: cm[best] };
 }
+function detectPitch(x, sr, start, len) { return pitchQ(x, sr, start, len).f; }
 // Which string a picked note came from: of the strings the chord shape plays, the one whose note got
 // suddenly louder at the hit (works even while earlier notes are still ringing)
 function goertzel(x, sr, start, len, f) {
@@ -1205,7 +1237,7 @@ const COMMON_PROGS = [
     steps: [['IV', 'IVmaj7', '4', '', 'maj7'], ['V', 'V7', '5', '', '7'], ['iii', 'iii7', '3', 'm', 'm7'], ['vi', 'vi7', '6', 'm', 'm7']] },
   { id: 'royalhome', genres: ['J-pop', 'Anime', 'C-pop', 'Ballad'], mode: 'major', name: 'Royal road, going home (4536251)', alt: 'IV – V – iii – vi – ii – V – I', tag: 'J-pop / C-pop', hint: 'The royal road continued down the circle of fifths (vi – ii – V – I) until it resolves. A big, satisfying chorus ending. Chinese-language pop calls it 4536251, after its scale numbers.',
     steps: [['IV', 'IVmaj7', '4', '', 'maj7'], ['V', 'V7', '5', '', '7'], ['iii', 'iii7', '3', 'm', 'm7'], ['vi', 'vi7', '6', 'm', 'm7'], ['ii', 'ii7', '2', 'm', 'm7'], ['V', 'V7', '5', '', '7'], ['I', 'Imaj7', '1', '', 'maj7']] },
-  { id: 'royalsec', genres: ['J-pop', 'K-pop', 'Anime'], mode: 'major', name: 'Royal road with a push', alt: 'IV – V – III – vi', tag: 'J-pop / K-pop', hint: 'The royal road with iii turned major (III, the V of vi). That borrowed chord pulls hard into vi: a dramatic pre-chorus or chorus lift.',
+  { id: 'royalsec', genres: ['J-pop', 'K-pop', 'Anime'], mode: 'major', name: 'Royal road with a push', alt: 'IV – V – III – vi', tag: 'J-pop / K-pop', hint: 'The royal road with iii turned major (III, the V of vi). That secondary dominant pulls hard into vi: a dramatic pre-chorus or chorus lift.',
     steps: [['IV', 'IVmaj7', '4', '', 'maj7'], ['V', 'V7', '5', '', '7'], ['III', 'III7', '3', '', '7'], ['vi', 'vi7', '6', 'm', 'm7']] },
   { id: 'komuro', genres: ['J-pop', 'C-pop', 'Anime'], mode: 'major', name: 'Komuro progression (小室進行)', alt: 'vi – IV – V – I', tag: 'J-pop / C-pop', hint: 'Named after producer Tetsuya Komuro. Starts on the minor vi and climbs back home to I, so every repeat feels like a payoff. Written 6–4–5–1 in scale numbers; in Chinese-language pop it is called 小室进行, the Komuro progression.',
     steps: [['vi', 'vi7', '6', 'm', 'm7'], ['IV', 'IVmaj7', '4', '', 'maj7'], ['V', 'V7', '5', '', '7'], ['I', 'Imaj7', '1', '', 'maj7']] },
@@ -1321,7 +1353,7 @@ const NEXT = {
     '♭III': [['♭VI', 'common', 'Falls a fifth.'], ['IV', 'common', 'Steps back into the key.']],
     '♭VI': [['♭VII', 'strong', 'An epic climb...'], ['V', 'common', 'Drops a half step to V.']],
     '♭VII': [['I', 'strong', 'Rock-style return home.'], ['IV', 'common', 'Steps down to IV.']],
-    '♭II': [['I', 'strong', 'Slides down a half step to home (tritone substitute).'], ['V', 'common', 'The Neapolitan leading to V.']],
+    '♭II': [['I', 'strong', 'As ♭II7 it is the tritone substitute for V7 and slides down a half step to home.'], ['V', 'common', 'As a plain major chord it is the Neapolitan, which leads to V.']],
   },
   minor: {
     'i': [['iv', 'strong', 'Steps away from home.'], ['V', 'strong', 'Tension that wants to come back.'], ['♭VI', 'common', 'Warm and dramatic.'], ['♭VII', 'common', 'Rock and folk favourite.'], ['ii°', 'common', 'Starts a minor 2–5–1.'], ['♭III', 'colour', 'Opens up to the relative major.']],
@@ -1960,20 +1992,52 @@ function* songWork(x, sr, o) {
   const p90 = sorted[Math.floor(sorted.length * 0.9)] || 1;
   const vthr = (o.melThr || 0.32) * p90;
   const pitch = new Int16Array(melCand.length).fill(-1), psal = new Float32Array(melCand.length);
-  let prevP = -1, prevF = -99;
-  for (let f = 0; f < melCand.length; f++) {
-    const cands = melCand[f];
-    if (!cands.length || cands[0][1] < vthr || !frames.length) continue;
-    // stay near the last note when another pitch is nearly as strong (melodies move mostly by steps)
-    // the tune usually rides on top of the accompaniment: among strong pitches, lean toward the higher one
-    const sky = (c) => c[1] * (1 + (o.sky === undefined ? 0.02 : o.sky) * (c[0] - 60));
-    let pick = cands.reduce((a2, c) => (c[1] >= cands[0][1] * 0.6 && sky(c) > sky(a2) ? c : a2), cands[0]);
-    if (prevP >= 0 && f - prevF < 8) {
-      let bs = -Infinity;
-      cands.forEach((c) => { if (c[1] < cands[0][1] * 0.6) return; const v = sky(c) / cands[0][1] - 0.035 * Math.min(12, Math.abs(c[0] - prevP)); if (v > bs) { bs = v; pick = c; } });
+  // the line through the strongest pitches, worked out for each stretch of sound at once (Viterbi): a pitch's strength,
+  // a lean toward higher pitches (the tune usually rides above the accompaniment), and a cost for every jump
+  // (melodies move mostly by steps, while the accompaniment's notes come and go). The contour idea of Salamon and Gomez (2012).
+  if (o.melGreedy) {
+    let prevP = -1, prevF = -99;
+    for (let f = 0; f < melCand.length; f++) {
+      const cands = melCand[f];
+      if (!cands.length || cands[0][1] < vthr || !frames.length) continue;
+      const sky = (c) => c[1] * (1 + 0.02 * (c[0] - 60));
+      let pick = cands.reduce((a2, c) => (c[1] >= cands[0][1] * 0.6 && sky(c) > sky(a2) ? c : a2), cands[0]);
+      if (prevP >= 0 && f - prevF < 8) {
+        let bs = -Infinity;
+        cands.forEach((c) => { if (c[1] < cands[0][1] * 0.6) return; const v = sky(c) / cands[0][1] - 0.035 * Math.min(12, Math.abs(c[0] - prevP)); if (v > bs) { bs = v; pick = c; } });
+      }
+      pitch[f] = pick[0]; psal[f] = pick[1]; prevP = pick[0]; prevF = f;
     }
-    // octave errors: a strong pitch an octave below the chosen one, with the chosen one as its overtone, is the real one
-    pitch[f] = pick[0]; psal[f] = pick[1]; prevP = pick[0]; prevF = f;
+  } else if (frames.length) {
+    const SKY = o.sky === undefined ? 0.02 : o.sky, JUMP = o.melJump === undefined ? 0.12 : o.melJump, MIN_IN = o.melIn || 0.35;
+    let f = 0;
+    while (f < melCand.length) {
+      if (!melCand[f].length || melCand[f][0][1] < vthr) { f++; continue; }
+      let g = f;
+      while (g < melCand.length && melCand[g].length && melCand[g][0][1] >= vthr) g++;
+      // frames f .. g-1: one stretch of sound
+      const st = [], cost = [], back = [];
+      for (let k = f; k < g; k++) {
+        const c = melCand[k], top = c[0][1];
+        st.push(c.filter((q) => q[1] >= top * MIN_IN));
+      }
+      st.forEach((list, k) => {
+        const em = list.map((q) => Math.log(q[1] / list[0][1]) + SKY * (q[0] - 60));
+        if (!k) { cost.push(em.map((e) => -e)); back.push(list.map(() => -1)); return; }
+        const pl = st[k - 1], pc = cost[k - 1];
+        const cc = [], bb = [];
+        list.forEach((q, j) => {
+          let bv = Infinity, bi = 0;
+          pl.forEach((pq, i) => { const v = pc[i] + JUMP * Math.min(12, Math.abs(q[0] - pq[0])); if (v < bv) { bv = v; bi = i; } });
+          cc.push(bv - em[j]); bb.push(bi);
+        });
+        cost.push(cc); back.push(bb);
+      });
+      let j = 0;
+      cost[cost.length - 1].forEach((v, i) => { if (v < cost[cost.length - 1][j]) j = i; });
+      for (let k = st.length - 1; k >= 0; k--) { const q = st[k][j]; pitch[f + k] = q[0]; psal[f + k] = q[1]; j = back[k][j]; }
+      f = g;
+    }
   }
   // smooth: a median over five frames
   const pm = new Int16Array(pitch.length).fill(-1);
@@ -2136,8 +2200,13 @@ function* songWork(x, sr, o) {
       const pl = plainOf(sym);
       if (pl !== undefined && pl !== sym) {
         const gain = chordFit(c, root, sym) - chordFit(c, root, pl);
-        const need = ['°', '°7', 'm7♭5', '+'].includes(sym) ? 0.05 : ['sus2', 'sus4', '6', 'm6'].includes(sym) ? 0.03 : 0.016;
-        if (gain < need) sym = pl === 'sus4' && chordFit(c, root, 'sus4') - chordFit(c, root, '') < 0.03 ? '' : pl;
+        const need = ['°', '°7', 'm7♭5', '+'].includes(sym) ? 0.05 : ['sus2', 'sus4', '6', 'm6'].includes(sym) ? 0.03 : (o.need7 === undefined ? 0.016 : o.need7);
+        // a 7th can hide in the overtones of the chord's 3rd (E's overtone is B, so C sounds a little like Cmaj7); but a 7th that is
+        // clearly louder than the 3rd itself cannot be an overtone of it, so it is real (Bbmaj7 voiced with a quiet D)
+        const sev = { maj7: [11, 4], m7: [10, 3], '7': [10, 4] }[sym];
+        const triAvg = (c[root] + c[(root + (pl === 'm' ? 3 : 4)) % 12] + c[(root + 7) % 12]) / 3;
+        const realSev = sev && c[(root + sev[0]) % 12] > (o.sevOver || 1.1) * c[(root + sev[1]) % 12] && c[(root + sev[0]) % 12] >= 0.45 * triAvg;
+        if (gain < need && !realSev) sym = pl === 'sus4' && chordFit(c, root, 'sus4') - chordFit(c, root, '') < 0.03 ? '' : pl;
       }
       others = h ? h.others.filter((x) => !(x.root === root && x.sym === sym)).slice(0, 3).map((x) => ({ root: x.root, sym: x.sym, bass: x.bass })) : [];
       // a strong bass note under a triad that is one of its own notes: a slash chord (C/E)
@@ -2172,6 +2241,65 @@ function* songWork(x, sr, o) {
   if (cur) { cur.f1 = pm.length; melody.push(cur); }
   const minF = Math.round(0.075 * fr);
   let notes = melody.filter((m) => m.f1 - m.f0 >= minF).map((m) => ({ midi: m.midi, start: tOf(m.f0), dur: (m.f1 - m.f0) * H / fs }));
+  // the same note sung or played again: the long analysis window blurs the short gap between them, so follow the note's own
+  // loudness with a short window (23 ms, every 6 ms) at its pitch and two overtones, and cut where it dips and comes back
+  {
+    const SW = 256, SH = 64, sw = new Float64Array(SW);
+    for (let i = 0; i < SW; i++) sw[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (SW - 1));
+    const envAt = (s0, f0) => {
+      let e = 0;
+      for (let h = 1; h <= 3; h++) {
+        const w = 2 * Math.PI * f0 * h / fs, c = 2 * Math.cos(w);
+        if (f0 * h > fs / 2 - 100) break;
+        let s1 = 0, s2 = 0;
+        for (let i = 0; i < SW; i++) { const s = (X[s0 + i] || 0) * sw[i] + c * s1 - s2; s2 = s1; s1 = s; }
+        e += Math.sqrt(Math.max(0, s1 * s1 + s2 * s2 - c * s1 * s2)) / h;
+      }
+      return e;
+    };
+    const out = [];
+    notes.forEach((m) => {
+      const f0 = 440 * Math.pow(2, (m.midi + tune - 69) / 12);
+      const a = Math.max(0, Math.round((m.start - 0.03) * fs) - SW / 2), b = Math.round((m.start + m.dur + 0.03) * fs) - SW / 2;
+      const env = [];
+      for (let s0 = a; s0 <= b; s0 += SH) env.push(envAt(s0, f0));
+      const tAt = (i) => (a + i * SH + SW / 2) / fs;
+      const cuts = [];
+      const K = Math.round(0.06 * fs / SH), MIN = 0.09, envTop = Math.max.apply(null, env.concat([1e-9]));
+      for (let i = K; i < env.length - K; i++) {
+        if (!(env[i] <= env[i - 1] && env[i] <= env[i + 1])) continue;
+        let lb = 0, la = 0;
+        for (let j = i - K; j < i; j++) lb = Math.max(lb, env[j]);
+        for (let j = i + 1; j <= i + K; j++) la = Math.max(la, env[j]);
+        const t = tAt(i), last = cuts.length ? cuts[cuts.length - 1] : m.start;
+        if (env[i] < 0.45 * Math.min(lb, la) && env[i] < (o.melDip || 0.35) * envTop && t - last >= MIN && m.start + m.dur - t >= MIN) cuts.push(t);
+      }
+      // each piece keeps only where the note really sounds (the long window lets a pitch run on into the next note), and a piece
+      // that never gets loud is that overhang, not a note of its own
+      const top = Math.max.apply(null, env.concat([1e-9]));
+      let t0 = m.start, k = 0;
+      cuts.concat([m.start + m.dur]).forEach((t1) => {
+        const i0 = Math.max(0, Math.round(((t0 * fs) - SW / 2 - a) / SH)), i1 = Math.min(env.length - 1, Math.round(((t1 * fs) - SW / 2 - a) / SH));
+        let pk = 0, j0 = -1, j1 = -1;
+        for (let i = i0; i <= i1; i++) { pk = Math.max(pk, env[i]); if (env[i] >= 0.3 * top) { if (j0 < 0) j0 = i; j1 = i; } }
+        if (pk >= 0.35 * top && j0 >= 0) {
+          const s0 = Math.max(t0, tAt(j0) - 0.02), s1 = Math.min(t1, tAt(j1) + 0.02);
+          if (s1 - s0 >= 0.06) {
+            // how the note holds: a voice or a bowed or blown note keeps its level, a plucked chord tone dies away
+            let mx = 0, late = 0, nl = 0;
+            for (let i = j0; i <= j1; i++) mx = Math.max(mx, env[i]);
+            for (let i = j0 + Math.floor((j1 - j0) * 0.5); i <= j1; i++) { late += env[i]; nl++; }
+            out.push({ midi: m.midi, start: s0, dur: s1 - s0, sep: k++ > 0, pk: mx, sus: nl ? late / nl / (mx || 1) : 0 });
+          }
+        }
+        t0 = t1;
+      });
+    });
+    // the tune is the loudest line at its own pitch: a "note" far quieter than the melody's usual level is the accompaniment
+    // showing through while the tune rests (and a very short one needs to be a clear one)
+    const pks = out.map((m) => m.pk).filter((v) => v > 0).sort((p1, p2) => p1 - p2), med = pks[pks.length >> 1] || 0;
+    notes = med ? out.filter((m) => m.pk >= (o.melRel || 0.5) * med && (m.dur >= 0.1 || m.pk >= 0.8 * med)) : out;
+  }
   // the grid: every note's place in 16ths of the beat
   const stepOf = (t) => {
     let i = 0;
@@ -2182,7 +2310,7 @@ function* songWork(x, sr, o) {
   notes.forEach((m) => { m.step = stepOf(m.start); m.len = Math.max(1, stepOf(m.start + m.dur) - m.step); });
   // join a note to the previous one at the same pitch when no gap or onset separates them
   const mel2 = [];
-  notes.forEach((m) => { const l = mel2[mel2.length - 1]; if (l && l.midi === m.midi && m.start - (l.start + l.dur) < 0.03 && m.step === l.step + l.len) { l.dur = m.start + m.dur - l.start; l.len += m.len; } else mel2.push(m); });
+  notes.forEach((m) => { const l = mel2[mel2.length - 1]; if (l && !m.sep && l.midi === m.midi && m.start - (l.start + l.dur) < 0.03 && m.step === l.step + l.len) { l.dur = m.start + m.dur - l.start; l.len += m.len; } else mel2.push(m); });
   notes = mel2;
   // 11. which notes were played (melody and chords), and the scales that fit
   const w = new Float64Array(12);
@@ -2336,7 +2464,11 @@ function analyzeProg(slots, hint) {
   });
   if (!chords.length) return null;
   const total = chords.reduce((a, c) => a + c.beats, 0);
-  const isTonicChord = (c, t, m) => c.root === t && (m === 'major' ? !MINORISH.has(c.sym) && c.sym !== '7' : MINORISH.has(c.sym) || c.sym === null && c.pcs.indexOf((t + 3) % 12) >= 0);
+  const DOM7 = new Set(['7', '9', '7♭9', '7♯9']);
+  const domRoots = new Set(chords.filter((c) => DOM7.has(c.sym)).map((c) => c.root));
+  // a blues: dominant sevenths on I and IV (and usually V). In the blues every chord can be a dominant 7th and I7 is home (Open Music Theory, "Blues harmony")
+  const bluesKey = (t) => domRoots.has(t) && domRoots.has((t + 5) % 12) && chords.every((c) => [0, 5, 7].indexOf(((c.root - t) % 12 + 12) % 12) >= 0 || !DOM7.has(c.sym));
+  const isTonicChord = (c, t, m) => c.root === t && (m === 'major' ? !MINORISH.has(c.sym) && (c.sym !== '7' || bluesKey(t)) : MINORISH.has(c.sym) || c.sym === null && c.pcs.indexOf((t + 3) % 12) >= 0);
   const scored = [];
   for (let t = 0; t < 12; t++) {
     for (const m of ['major', 'minor']) {
@@ -2352,45 +2484,70 @@ function analyzeProg(slots, hint) {
       if (isTonicChord(chords[chords.length - 1], t, m)) s += 0.3;
       if (chords.some((c) => isTonicChord(c, t, m))) s += 0.15;
       if (hint && hint.hk === t && hint.hm === m) s += 0.04;
+      // a dominant seventh on the 5th degree points strongly at its tonic (G7 says C)
+      if (domRoots.has((t + 7) % 12) && chords.some((c) => c.root === t)) s += 0.3;
+      if (m === 'major' && bluesKey(t)) s += 0.8;
       scored.push({ tonic: t, mode: m, score: s });
     }
   }
   scored.sort((a, b) => b.score - a.score);
   const key = scored[0];
   const T = key.tonic, M = key.mode;
+  const blues = M === 'major' && bluesKey(T);
   const scale = keyScale(T, M);
   const minorExtra = M === 'minor' ? [(T + 11) % 12] : [];
   const parallel = keyScale(T, M === 'major' ? 'minor' : 'major');
+  const nC = chords.length;
   const out = chords.map((c, i) => {
     const rel = ((c.root - T) % 12 + 12) % 12;
     const roman = romanOf(c.root, c.sym, c.pcs, T);
     const diatonic = c.pcs.every((p) => scale.indexOf(p) >= 0 || (minorExtra.indexOf(p) >= 0 && (rel === 7 || rel === 11)));
-    let kind = diatonic ? 'diatonic' : 'chromatic', label = roman, target = null;
-    const dominantish = c.sym === '' || c.sym === '7' || c.sym === '9' || c.sym === '7♭9' || c.sym === '7♯9';
-    if (!diatonic && dominantish) {
+    let kind = diatonic ? 'diatonic' : 'chromatic', label = roman, target = null, fn = '';
+    const dominantish = c.sym === '' || DOM7.has(c.sym);
+    const next = nC >= 2 && (i + 1 < nC || nC >= 3) ? chords[(i + 1) % nC] : null;
+    const relOf = (r) => ((r - T) % 12 + 12) % 12;
+    if (blues && DOM7.has(c.sym) && [0, 5, 7].indexOf(rel) >= 0) {
+      // the blues: I7, IV7 and V7 are the key's own chords, and they don't have to resolve
+      kind = 'blues'; fn = rel === 0 ? 'T' : rel === 5 ? 'PD' : 'D';
+    } else if (!diatonic && DOM7.has(c.sym) && next && ((c.root - next.root) % 12 + 12) % 12 === 1) {
+      // a tritone substitute: the dominant 7th a half step above its target, sharing its 3rd and 7th with the target's V7 (D♭7 for G7 → C)
+      const tr = relOf(next.root);
+      const tq = tr === 0 ? '' : (M === 'major' ? { 2: 'ii', 4: 'iii', 5: 'IV', 7: 'V', 9: 'vi' } : { 3: '♭III', 5: 'iv', 7: 'v', 8: '♭VI', 10: '♭VII' })[tr];
+      if (tq !== undefined) { kind = 'tritone'; target = tq || (M === 'major' ? 'I' : 'i'); label = 'subV' + SYM_SUFFIX[c.sym] + (tq ? '/' + tq : ''); fn = 'D'; }
+    }
+    if (kind === 'chromatic' && dominantish) {
       // a secondary dominant: the V of another chord in the key (its root is a fifth above that chord's root)
-      const tr = (c.root + 5) % 12, trel = ((tr - T) % 12 + 12) % 12;
-      if (scale.indexOf(tr) >= 0 && trel !== 0) {
-        const tq = M === 'major' ? { 2: 'ii', 4: 'iii', 5: 'IV', 7: 'V', 9: 'vi' }[trel] : { 3: '♭III', 5: 'iv', 7: 'v', 8: '♭VI', 10: '♭VII' }[trel];
-        if (tq) { kind = 'secondary'; target = tq; label = 'V' + (c.sym === '' ? '' : SYM_SUFFIX[c.sym]) + '/' + tq; }
-      }
+      const tr = (c.root + 5) % 12, trel = relOf(tr);
+      const tq = scale.indexOf(tr) >= 0 && trel !== 0 ? (M === 'major' ? { 2: 'ii', 4: 'iii', 5: 'IV', 7: 'V', 9: 'vi' }[trel] : { 3: '♭III', 5: 'iv', 7: 'v', 8: '♭VI', 10: '♭VII' }[trel]) : null;
+      const targetHere = chords.some((d) => d.root === tr);
+      if (M === 'minor' && rel === 5 && !targetHere) {
+        // a major IV in a minor key, going nowhere in particular: the raised 6th of the Dorian mode (Dm – G7, "Get Lucky")
+        kind = 'modal'; label = 'IV' + (c.sym === '' ? '' : SYM_SUFFIX[c.sym]); fn = 'PD';
+      } else if (tq) { kind = 'secondary'; target = tq; label = 'V' + (c.sym === '' ? '' : SYM_SUFFIX[c.sym]) + '/' + tq; fn = 'D'; }
+    }
+    if (kind === 'chromatic' && rel === 1 && (c.sym === '' || c.sym === 'maj7')) {
+      // the Neapolitan: a major chord on the lowered 2nd degree, a predominant that usually moves to V
+      kind = 'neapolitan'; label = 'N (♭II' + (c.sym === 'maj7' ? 'maj7' : '') + ')'; fn = 'PD';
     }
     if (kind === 'chromatic' && c.pcs.every((p) => parallel.indexOf(p) >= 0)) kind = 'borrowed';
-    let fn = '';
     const base = roman.replace(/(maj7|7|9|6|sus2|sus4|ø7|°7|\(maj7\)|7sus4|maj9|7♭9|7♯9)$/, '').replace(/[°+ø]$/, '');
-    if (kind === 'secondary') fn = 'D';
-    else if (M === 'major') fn = { 0: 'T', 4: 'T', 9: 'T', 2: 'PD', 5: 'PD', 7: 'D', 11: 'D', 8: 'PD', 10: 'PD', 3: 'T', 1: 'PD' }[rel] || '';
-    else fn = { 0: 'T', 3: 'T', 8: 'PD', 2: 'PD', 5: 'PD', 7: 'D', 11: 'D', 10: 'D', 1: 'PD' }[rel] || '';
+    if (!fn) {
+      if (M === 'major') fn = { 0: 'T', 4: 'T', 9: 'T', 2: 'PD', 5: 'PD', 7: 'D', 11: 'D', 8: 'PD', 10: 'PD', 3: 'T', 1: 'PD' }[rel] || '';
+      else fn = { 0: 'T', 3: 'T', 8: 'PD', 2: 'PD', 5: 'PD', 7: 'D', 11: 'D', 10: 'D', 1: 'PD' }[rel] || '';
+    }
     return { name: c.name, root: c.root, sym: c.sym, roman, label, base, kind, target, fn, rel, bass: c.bass };
   });
   // what happens from one chord to the next (and from the last back to the first, since progressions loop)
   const notes = [];
   const isI = (x) => x && x.rel === 0 && x.kind !== 'secondary';
-  const isV = (x) => x && x.rel === 7 && x.kind !== 'secondary' && !MINORISH.has(x.sym);
+  const isV = (x) => x && x.rel === 7 && x.kind !== 'secondary' && !MINORISH.has(x.sym) && x.kind !== 'blues';
   const isVii = (x) => x && x.rel === 11 && (x.sym === '°' || x.sym === 'm7♭5' || x.sym === '°7');
   const isIV = (x) => x && x.rel === 5 && x.kind !== 'secondary';
   const isvi = (x) => x && ((M === 'major' && x.rel === 9) || (M === 'minor' && x.rel === 8));
-  const isii = (x) => x && x.rel === 2;
+  // a real ii: a minor or half-diminished chord (D7 – G7 – C is V7/V – V7 – I, a chain of dominants, not a 2–5–1)
+  const isii = (x) => x && x.rel === 2 && MINORISH.has(x.sym) && x.sym !== '°7';
+  const isbVI = (x) => x && M === 'major' && x.rel === 8 && !MINORISH.has(x.sym);
+  const isbVII = (x) => x && M === 'major' && x.rel === 10 && !MINORISH.has(x.sym);
   const seen = new Set();
   const add = (k, txt, at) => { if (seen.has(k)) return; seen.add(k); notes.push({ kind: k.split(':')[0], text: txt, at }); };
   const n = out.length;
@@ -2400,18 +2557,27 @@ function analyzeProg(slots, hint) {
     if (n < 2 || (wrap && n < 3)) break;
     const where = wrap ? ' (when it loops back to the start)' : '';
     if (isii(a) && isV(b) && isI(c) && n >= 3) add('251:' + i, `${a.name} → ${b.name} → ${c.name} is a 2–5–1 (${a.roman} – ${b.roman} – ${c.roman}): the strongest way home, and the heart of jazz.`, i);
-    if ((isV(a) || isVii(a)) && isI(b)) add('auth:' + a.name + b.name, `${a.name} → ${b.name} is ${isVii(a) ? 'a leading-tone cadence' : 'an authentic cadence'} (${a.roman} → ${b.roman})${where}: tension resolving home. It sounds finished.`, i);
+    if (isV(a) && isI(b)) add('auth:' + a.name + b.name, `${a.name} → ${b.name} is an authentic cadence (${a.roman} → ${b.roman})${where}: tension resolving home. It sounds finished.`, i);
+    if (isVii(a) && isI(b)) add('auth:' + a.name + b.name, `${a.name} → ${b.name} (${a.roman} → ${b.roman})${where}: the leading-tone chord stands in for V, so this is an imperfect authentic cadence. It resolves home, a little more softly than V → I.`, i);
+    if (a.kind === 'tritone' && !wrap) add('sub:' + i, `${a.name} is a tritone substitute (${a.label}): it replaces the usual V7 of ${b.name}, sharing that chord's 3rd and 7th, and slides down a half step into ${b.name}.`, i);
+    if (a.kind === 'neapolitan' && isV(b)) add('nea:' + i, `${a.name} → ${b.name} is the Neapolitan (♭II) going to V: a dark, dramatic predominant.`, i);
+    if (isbVI(a) && isbVII(b) && isI(c) && n >= 3) add('aeol:' + i, `${a.name} → ${b.name} → ${c.name} is the ♭VI – ♭VII – I cadence: two chords borrowed from the minor key rising by whole step into a major home (often called the "Mario cadence").`, i);
+    else if (isbVII(a) && isIV(b) && isI(c) && n >= 3) add('dplag:' + i, `${a.name} → ${b.name} → ${c.name} is a double plagal cadence (♭VII – IV – I): ♭VII acts as the IV of IV, a classic rock way home.`, i);
+    else if (isbVII(a) && isI(b) && !seen.has('aeol:' + ((i - 1 + n) % n))) add('mixo:' + a.name + b.name, `${a.name} → ${b.name} (♭VII → I)${where} is a Mixolydian-flavoured way home, common in rock, instead of the usual V → I.`, i);
     if (isIV(a) && isI(b)) add('plagal:' + a.name + b.name, `${a.name} → ${b.name} is a plagal cadence (${a.roman} → ${b.roman})${where}, the soft "amen" ending.`, i);
     if (isV(a) && isvi(b)) add('decep:' + a.name + b.name, `${a.name} → ${b.name} is a deceptive cadence (${a.roman} → ${b.roman})${where}: the ear expects home, and gets a surprise.`, i);
-    if (a.kind === 'secondary' && b.base && a.target && b.base.toLowerCase() === a.target.toLowerCase() && !wrap) add('sec:' + i, `${a.name} is a secondary dominant (${a.label}): it borrows a V chord to pull hard into ${b.name}.`, i);
+    if (a.kind === 'secondary' && b.base && a.target && b.base.toLowerCase() === a.target.toLowerCase() && !wrap) add('sec:' + i, `${a.name} is a secondary dominant (${a.label}): it acts as the V of ${b.name} and pulls hard into it.`, i);
   }
   out.forEach((x, i) => {
     if (x.kind === 'secondary' && !seen.has('sec:' + i)) add('sec2:' + x.name, `${x.name} works as ${x.label}: the V of ${x.target}. It sounds strongest when ${x.target} comes right after it.`, i);
     if (x.kind === 'borrowed') add('bor:' + x.name, `${x.name} (${x.roman}) is borrowed from the parallel ${M === 'major' ? 'minor' : 'major'} key: it adds a ${M === 'major' ? 'darker, bittersweet' : 'brighter'} colour.`, i);
+    if (x.kind === 'modal') add('dor:' + x.name, `${x.name} (${x.label}) is a major IV in a minor key: it comes from the Dorian mode (natural minor with a raised 6th), the sound of many funk, soul and rock vamps.`, i);
+    if (x.kind === 'neapolitan' && !seen.has('nea:' + i)) add('nea2:' + x.name, `${x.name} is the Neapolitan chord (♭II): a predominant that usually moves to V.`, i);
     if (x.kind === 'chromatic') add('chr:' + x.name, `${x.name} (${x.roman}) is outside the key: a bold, surprising colour. Make sure the melody avoids clashing notes over it.`, i);
   });
+  if (blues) add('blues', `This is a blues in ${FLAT_NAMES[T]}: every chord is a dominant 7th, and they don't need to resolve the way V7 does in other music. The structure leans on IV → I (plagal) moves instead.`, 0);
   const last = out[n - 1];
-  if (n >= 2 && isV(last)) add('half', `It ends on ${last.name} (V), a half cadence: it sounds unfinished and pulls you back to the start.`, n - 1);
+  if (n >= 2 && (isV(last) || (blues && last.rel === 7))) add('half', `It ends on ${last.name} (V), a half cadence: it sounds unfinished and pulls you back to the start.`, n - 1);
   else if (n >= 2 && isI(last)) add('home', `It ends on ${last.name}, the home chord, so it sounds resolved.`, n - 1);
   if (n >= 3) {
     let run = 1, best = 1;
@@ -2441,8 +2607,8 @@ function analyzeProg(slots, hint) {
   for (let t = 0; t < 12; t++) for (const m of ['major', 'minor']) tryKey(t, m);
   // prefer what was found in the song's own key or its relative, then longer patterns
   matches.sort((a, b) => (b.sameKey - a.sameKey) || (COMMON_PROGS.find((p) => p.id === b.id).steps.length - COMMON_PROGS.find((p) => p.id === a.id).steps.length));
-  const fit = Math.round(100 * out.filter((x) => x.kind === 'diatonic').length / n);
-  return { key: { tonic: T, mode: M, fit, alt: scored.slice(1, 3).map((k) => ({ tonic: k.tonic, mode: k.mode })) }, chords: out, notes, matches };
+  const fit = Math.round(100 * out.filter((x) => x.kind === 'diatonic' || x.kind === 'blues').length / n);
+  return { key: { tonic: T, mode: M, fit, blues, alt: scored.slice(1, 3).map((k) => ({ tonic: k.tonic, mode: k.mode })) }, chords: out, notes, matches };
 }
 // a chord from a Roman numeral in a key: its root and chord type
 function chordFromRoman(roman, tonic) {
@@ -2702,7 +2868,9 @@ function notesFromPitch(frames, o) {
   const a4 = o.a4 || 440, minDur = o.minDur || 0.06, need = o.settle || 3;
   const lv = frames.map((f) => f.rms).sort((x, y) => x - y);
   const floor = lv.length ? lv[Math.floor(lv.length * 0.1)] : 0;
-  const gate = Math.max(o.gate || 0.003, floor * 4);
+  // (a take with hardly any silence has a loud "floor": the gate never rises above a fifth of the playing's own level)
+  const p95 = lv.length ? lv[Math.floor(lv.length * 0.95)] : 0;
+  const gate = Math.max(o.gate || 0.003, Math.min(floor * 4, p95 * 0.2));
   const notes = [];
   let cur = null, quiet = 0, pend = null;
   const close = (t) => {
@@ -2888,5 +3056,5 @@ function zipStore(files) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { songJob, songChord, songKey, SONG_TYPES, spell, buildPattern, dotsFor, findVoicings, patternsFor, harmonize, relatedChords, chordShapes, ENTRIES, INV, SETS, SHARP_NAMES, FLAT_NAMES, OPEN, fmtLabel, slotMidis, slotPlan, tempoFromTaps, moveItem, cleanProg, PROG_MAX, SPEEDS, chordSearch, pickerChord, QUAL, ARP_ENTRIES, RHYTHMS, rhythmOf, CUSTOM_RHYTHMS, cleanRhythm, regridSteps, regridPicks, stringNote, analyzeHits, classifyHits, estimateStep, hitsToPattern, detectPitch, stringForPitch, stringForHit, COMMON_PROGS, progChords, GUITARS, ksRender, romanBase, nextMoves, fftInPlace, chromaFrame, downTo11k, scoreChroma, hearChord, chordTrack, guessKey, HEAR_TYPES, CHROMA_N, tuneFrom, withBass, analyzeProg, chordFromRoman, chordSym, romanOf, keyScale, scaleMatches, grooveFromHits, GROOVE_MAX_BEATS, HEAR_LOW, HEAR_7, HEAR_9, HEAR_X, HEAR_SLASH, tunerPitch, tunerRead, TUNINGS, chordQuality, chordScales, progressionScales, chordTransition, notesFromPitch, scalePcsOf, toneRole, mapEntry, chordAtLevel, chordFamily, midiFile, chordParts, zipStore, MIDI_PPQ };
+  module.exports = { pitchQ, songJob, songChord, songKey, SONG_TYPES, spell, buildPattern, dotsFor, findVoicings, patternsFor, harmonize, relatedChords, chordShapes, ENTRIES, INV, SETS, SHARP_NAMES, FLAT_NAMES, OPEN, fmtLabel, slotMidis, slotPlan, tempoFromTaps, moveItem, cleanProg, PROG_MAX, SPEEDS, chordSearch, pickerChord, QUAL, ARP_ENTRIES, RHYTHMS, rhythmOf, CUSTOM_RHYTHMS, cleanRhythm, regridSteps, regridPicks, stringNote, analyzeHits, classifyHits, estimateStep, hitsToPattern, detectPitch, stringForPitch, stringForHit, COMMON_PROGS, progChords, GUITARS, ksRender, romanBase, nextMoves, fftInPlace, chromaFrame, downTo11k, scoreChroma, hearChord, chordTrack, guessKey, HEAR_TYPES, CHROMA_N, tuneFrom, withBass, analyzeProg, chordFromRoman, chordSym, romanOf, keyScale, scaleMatches, grooveFromHits, GROOVE_MAX_BEATS, HEAR_LOW, HEAR_7, HEAR_9, HEAR_X, HEAR_SLASH, tunerPitch, tunerRead, TUNINGS, chordQuality, chordScales, progressionScales, chordTransition, notesFromPitch, scalePcsOf, toneRole, mapEntry, chordAtLevel, chordFamily, midiFile, chordParts, zipStore, MIDI_PPQ };
 }
