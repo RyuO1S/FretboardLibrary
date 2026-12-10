@@ -192,6 +192,19 @@ header p { margin: 4px 0 0; color: var(--muted); max-width: 62ch; }
 .hero-stats { margin: 0; font-size: 1.05rem; color: var(--muted); animation: heroUp 0.6s 0.9s ease-out both; }
 .hero-keep { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1rem; cursor: pointer; color: var(--muted); animation: heroUp 0.6s 1s ease-out both; }
 .homebtn { display: inline-flex; align-items: center; gap: 6px; }
+/* the welcome page fills the whole window, edge to edge (no frame, no margin round it) */
+:root.heroon body { padding: 0; }
+:root.heroon .app { max-width: none; gap: 0; }
+:root.heroon .hero { border: 0; border-radius: 0; box-shadow: none; min-height: 100vh; min-height: 100dvh;
+  padding-block: max(clamp(22px, 4vw, 56px), env(safe-area-inset-top, 0px)) max(clamp(22px, 4vw, 56px), env(safe-area-inset-bottom, 0px));
+  padding-left: max(clamp(16px, 4vw, 56px), env(safe-area-inset-left, 0px)); padding-right: max(clamp(16px, 4vw, 56px), env(safe-area-inset-right, 0px)); }
+:root.heroon { padding: 0 !important; }
+:root.heroon .credits { margin: 0 auto; padding: 14px max(16px, env(safe-area-inset-right, 0px)) max(18px, env(safe-area-inset-bottom, 0px)); }
+/* the browser's own full screen (hides the address bar and tabs), where the browser allows it */
+.hero-fs { position: absolute; z-index: 3; top: max(14px, env(safe-area-inset-top, 0px)); right: max(14px, env(safe-area-inset-right, 0px)); display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--fg); font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+.hero-fs:hover, .hero-fs:focus-visible { border-color: var(--accent); color: var(--accent); }
+.hero-fs svg { width: 16px; height: 16px; }
+@media (max-width: 560px) { .hero-fs span { display: none; } .hero-fs { padding: 8px 10px; } }
 @media (max-width: 560px) { .homebtn span { display: none; } }
 .hero-stats b { color: var(--fg); font-family: var(--font-head); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
 /* welcome page effects: glows, string waves, a turning circle of fifths, a tuner needle, floating music words, an equalizer, a cursor spotlight */
@@ -2008,6 +2021,7 @@ button.mapleg { cursor: pointer; } button.mapleg:hover { border-color: var(--acc
 <div class="app" id="app" data-tab="fretboard">
 <section class="hero" id="hero" hidden aria-label="Welcome to Fretboard Theory Library">
   <div class="hero-fx" id="heroFx" aria-hidden="true"></div>
+  <button type="button" class="hero-fs" id="heroFs" hidden title="Full screen (Esc to leave)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button>
   <div class="hero-notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♩</i><i>♬</i><i>♪</i><i>♫</i><i>♩</i><i>♬</i></div>
   <div class="hero-in">
     <div class="hero-kicker"><span class="hero-logo" aria-hidden="true">♪</span> Where ideas collide</div>
