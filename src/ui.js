@@ -2157,6 +2157,7 @@
   }
   const songTempoHtml = (kind) => `<div class="songtempo${kind === 'mini' ? ' mini' : ''}" data-songtempo="${kind}" role="group" aria-label="Song tempo, shared by every station">${songTempoInner(kind)}</div>`;
   // fill empty slots once, then update the numbers in place (so a slider being dragged, or a focused button, is never replaced)
+  document.addEventListener('input', (e) => { const r = e.target; if (r && r.classList && r.classList.contains('st-range')) r.style.setProperty('--fill', ((r.value - r.min) / (r.max - r.min) * 100).toFixed(1) + '%'); });
   function paintTempo() {
     qsa(document, '[data-songtempo]').forEach((el) => {
       const kind = el.getAttribute('data-songtempo');
@@ -2165,6 +2166,7 @@
       if (v && document.activeElement !== v) v.value = String(P.bpm);
       const r = el.querySelector('[data-strange]');
       if (r && +r.value !== P.bpm) r.value = P.bpm;
+      if (r) r.style.setProperty('--fill', Math.max(0, Math.min(100, (P.bpm - 40) / 1.8)).toFixed(1) + '%');
       qsa(el, '[data-stspeed]').forEach((b) => b.setAttribute('aria-pressed', String(+b.getAttribute('data-stspeed') === P.speed)));
       const ef = el.querySelector('.st-eff');
       if (ef) ef.textContent = P.speed === 1 ? '' : SPEED_LABEL[P.speed] + ' speed: you hear ' + Math.round(songEff()) + ' BPM. ';
