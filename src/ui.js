@@ -11421,8 +11421,10 @@
     btn.title = signedIn ? 'Signed in as ' + (CLOUD.user.email || '') : 'Sign in to keep your progressions, ear-training scores, finished lessons and melodies on every device';
     if (!panel || panel.hidden) return;
     if (signedIn) {
-      panel.innerHTML = `<h3>${esc(userName(CLOUD.user))}</h3><p>Signed in as <b>${esc(CLOUD.user.email || 'you')}</b>. You stay signed in on this device until you sign out. Your saved progressions, ear-training scores, finished lessons and Studio melodies are in your account, on every device.</p>`
-        + `<div class="acctacts"><button type="button" class="tapbtn strong" data-acctp="mine">My progressions</button><button type="button" class="tapbtn" data-acct="out">Sign out</button></div><p class="acctmsg" id="acctMsg"></p>`;
+      const nm = userName(CLOUD.user) || '';
+      panel.innerHTML = `<div class="ap-who"><span class="ha-av on" aria-hidden="true">${esc((nm.trim()[0] || '?').toUpperCase())}</span><div class="ap-id"><h3>${esc(nm)}</h3><small>${esc(CLOUD.user.email || '')}</small></div></div>`
+        + `<p>You stay signed in on this device until you sign out. Your saved progressions, ear-training scores, finished lessons and Studio melodies are kept in your account, on every device.</p>`
+        + `<div class="acctacts"><button type="button" class="tapbtn strong" data-acctp="mine">My progressions</button><button type="button" class="ha-link" data-acct="out">Sign out</button></div><p class="acctmsg" id="acctMsg"></p>`;
     } else panel.hidden = true;
   }
   /* ==================== The account screen: sign in, create a Fretboard account, Google, forgotten passwords ==================== */
@@ -11476,7 +11478,7 @@
       : `<input id="${id}" type="${type}" autocomplete="${ac}" ${extra || ''}>`}</label>`;
     const gBtn = google ? `<button type="button" class="auth-google" data-auth="google">${G_LOGO}Continue with Google</button><div class="auth-or">or</div>` : '';
     const msg = `<p class="auth-msg ${AUTH.kind}" id="authMsg" role="alert"${AUTH.msg ? '' : ' hidden'}>${esc(AUTH.msg)}</p>`;
-    const head = (t, lead) => `<button type="button" class="auth-x" data-auth="close" aria-label="Close">\u00d7</button><div class="auth-brand"><i aria-hidden="true">\u266a</i>Fretboard Theory Library</div><h2 id="authTitle">${t}</h2>${lead ? `<p class="auth-lead">${lead}</p>` : ''}`;
+    const head = (t, lead) => `<button type="button" class="auth-x" data-auth="close" aria-label="Close">\u00d7</button><div class="auth-brand"><svg class="fmark" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="5" width="4.6" height="22" rx="1" fill="currentColor"/><rect x="6" y="5" width="20" height="3.4" rx="1.2" fill="currentColor"/><rect x="6" y="13.6" width="13" height="3.4" rx="1.2" fill="currentColor"/><circle class="fdot" cx="23.6" cy="15.3" r="3.1"/></svg>Fretboard Theory Library</div><h2 id="authTitle">${t}</h2>${lead ? `<p class="auth-lead">${lead}</p>` : ''}`;
     const tabs = `<div class="auth-tabs" role="tablist"><button type="button" role="tab" data-auth="tab:signin" aria-selected="${v === 'signin'}">Sign in</button><button type="button" role="tab" data-auth="tab:signup" aria-selected="${v === 'signup'}">Create account</button></div>`;
     const busy = AUTH.busy ? ' disabled' : '';
     let h = '';
@@ -11618,14 +11620,23 @@
     if (!CLOUD.cfg) return;
     const signedIn = LIB.mode === 'cloud' && !!CLOUD.user;
     const keep = $('heroEmail') ? $('heroEmail').value : '';
+    const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const userIc = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.4-3.3 4-4.8 7-4.8s5.6 1.5 7 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    box.classList.toggle('in', signedIn);
     if (signedIn) {
-      box.innerHTML = `<p><b>Welcome back, ${esc(userName(CLOUD.user))}.</b> The chord progressions you save are kept in your account, on every device you sign in on.</p><div class="hacctbtns"><button type="button" class="tapbtn strong" data-hero="progression">Open my progressions</button><button type="button" class="tapbtn" data-acct="out">Sign out</button></div>`;
+      const nm = userName(CLOUD.user) || '';
+      const ini = (nm.trim()[0] || '?').toUpperCase();
+      box.innerHTML = `<span class="ha-av" aria-hidden="true">${esc(ini)}</span>`
+        + `<div class="ha-txt"><span class="ha-k">Signed in<i></i><b>${esc(nm)}</b></span><p class="ha-p">Welcome back. The chord progressions you save follow you to every device you sign in on.</p></div>`
+        + `<div class="ha-acts"><button type="button" class="ha-btn" data-hero="progression">Open my progressions ${arrow}</button><button type="button" class="ha-link" data-acct="out">Sign out</button></div>`;
     } else if (LIB.mode === 'loading') {
-      box.innerHTML = '<p>Checking your account\u2026</p>';
+      box.innerHTML = `<span class="ha-av ha-ic" aria-hidden="true">${userIc}</span><div class="ha-txt"><span class="ha-k">Your account</span><p class="ha-p">Checking your account\u2026</p></div>`;
     } else {
-      box.innerHTML = `<p><b>Create a free Fretboard account to keep your chord progressions.</b> Everything you save is stored in your account, so it is there on your phone, your laptop and any other device, and you stay signed in.</p>`
-        + `<div class="hacctbtns"><button type="button" class="tapbtn strong" data-authopen="signup">Create free account</button><button type="button" class="tapbtn" data-authopen="signin">Sign in</button>`
-        + (CLOUD.cfg.google ? `<button type="button" class="auth-google" data-authopen-google="1">${G_LOGO}Continue with Google</button>` : '') + `</div>`;
+      box.innerHTML = `<span class="ha-av ha-ic" aria-hidden="true">${userIc}</span>`
+        + `<div class="ha-txt"><span class="ha-k">Free account</span><p class="ha-p">Keep your chord progressions on your phone, your laptop and every other device, and stay signed in.</p></div>`
+        + `<div class="ha-acts"><button type="button" class="ha-btn" data-authopen="signup">Create free account ${arrow}</button>`
+        + (CLOUD.cfg.google ? `<button type="button" class="ha-google" data-authopen-google="1">${G_LOGO}Continue with Google</button>` : '')
+        + `<button type="button" class="ha-link" data-authopen="signin">Sign in</button></div>`;
     }
   }
   function openAcct(open) {
