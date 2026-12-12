@@ -2473,6 +2473,110 @@ header p.tagline { margin-top: 10px; font-size: 0.92rem; font-weight: 600; lette
   #listenPanel .lsbtns > .lsbtn-s { flex: 1 1 0; justify-content: center; padding: 0 12px; }
   .lsopts { flex-direction: column; gap: 10px; }
 }
+
+/* ==== Controls v5: one button and form system for the whole site ====
+   Research applied (Material / Apple HIG / Vercel Geist / Linear, plus the earlier rounds):
+   \b7  hierarchy: one solid primary per area (Play, Add, Save); secondaries are quiet filled tiles; tertiaries are text
+   \b7  a choice you have made is TINTED (accent ring + soft accent fill), never painted solid, so it never competes with Play
+   \b7  disabled looks disabled (grey, no colour), not like a faded primary
+   \b7  one height scale (38 / 32 px), one radius scale (10 / 8 / pill), 8 px rhythm, 1 px hairlines
+   \b7  every control shows a clear focus ring for the keyboard (:focus-visible), and taps don't zoom or flash on phones
+   \b7  native selects and checkboxes are re-drawn in the site's colours so forms match the rest */
+:root {
+  --c-h: 38px; --c-h-sm: 32px;
+  --c-fill: color-mix(in srgb, var(--fg) 5%, transparent);
+  --c-fill-h: color-mix(in srgb, var(--fg) 9%, transparent);
+  --c-line: color-mix(in srgb, var(--fg) 12%, transparent);
+  --c-line-h: color-mix(in srgb, var(--fg) 24%, transparent);
+  --c-sel: color-mix(in srgb, var(--accent) 15%, var(--panel));
+  --c-sel-line: color-mix(in srgb, var(--accent) 70%, transparent);
+  --c-dis: color-mix(in srgb, var(--fg) 34%, transparent);
+}
+button, select, summary, label, input[type="checkbox"], input[type="range"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:where(button, select, input, textarea, summary, a, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* secondary: a quiet tile with a hairline */
+.tapbtn { background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line); font-weight: 600; letter-spacing: -0.005em; }
+.tapbtn:hover:not(:disabled) { background: var(--c-fill-h); box-shadow: inset 0 0 0 1px var(--c-line-h); }
+.tapbtn:active:not(:disabled), .qbtn:active:not(:disabled), .play:active:not(:disabled), .shapeadd:active:not(:disabled) { transform: translateY(1px); }
+.tapbtn.key, .pinbtn[aria-pressed="true"], .pickbtn.key { background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line); }
+
+/* primary: solid accent with a lit top edge and a soft glow (same recipe as Play) */
+.tapbtn.strong, .shapeadd { border: 0; background: var(--accent); color: var(--accent-fg); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent), 0 6px 18px -9px color-mix(in srgb, var(--accent) 80%, transparent); }
+.tapbtn.strong:hover:not(:disabled), .shapeadd:hover:not(:disabled) { background: var(--accent); filter: brightness(1.07); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent), 0 8px 22px -9px color-mix(in srgb, var(--accent) 90%, transparent); }
+
+/* disabled: grey, flat, clearly not available */
+.tapbtn:disabled, .tapbtn.strong:disabled, .play:disabled, .shapeadd:disabled, .qbtn:disabled {
+  background: var(--c-fill) !important; color: var(--c-dis) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 7%, transparent) !important;
+  filter: none !important; transform: none !important; opacity: 1; cursor: not-allowed; }
+
+/* choice chips (chord types, strumming patterns, draw tools, chord cards, filters): quiet until chosen, then tinted */
+.qbtn, .csbtn, .chordbtn { border: 0; background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line); }
+.qbtn { min-height: var(--c-h-sm); border-radius: 9px; padding: 5px 12px; font-weight: 600; }
+.qbtn:hover:not(:disabled), .csbtn:hover, .chordbtn:hover { background: var(--c-fill-h); box-shadow: inset 0 0 0 1px var(--c-line-h); }
+.qbtn[aria-pressed="true"], .csbtn[aria-pressed="true"], .chordbtn[aria-pressed="true"], .cmpbtn[aria-pressed="true"], .nxview button[aria-pressed="true"] {
+  background: var(--c-sel); color: var(--fg); border-color: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--c-sel-line), 0 6px 18px -12px color-mix(in srgb, var(--accent) 80%, transparent); transform: none; }
+.qbtn.pchip[aria-pressed="true"] small, .qbtn.pchip[aria-pressed="true"] code, .qbtn.pchip[aria-pressed="true"] span { color: var(--accent); }
+.qbtn.mine { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--root-dot) 55%, transparent); }
+.qbtn.mine[aria-pressed="true"] { background: color-mix(in srgb, var(--root-dot) 16%, var(--panel)); color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--root-dot); }
+.cpg { border: 0; background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line); min-height: 28px; padding: 3px 11px; transition: background-color .16s, box-shadow .16s, color .16s; }
+.cpg:hover { background: var(--c-fill-h); box-shadow: inset 0 0 0 1px var(--c-line-h); }
+.cpg[aria-pressed="true"] { background: var(--c-sel); color: var(--fg); box-shadow: inset 0 0 0 1.5px var(--c-sel-line); }
+.cpg[aria-pressed="true"] small, .cpg[aria-pressed="true"] span { color: var(--accent); opacity: 1; }
+/* the draw tool in use stays readable as "on" */
+.qbtn.tool[aria-pressed="true"] { color: var(--accent); }
+
+/* selects: drawn in the site's colours with one chevron */
+select:not(.instsel select) {
+  -webkit-appearance: none; appearance: none; min-height: var(--c-h); padding: 6px 34px 6px 12px; border: 0; border-radius: 10px;
+  background: var(--c-fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3ad' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 10px center / 16px 16px; box-shadow: inset 0 0 0 1px var(--c-line);
+  color: var(--fg); font-weight: 500; cursor: pointer; transition: box-shadow .16s, background-color .16s; }
+select:not(.instsel select):hover { background-color: var(--c-fill-h); box-shadow: inset 0 0 0 1px var(--c-line-h); }
+select:not(.instsel select):disabled { color: var(--c-dis); cursor: not-allowed; }
+select option, select optgroup { background: var(--panel); color: var(--fg); }
+.slot-style select, .pg-sel select { min-height: 0; padding: 4px 26px 4px 8px; background-position: right 6px center; background-size: 13px 13px; border-radius: 8px; }
+
+/* text inputs: same tile, accent ring on focus */
+input[type="text"], input[type="search"], input:not([type]), input[type="number"]:not(.st-num), textarea {
+  border: 0; border-radius: 10px; background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--fg); transition: box-shadow .16s, background-color .16s; }
+input[type="text"]:hover, input[type="search"]:hover, input:not([type]):hover, textarea:hover { box-shadow: inset 0 0 0 1px var(--c-line-h); }
+input[type="text"]:focus, input[type="search"]:focus, input:not([type]):focus, input[type="number"]:not(.st-num):focus, textarea:focus { outline: none; background: color-mix(in srgb, var(--fg) 3%, transparent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+::placeholder { color: color-mix(in srgb, var(--fg) 38%, transparent); }
+
+/* checkboxes: an 18 px rounded box, accent when ticked; the whole label is the target */
+input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border-radius: 5px; display: inline-grid; place-content: center;
+  background: var(--c-fill); box-shadow: inset 0 0 0 1.5px var(--c-line-h); cursor: pointer; vertical-align: -3px; transition: background-color .15s, box-shadow .15s; }
+input[type="checkbox"]::after { content: ""; width: 12px; height: 12px; background: var(--accent-fg); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / contain no-repeat; transform: scale(0); transition: transform .14s ease-out; }
+input[type="checkbox"]:checked { background: var(--accent); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 25%, transparent); }
+input[type="checkbox"]:checked::after { transform: scale(1); }
+input[type="checkbox"]:hover:not(:checked):not(:disabled) { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fg) 40%, transparent); }
+input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
+.check, .pg-ck, .an-ck { cursor: pointer; gap: 10px; }
+.check:hover, .pg-ck:hover, .an-ck:hover { color: var(--fg); }
+
+/* sliders: a thin track, a white thumb with an accent ring */
+.tempo-row input[type="range"], .st-range { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; }
+.tempo-row input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 14%, transparent); }
+.st-range::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) var(--fill, 50%), color-mix(in srgb, var(--fg) 14%, transparent) var(--fill, 50%)); }
+.tempo-row input[type="range"]::-moz-range-track, .st-range::-moz-range-track { height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--fg) 14%, transparent); }
+.tempo-row input[type="range"]::-moz-range-progress, .st-range::-moz-range-progress { height: 4px; border-radius: 99px; background: var(--accent); }
+.tempo-row input[type="range"]::-webkit-slider-thumb, .st-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--accent), 0 2px 6px rgba(0,0,0,.4); transition: transform .12s; }
+.tempo-row input[type="range"]::-moz-range-thumb, .st-range::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px var(--accent), 0 2px 6px rgba(0,0,0,.4); }
+.tempo-row input[type="range"]:active::-webkit-slider-thumb, .st-range:active::-webkit-slider-thumb { transform: scale(1.12); }
+
+/* tuner strings: same chip recipe */
+.tus { border: 0; background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line); }
+.tus:hover { background: var(--c-fill-h); box-shadow: inset 0 0 0 1px var(--c-line-h); }
+.tus[aria-pressed="true"] { background: var(--c-sel); box-shadow: inset 0 0 0 1.5px var(--c-sel-line); }
+.tus.on { background: var(--accent); color: var(--accent-fg); box-shadow: 0 6px 18px -9px color-mix(in srgb, var(--accent) 80%, transparent); }
+/* the tempo number keeps its own quiet look (dotted underline) */
+.st-num:focus { outline: none; box-shadow: 0 2px 0 var(--accent); }
+/* small buttons inside cards keep one small size */
+.tapbtn.lssmall, [data-cpact] { min-height: var(--c-h-sm); }
+/* phones: comfortable targets */
+@media (pointer: coarse) { .tapbtn, .play, .qbtn, select:not(.instsel select) { min-height: 42px; } .tapbtn.lssmall, [data-cpact] { min-height: 38px; } }
 </style>
 <div class="sitegate" id="siteGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gatebox">
@@ -3103,6 +3207,7 @@ header p.tagline { margin-top: 10px; font-size: 0.92rem; font-weight: 600; lette
     <button type="button" class="play dock-play" id="dockPlay">Play</button>
   </div>
 </div>
+
 <script src="config.js"></script>
 <script>
 /* Music theory engine: spelling, library entries, fretboard dots, drop voicings */
@@ -8324,6 +8429,7 @@ if (typeof module !== 'undefined') {
   }
   const songTempoHtml = (kind) => `<div class="songtempo${kind === 'mini' ? ' mini' : ''}" data-songtempo="${kind}" role="group" aria-label="Song tempo, shared by every station">${songTempoInner(kind)}</div>`;
   // fill empty slots once, then update the numbers in place (so a slider being dragged, or a focused button, is never replaced)
+  document.addEventListener('input', (e) => { const r = e.target; if (r && r.classList && r.classList.contains('st-range')) r.style.setProperty('--fill', ((r.value - r.min) / (r.max - r.min) * 100).toFixed(1) + '%'); });
   function paintTempo() {
     qsa(document, '[data-songtempo]').forEach((el) => {
       const kind = el.getAttribute('data-songtempo');
@@ -8332,6 +8438,7 @@ if (typeof module !== 'undefined') {
       if (v && document.activeElement !== v) v.value = String(P.bpm);
       const r = el.querySelector('[data-strange]');
       if (r && +r.value !== P.bpm) r.value = P.bpm;
+      if (r) r.style.setProperty('--fill', Math.max(0, Math.min(100, (P.bpm - 40) / 1.8)).toFixed(1) + '%');
       qsa(el, '[data-stspeed]').forEach((b) => b.setAttribute('aria-pressed', String(+b.getAttribute('data-stspeed') === P.speed)));
       const ef = el.querySelector('.st-eff');
       if (ef) ef.textContent = P.speed === 1 ? '' : SPEED_LABEL[P.speed] + ' speed: you hear ' + Math.round(songEff()) + ' BPM. ';
