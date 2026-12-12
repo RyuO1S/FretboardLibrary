@@ -10,4 +10,6 @@ cd "$(dirname "$0")"
   cat src/ui.js
   printf '</script>\n</body>\n</html>\n'
 } > index.html
+# keep the page pure ASCII so no upload tool can garble its symbols (see tools/asciify.py)
+python3 tools/asciify.py index.html config.js
 echo "built index.html"
