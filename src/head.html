@@ -929,6 +929,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 :root:not(.alltabs) .app[data-page="ear"] [data-page-of]:not([data-page-of~="ear"]),
 :root:not(.alltabs) .app[data-page="practice"] [data-page-of]:not([data-page-of~="practice"]),
 :root:not(.alltabs) .app[data-page="chords"] [data-page-of]:not([data-page-of~="chords"]),
+:root:not(.alltabs) .app[data-page="strum"] [data-page-of]:not([data-page-of~="strum"]),
 :root:not(.alltabs) .app[data-page="melody"] [data-page-of]:not([data-page-of~="melody"]),
 :root:not(.alltabs) .app[data-page="improviser"] [data-page-of]:not([data-page-of~="improviser"]),
 :root:not(.alltabs) .app[data-page="tuner"] [data-page-of]:not([data-page-of~="tuner"]),
@@ -2309,6 +2310,23 @@ header p.tagline { margin-top: 10px; font-size: 0.92rem; font-weight: 600; lette
 .gateform { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
 .gateform input { min-width: 0; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
 .gateerr { min-height: 20px; color: #b91c1c; }
+
+/* ---- Chords page order: your chords first, then short chord suggestions, then Find any chord ---- */
+#progPanel .cp-grid.short { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+#progPanel .cp-grid.short .cpcard { gap: 4px; padding: 10px 11px; border-radius: 10px; }
+#progPanel .cp-grid.short .cp-gen, #progPanel .cp-grid.short .cp-hint { display: none; }
+#progPanel .cp-grid.short .cp-top b { font-size: 0.98rem; }
+#progPanel .cp-grid.short .cp-roman { font-size: 0.82rem; }
+#progPanel .cp-grid.short { align-items: start; }
+#progPanel .cp-grid.short .cp-chords { gap: 3px; }
+#progPanel .cp-grid.short .cp-ch { min-width: 0; padding: 2px 7px; font-size: 0.8rem; min-height: 26px; }
+#progPanel .cp-grid.short .cp-acts { flex-wrap: nowrap; gap: 4px; }
+#progPanel .cp-grid.short .cp-acts .tapbtn { padding: 4px 8px; font-size: 0.8rem; min-height: 32px; white-space: nowrap; }
+#progPanel details[data-sec="common"] .cp-bar { margin-bottom: 6px; gap: 8px 14px; }
+#progPanel details[data-sec="common"] .cp-genres { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; margin: 2px 0 8px; }
+#progPanel details[data-sec="common"] .cp-genres::-webkit-scrollbar { display: none; }
+#progPanel details[data-sec="common"] .cp-genres > * { flex: none; }
+#progPanel details[data-sec="common"] .cpmore { margin-top: 8px; }
 </style>
 <div class="sitegate" id="siteGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gatebox">
@@ -2755,28 +2773,14 @@ header p.tagline { margin-top: 10px; font-size: 0.92rem; font-weight: 600; lette
         <div id="anBody"></div>
       </section>
 
-      <section class="panel" id="progPanel" data-tab-of="progression" aria-label="Progression workspace">
+      <section class="panel" id="progPanel" data-page-of="chords" data-tab-of="progression" aria-label="Progression workspace">
         <div class="board-head" style="margin-bottom:10px">
           <div style="flex:1 1 300px;min-width:0">
             <div class="h2row"><h2 style="font-size:1.15rem">Progression workspace</h2><button type="button" class="info" data-info="workspace" aria-label="About the progression workspace">i</button></div>
-            <p>Build a chord progression and play it. Add chords with <b>+</b> on any chord, or find one below. Drag a card, or use its arrows, to reorder.</p>
+            <p>Build a chord progression and play it. Start from a suggestion or find any chord below, then drag a card, or use its arrows, to reorder.</p>
           </div>
           <button type="button" class="play" id="progPlay" aria-pressed="false"></button>
         </div>
-
-        <details class="wsec" data-sec="common" open>
-          <summary><span>Common progressions</span><small id="secCommonSum"></small><button type="button" class="info" data-info="common" aria-label="About common progressions">i</button></summary>
-          <div class="cp-bar">
-            <label class="field"><span>Key</span><select id="cpRoot"></select></label>
-            <div class="field"><span>Mode</span><div class="seg" id="cpMode"></div></div>
-            <div class="field"><span>Chords</span><div class="seg" id="cpType"></div></div>
-            <button type="button" class="theorylink" data-info="roman">What do I, IV, V and 2–5–1 mean?</button>
-          </div>
-          <div class="cp-genres" id="cpGenres" role="group" aria-label="Filter by style"></div>
-          <p class="cp-note" id="cpNote"></p>
-          <div class="cp-grid" id="cpGrid"></div>
-          <div class="cpmore"><button type="button" class="tapbtn" id="cpMore" aria-expanded="false" hidden>Show all progressions</button></div>
-        </details>
 
         <details class="wsec" data-sec="chords" open>
           <summary><span>Your chords</span><small id="secChordsSum"></small><button type="button" class="info" data-info="workspace" aria-label="About your chords">i</button></summary>
@@ -2803,6 +2807,22 @@ header p.tagline { margin-top: 10px; font-size: 0.92rem; font-weight: 600; lette
           <p class="progmsg" id="progMsg" role="status" aria-live="polite"></p>
         </details>
 
+
+        <details class="wsec" data-sec="common" open>
+          <summary><span>Chord suggestions</span><small id="secCommonSum"></small><button type="button" class="info" data-info="common" aria-label="About common progressions">i</button></summary>
+          <div class="cp-bar">
+            <label class="field"><span>Key</span><select id="cpRoot"></select></label>
+            <div class="field"><span>Mode</span><div class="seg" id="cpMode"></div></div>
+            <div class="field"><span>Chords</span><div class="seg" id="cpType"></div></div>
+            <button type="button" class="theorylink" data-info="roman">What do I, IV, V and 2–5–1 mean?</button>
+          </div>
+          <div class="cp-genres" id="cpGenres" role="group" aria-label="Filter by style"></div>
+          <p class="cp-note" id="cpNote"></p>
+          <div class="cp-grid" id="cpGrid"></div>
+          <div class="cpmore"><button type="button" class="tapbtn" id="cpMore" aria-expanded="false" hidden>Show all progressions</button></div>
+        </details>
+
+
         <details class="wsec picker" data-sec="find" open>
           <summary><span>Find any chord</span><button type="button" class="info" data-info="find" aria-label="About chord names">i</button></summary>
           <p class="hint2">Type a chord name, or pick a root and a type. You hear it when you pick it, then tap each shape to hear it and press Add on the one you like.</p>
@@ -2819,6 +2839,7 @@ header p.tagline { margin-top: 10px; font-size: 0.92rem; font-weight: 600; lette
           <div class="shapes-grid" id="pcShapes"></div>
         </details>
 
+
         <details class="wsec" data-sec="analysis" open>
           <summary><span>Analysis</span><small id="secAnaSum"></small><button type="button" class="info" data-info="analysis" aria-label="About the analysis">i</button></summary>
           <button type="button" class="theorylink" data-info="roman">New to chord numbers? What I, ii, V and 2–5–1 mean</button>
@@ -2826,24 +2847,7 @@ header p.tagline { margin-top: 10px; font-size: 0.92rem; font-weight: 600; lette
         </details>
 
 
-        <details class="wsec" data-sec="rhythm" open>
-          <summary><span>Strumming and picking pattern</span><small id="secRhythmSum"></small><button type="button" class="info" data-info="patterns" aria-label="About strumming patterns">i</button></summary>
-          <div class="field rhythms">
-            <div class="rtools">
-              <button type="button" class="tapbtn key" id="rNew">+ New pattern</button>
-              <button type="button" class="tapbtn" id="rPad">Strum pad and record</button>
-              <button type="button" class="tapbtn" id="rFile">From your guitar (live or recording)</button>
-              <span class="rshow">Show:</span>
-              <label class="check"><input type="checkbox" data-view="sugg" checked> Suggested patterns</label>
-              <label class="check"><input type="checkbox" data-view="chart" checked> Strum chart</label>
-              <label class="check"><input type="checkbox" data-view="tips" checked> Tips</label>
-            </div>
-            <div class="songtempo" data-songtempo="full" role="group" aria-label="Song tempo, shared by every station"></div>
-            <div id="styleSeg" role="group" aria-label="Strumming pattern"></div>
-          </div>
-          <div class="rhythmview" id="rhythmView"></div>
-          <div class="rhythmedit" id="rhythmEdit" hidden></div>
-        </details>
+
 
 
         <details class="wsec mylib" data-sec="saved" open>
@@ -2860,6 +2864,33 @@ header p.tagline { margin-top: 10px; font-size: 0.92rem; font-weight: 600; lette
         </details>
       </section>
 
+      <section class="panel" id="strumPanel" data-page-of="strum" data-tab-of="progression" aria-label="Strumming and picking">
+        <div class="board-head" style="margin-bottom:10px">
+          <div style="flex:1 1 300px;min-width:0">
+            <div class="h2row"><h2 style="font-size:1.15rem">Strumming and picking</h2><button type="button" class="info" data-info="patterns" aria-label="About strumming patterns">i</button></div>
+            <p>Choose how your progression is played: a strum or a picking pattern. Watch the chart light up as it plays, make your own, or strum on the pad or your guitar and the site writes the pattern for you. The pattern you pick here plays your chords on the Chords page.</p>
+          </div>
+          <button type="button" class="play" id="strumPlay" aria-pressed="false" title="Play your progression with this pattern"></button>
+        </div>
+        <details class="wsec" data-sec="rhythm" open>
+          <summary><span>Patterns</span><small id="secRhythmSum"></small><button type="button" class="info" data-info="patterns" aria-label="About strumming patterns">i</button></summary>
+          <div class="field rhythms">
+            <div class="rtools">
+              <button type="button" class="tapbtn key" id="rNew">+ New pattern</button>
+              <button type="button" class="tapbtn" id="rPad">Strum pad and record</button>
+              <button type="button" class="tapbtn" id="rFile">From your guitar (live or recording)</button>
+              <span class="rshow">Show:</span>
+              <label class="check"><input type="checkbox" data-view="sugg" checked> Suggested patterns</label>
+              <label class="check"><input type="checkbox" data-view="chart" checked> Strum chart</label>
+              <label class="check"><input type="checkbox" data-view="tips" checked> Tips</label>
+            </div>
+            <div class="songtempo" data-songtempo="full" role="group" aria-label="Song tempo, shared by every station"></div>
+            <div id="styleSeg" role="group" aria-label="Strumming pattern"></div>
+          </div>
+          <div class="rhythmview" id="rhythmView"></div>
+          <div class="rhythmedit" id="rhythmEdit" hidden></div>
+        </details>
+      </section>
       <section class="panel" id="keyPanel" data-tab-of="keys" aria-label="Key explorer">
         <div class="board-head">
           <div>
