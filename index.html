@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0e7490">
+<meta name="theme-color" content="#050607">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Fretboard">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
-<body><title>Fretboard Library</title>
+<body>
+<title>Fretboard Library</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2577,10 +2579,131 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
 .tapbtn.lssmall, [data-cpact] { min-height: var(--c-h-sm); }
 /* phones: comfortable targets */
 @media (pointer: coarse) { .tapbtn, .play, .qbtn, select:not(.instsel select) { min-height: 42px; } .tapbtn.lssmall, [data-cpact] { min-height: 38px; } }
+
+/* ---- Home: the account row. Not a boxed card any more but an editorial row on the hero's hairline grid:
+   avatar, a small uppercase kicker like the hero's own labels, one muted sentence, and actions on the right
+   (secondary outline pill like "Take the tour", sign in / sign out as quiet text, Google's own dark button style) ---- */
+.hero2 .hero-acct {
+  width: 100%; max-width: none; margin: clamp(28px, 4vh, 44px) 0 0; padding: 18px 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  border-top: 1px solid var(--h2-hair); border-bottom: 1px solid var(--h2-hair);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px 18px; justify-items: stretch; text-align: left;
+  -webkit-backdrop-filter: none; backdrop-filter: none; animation: heroUp .6s .4s ease-out both; }
+.hero2 .hero-acct[hidden] { display: none; }
+.ha-av { position: relative; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; color: #f3f5f7;
+  background: radial-gradient(circle at 30% 25%, #1c2329, #0b0e11 70%); }
+.ha-av::before { content: ""; position: absolute; inset: -1.5px; border-radius: 50%; padding: 1.5px; background: conic-gradient(from 210deg, #38bdd8, #8fd6e6 35%, #f5a524 65%, #38bdd8);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.hero-acct.in .ha-av::after, .ha-av.on::after { content: ""; position: absolute; right: 0; bottom: 1px; width: 10px; height: 10px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 0 2.5px #050607; }
+.ha-av.ha-ic svg { width: 20px; height: 20px; color: var(--h2-dim); }
+.ha-txt { min-width: 0; display: grid; gap: 3px; }
+.ha-k { display: inline-flex; align-items: center; gap: 10px; font-size: .7rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--h2-dim); }
+.ha-k i { width: 18px; height: 1px; background: var(--h2-hair2); }
+.ha-k b { color: var(--h2-ink); letter-spacing: .02em; text-transform: none; font-size: .9rem; font-weight: 600; }
+.hero2 .hero-acct .ha-p { margin: 0; color: var(--h2-dim); font-size: .95rem; line-height: 1.5; max-width: 62ch; }
+.ha-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; justify-content: flex-end; }
+.ha-btn { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 20px 0 22px; border: 1px solid var(--h2-hair2); border-radius: 999px; background: transparent; color: var(--h2-ink);
+  font: inherit; font-family: var(--font-head); font-weight: 700; font-size: .95rem; cursor: pointer; transition: border-color .16s, background-color .16s, transform .16s; white-space: nowrap; }
+.ha-btn svg { width: 16px; height: 16px; transition: transform .16s; }
+.ha-btn:hover { border-color: var(--h2-ink); background: rgba(255, 255, 255, .04); }
+.ha-btn:hover svg { transform: translateX(3px); }
+.ha-btn:active { transform: translateY(1px); }
+.ha-link { padding: 6px 2px; border: 0; background: none; color: var(--h2-dim, var(--muted)); font: inherit; font-size: .9rem; font-weight: 500; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: color .16s, text-decoration-color .16s; }
+.ha-link:hover { color: var(--h2-ink, var(--fg)); text-decoration-color: currentColor; }
+.ha-google { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px 0 14px; border: 1px solid #8e918f; border-radius: 999px; background: #131314; color: #e3e3e3;
+  font: inherit; font-weight: 500; font-size: .92rem; cursor: pointer; white-space: nowrap; transition: background-color .16s; }
+.ha-google svg { width: 18px; height: 18px; }
+.ha-google:hover { background: #1f1f20; }
+.ha-btn:focus-visible, .ha-link:focus-visible, .ha-google:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 900px) {
+  .hero2 .hero-acct { grid-template-columns: auto minmax(0, 1fr); }
+  .ha-acts { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+  .ha-acts { gap: 10px 16px; }
+  .ha-btn, .ha-google { flex: 1 1 100%; justify-content: center; }
+  .ha-acts .ha-link { flex: 1 1 100%; text-align: center; }
+}
+
+/* ---- Sign-in dialog and account panel in the site's look: ring mark, glass card with the two-colour top rule,
+   v5 input tiles, primary with the lit edge and glow, quiet text links ---- */
+.auth-wrap { background: rgba(3, 5, 7, .62); -webkit-backdrop-filter: blur(10px) saturate(120%); backdrop-filter: blur(10px) saturate(120%); }
+.auth-card { gap: 18px; padding: 34px 30px 28px; border: 0; border-radius: 22px; overflow: hidden;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  box-shadow: 0 0 0 1px var(--hair-strong), inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent), 0 40px 100px -30px rgba(0, 0, 0, .8); }
+.auth-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, transparent, #38bdd8 25%, #f5a524 75%, transparent); opacity: .85; }
+.auth-x { top: 14px; right: 14px; width: 34px; height: 34px; border-radius: 10px; font-size: 1.25rem; }
+.auth-x:hover { background: var(--c-fill-h); }
+.auth-brand { gap: 10px; font-size: .74rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--text-2); }
+.auth-mark { position: relative; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--fg); display: grid; place-items: center; flex: none; }
+.auth-mark i { width: 7px; height: 7px; border-radius: 50%; background: var(--root-dot); box-shadow: 0 0 10px rgba(245, 165, 36, .6); }
+.auth-card h2 { font-size: 1.55rem; letter-spacing: -.02em; text-wrap: balance; }
+.auth-card .auth-lead { margin-top: -10px; font-size: .95rem; color: var(--text-2); text-wrap: balance; }
+.auth-tabs { padding: 3px; border: 0; border-radius: 12px; background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line); }
+.auth-tabs button { min-height: 38px; font-weight: 600; font-size: .92rem; }
+.auth-tabs button:hover { color: var(--fg); }
+.auth-tabs button[aria-selected="true"] { background: var(--surface-3); box-shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 0 0 1px var(--hair-strong); }
+:root[data-theme="light"] .auth-tabs button[aria-selected="true"] { background: var(--panel); }
+.auth-field { gap: 7px; }
+.auth-field > span { font-size: .78rem; font-weight: 600; letter-spacing: .02em; color: var(--text-2); }
+.auth-field input { min-height: 46px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line); font-size: 1rem; }
+.auth-field input:hover { box-shadow: inset 0 0 0 1px var(--c-line-h); }
+.auth-field input:focus { border: 0; background: color-mix(in srgb, var(--fg) 3%, transparent); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.auth-pw button { color: var(--text-2); font-weight: 600; font-size: .82rem; }
+.auth-pw button:hover { color: var(--fg); background: var(--c-fill-h); }
+.auth-submit { min-height: 48px; border-radius: 12px; font-size: 1rem; box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent), 0 10px 26px -12px color-mix(in srgb, var(--accent) 90%, transparent); transition: filter .16s, transform .16s; }
+.auth-submit:hover:not(:disabled) { filter: brightness(1.07); }
+.auth-submit:active:not(:disabled) { transform: translateY(1px); }
+.auth-link { color: var(--accent); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); text-underline-offset: 4px; transition: text-decoration-color .16s; }
+.auth-link:hover { text-decoration-color: currentColor; }
+.auth-row .auth-link { color: var(--text-2); font-weight: 500; text-decoration-color: transparent; }
+.auth-row .auth-link:hover { color: var(--fg); text-decoration-color: currentColor; }
+.auth-google { min-height: 46px; border-radius: 12px; font-weight: 500; }
+:root:not([data-theme="light"]) .auth-google { background: #131314; color: #e3e3e3; border-color: #8e918f; }
+:root:not([data-theme="light"]) .auth-google:hover { background: #1f1f20; }
+.auth-or { font-size: .74rem; letter-spacing: .14em; text-transform: uppercase; }
+.auth-or::before, .auth-or::after { background: var(--hair); }
+.auth-hint, .auth-foot { color: var(--text-2); }
+.auth-msg { border-radius: 12px; }
+/* the header's account panel */
+.acct-panel { display: grid; gap: 14px; }
+.ap-who { display: flex; align-items: center; gap: 12px; }
+.ap-id { min-width: 0; display: grid; gap: 2px; }
+.ap-id h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ap-id small { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-panel .acctacts { align-items: center; gap: 10px 16px; }
+.acct-panel > p { font-size: .9rem; line-height: 1.55; color: var(--text-2); }
+.acct-panel .ha-av::after { box-shadow: 0 0 0 2.5px var(--panel); }
+.acctbtn.in { border-color: var(--hair-strong); }
+.acctbtn.in svg { color: var(--live); }
+
+/* ---- The mark: an F drawn as a fretboard - the nut is the stem, two strings are the arms - with the root note
+   (the site's amber) sounding on the string. One shape for the header, the home bar, dialogs, the tab icon and the app icon.
+   Flat, geometric, one colour plus one accent, readable at 16 px (the Vercel / Moises school: a single idea, no illustration). ---- */
+.fmark { display: block; flex: none; width: 24px; height: 24px; color: inherit; overflow: visible; }
+.fmark .fdot { fill: var(--root-dot, #f5a524); filter: drop-shadow(0 0 3px rgba(245, 165, 36, .55)); }
+header h1.homelink::before { content: none !important; display: none !important; }
+header h1.homelink .fmark { width: 22px; height: 22px; }
+.h2-brand .fmark { width: 26px; height: 26px; color: var(--h2-ink); }
+.auth-brand .fmark { width: 20px; height: 20px; color: var(--fg); }
+.gatemark { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 6px; border-radius: 16px; background: #0b0d10; color: #f3f5f7;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 12px 30px -12px rgba(0,0,0,.7); }
+.gatemark .fmark { width: 32px; height: 32px; }
+
+/* the password gate in the same look as the sign-in dialog */
+.sitegate { background: radial-gradient(ellipse 60vw 60vh at 0% 0%, rgba(56,189,216,.12), transparent 70%), radial-gradient(ellipse 50vw 50vh at 100% 100%, rgba(245,165,36,.08), transparent 70%), var(--bg); }
+.gatebox { position: relative; overflow: hidden; gap: 14px; padding: 32px 28px 22px; border: 0; border-radius: 22px; text-align: center; background: color-mix(in srgb, var(--panel) 92%, transparent);
+  box-shadow: 0 0 0 1px var(--hair-strong), inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent), 0 40px 100px -30px rgba(0,0,0,.8); }
+.gatebox::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, transparent, #38bdd8 25%, #f5a524 75%, transparent); opacity: .85; }
+.gatebox h2 { font-size: 1.4rem; letter-spacing: -.02em; }
+.gatebox p { margin: -4px 0 4px; color: var(--text-2); }
+.gateform input { min-height: 44px; padding: 10px 14px; border: 0; border-radius: 12px; background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line); }
+.gateform input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.gateform button { min-height: 44px; border-radius: 12px; padding: 0 18px; }
+.gateerr { min-height: 18px; margin: 0; font-size: .88rem; color: #fca5a5; }
 </style>
 <div class="sitegate" id="siteGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gatebox">
-    <h2 id="gateTitle">Fretboard Library</h2>
+    <div class="gatemark"><svg class="fmark" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="5" width="4.6" height="22" rx="1" fill="currentColor"/><rect x="6" y="5" width="20" height="3.4" rx="1.2" fill="currentColor"/><rect x="6" y="13.6" width="13" height="3.4" rx="1.2" fill="currentColor"/><circle class="fdot" cx="23.6" cy="15.3" r="3.1"/></svg></div><h2 id="gateTitle">Fretboard Library</h2>
     <p>Enter the shared password to open the site.</p>
     <form class="gateform" id="gateForm">
       <input type="password" id="gatePassword" autocomplete="off" aria-label="Shared password" required>
@@ -2609,7 +2732,7 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
   <div class="h2-cols" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 
   <header class="h2-nav">
-    <a class="h2-brand" href="#fretboard" data-hero="fretboard" aria-label="Fretboard Theory Library: start playing"><span class="h2-mark" aria-hidden="true"><i></i></span><span>Fretboard Theory Library</span></a>
+    <a class="h2-brand" href="#fretboard" data-hero="fretboard" aria-label="Fretboard Theory Library: start playing"><svg class="fmark" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="5" width="4.6" height="22" rx="1" fill="currentColor"/><rect x="6" y="5" width="20" height="3.4" rx="1.2" fill="currentColor"/><rect x="6" y="13.6" width="13" height="3.4" rx="1.2" fill="currentColor"/><circle class="fdot" cx="23.6" cy="15.3" r="3.1"/></svg><span>Fretboard Theory Library</span></a>
     <nav class="h2-links" aria-label="Areas of the site"><button type="button" data-hero="scales">Explore</button><button type="button" data-hero="lessons">Learn</button><button type="button" data-hero="chords">Create</button><button type="button" data-hero="analyze">Listen</button></nav>
     <div class="h2-acts"><button type="button" class="h2-ghost" data-hero="tour">Tour</button><button type="button" class="hero-fs" id="heroFs" hidden title="Full screen (Esc to leave)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Full screen</span></button></div>
   </header>
@@ -2637,7 +2760,7 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
 </section>
   <header class="top">
     <div class="ttl">
-    <h1 class="homelink" id="homeLink" title="Back to the welcome page">Fretboard Theory Library</h1>
+    <h1 class="homelink" id="homeLink" title="Back to the welcome page"><svg class="fmark" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="5" width="4.6" height="22" rx="1" fill="currentColor"/><rect x="6" y="5" width="20" height="3.4" rx="1.2" fill="currentColor"/><rect x="6" y="13.6" width="13" height="3.4" rx="1.2" fill="currentColor"/><circle class="fdot" cx="23.6" cy="15.3" r="3.1"/></svg>Fretboard Theory Library</h1>
     <p class="tagline">Where ideas collide: from the first riff to the finished song.</p>
     <p id="tabLead">Pick a key and a pattern. The neck shows only that pattern, with every position from the nut to the 22nd fret.</p>
     </div>
@@ -3207,7 +3330,6 @@ input[type="checkbox"]:disabled { opacity: .45; cursor: not-allowed; }
     <button type="button" class="play dock-play" id="dockPlay">Play</button>
   </div>
 </div>
-
 <script src="config.js"></script>
 <script>
 /* Music theory engine: spelling, library entries, fretboard dots, drop voicings */
@@ -17693,8 +17815,10 @@ if (typeof module !== 'undefined') {
     btn.title = signedIn ? 'Signed in as ' + (CLOUD.user.email || '') : 'Sign in to keep your progressions, ear-training scores, finished lessons and melodies on every device';
     if (!panel || panel.hidden) return;
     if (signedIn) {
-      panel.innerHTML = `<h3>${esc(userName(CLOUD.user))}</h3><p>Signed in as <b>${esc(CLOUD.user.email || 'you')}</b>. You stay signed in on this device until you sign out. Your saved progressions, ear-training scores, finished lessons and Studio melodies are in your account, on every device.</p>`
-        + `<div class="acctacts"><button type="button" class="tapbtn strong" data-acctp="mine">My progressions</button><button type="button" class="tapbtn" data-acct="out">Sign out</button></div><p class="acctmsg" id="acctMsg"></p>`;
+      const nm = userName(CLOUD.user) || '';
+      panel.innerHTML = `<div class="ap-who"><span class="ha-av on" aria-hidden="true">${esc((nm.trim()[0] || '?').toUpperCase())}</span><div class="ap-id"><h3>${esc(nm)}</h3><small>${esc(CLOUD.user.email || '')}</small></div></div>`
+        + `<p>You stay signed in on this device until you sign out. Your saved progressions, ear-training scores, finished lessons and Studio melodies are kept in your account, on every device.</p>`
+        + `<div class="acctacts"><button type="button" class="tapbtn strong" data-acctp="mine">My progressions</button><button type="button" class="ha-link" data-acct="out">Sign out</button></div><p class="acctmsg" id="acctMsg"></p>`;
     } else panel.hidden = true;
   }
   /* ==================== The account screen: sign in, create a Fretboard account, Google, forgotten passwords ==================== */
@@ -17748,7 +17872,7 @@ if (typeof module !== 'undefined') {
       : `<input id="${id}" type="${type}" autocomplete="${ac}" ${extra || ''}>`}</label>`;
     const gBtn = google ? `<button type="button" class="auth-google" data-auth="google">${G_LOGO}Continue with Google</button><div class="auth-or">or</div>` : '';
     const msg = `<p class="auth-msg ${AUTH.kind}" id="authMsg" role="alert"${AUTH.msg ? '' : ' hidden'}>${esc(AUTH.msg)}</p>`;
-    const head = (t, lead) => `<button type="button" class="auth-x" data-auth="close" aria-label="Close">\u00d7</button><div class="auth-brand"><i aria-hidden="true">\u266a</i>Fretboard Theory Library</div><h2 id="authTitle">${t}</h2>${lead ? `<p class="auth-lead">${lead}</p>` : ''}`;
+    const head = (t, lead) => `<button type="button" class="auth-x" data-auth="close" aria-label="Close">\u00d7</button><div class="auth-brand"><svg class="fmark" viewBox="0 0 32 32" aria-hidden="true"><rect x="6" y="5" width="4.6" height="22" rx="1" fill="currentColor"/><rect x="6" y="5" width="20" height="3.4" rx="1.2" fill="currentColor"/><rect x="6" y="13.6" width="13" height="3.4" rx="1.2" fill="currentColor"/><circle class="fdot" cx="23.6" cy="15.3" r="3.1"/></svg>Fretboard Theory Library</div><h2 id="authTitle">${t}</h2>${lead ? `<p class="auth-lead">${lead}</p>` : ''}`;
     const tabs = `<div class="auth-tabs" role="tablist"><button type="button" role="tab" data-auth="tab:signin" aria-selected="${v === 'signin'}">Sign in</button><button type="button" role="tab" data-auth="tab:signup" aria-selected="${v === 'signup'}">Create account</button></div>`;
     const busy = AUTH.busy ? ' disabled' : '';
     let h = '';
@@ -17890,14 +18014,23 @@ if (typeof module !== 'undefined') {
     if (!CLOUD.cfg) return;
     const signedIn = LIB.mode === 'cloud' && !!CLOUD.user;
     const keep = $('heroEmail') ? $('heroEmail').value : '';
+    const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const userIc = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 19.5c1.4-3.3 4-4.8 7-4.8s5.6 1.5 7 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    box.classList.toggle('in', signedIn);
     if (signedIn) {
-      box.innerHTML = `<p><b>Welcome back, ${esc(userName(CLOUD.user))}.</b> The chord progressions you save are kept in your account, on every device you sign in on.</p><div class="hacctbtns"><button type="button" class="tapbtn strong" data-hero="progression">Open my progressions</button><button type="button" class="tapbtn" data-acct="out">Sign out</button></div>`;
+      const nm = userName(CLOUD.user) || '';
+      const ini = (nm.trim()[0] || '?').toUpperCase();
+      box.innerHTML = `<span class="ha-av" aria-hidden="true">${esc(ini)}</span>`
+        + `<div class="ha-txt"><span class="ha-k">Signed in<i></i><b>${esc(nm)}</b></span><p class="ha-p">Welcome back. The chord progressions you save follow you to every device you sign in on.</p></div>`
+        + `<div class="ha-acts"><button type="button" class="ha-btn" data-hero="progression">Open my progressions ${arrow}</button><button type="button" class="ha-link" data-acct="out">Sign out</button></div>`;
     } else if (LIB.mode === 'loading') {
-      box.innerHTML = '<p>Checking your account\u2026</p>';
+      box.innerHTML = `<span class="ha-av ha-ic" aria-hidden="true">${userIc}</span><div class="ha-txt"><span class="ha-k">Your account</span><p class="ha-p">Checking your account\u2026</p></div>`;
     } else {
-      box.innerHTML = `<p><b>Create a free Fretboard account to keep your chord progressions.</b> Everything you save is stored in your account, so it is there on your phone, your laptop and any other device, and you stay signed in.</p>`
-        + `<div class="hacctbtns"><button type="button" class="tapbtn strong" data-authopen="signup">Create free account</button><button type="button" class="tapbtn" data-authopen="signin">Sign in</button>`
-        + (CLOUD.cfg.google ? `<button type="button" class="auth-google" data-authopen-google="1">${G_LOGO}Continue with Google</button>` : '') + `</div>`;
+      box.innerHTML = `<span class="ha-av ha-ic" aria-hidden="true">${userIc}</span>`
+        + `<div class="ha-txt"><span class="ha-k">Free account</span><p class="ha-p">Keep your chord progressions on your phone, your laptop and every other device, and stay signed in.</p></div>`
+        + `<div class="ha-acts"><button type="button" class="ha-btn" data-authopen="signup">Create free account ${arrow}</button>`
+        + (CLOUD.cfg.google ? `<button type="button" class="ha-google" data-authopen-google="1">${G_LOGO}Continue with Google</button>` : '')
+        + `<button type="button" class="ha-link" data-authopen="signin">Sign in</button></div>`;
     }
   }
   function openAcct(open) {
