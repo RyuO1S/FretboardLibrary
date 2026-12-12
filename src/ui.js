@@ -28,7 +28,7 @@
   // the address the page was opened with (before the tabs rewrite it)
   let HASH0 = '';
   try { HASH0 = (location.hash || '').slice(1); } catch (e) {}
-  // a link from an account email: ?token_hash=…&type=… (works in any browser), ?code=… (only in the browser that asked), or an error
+  // a link from an account email: ?token_hash=\u2026&type=\u2026 (works in any browser), ?code=\u2026 (only in the browser that asked), or an error
   const AUTHLINK = { th: '', type: '', code: false, err: '', errCode: '', tokens: false, done: false };
   const mayWriteHash = () => !AUTHLINK.tokens || AUTHLINK.done;
   try {
@@ -742,7 +742,7 @@
     let ios = false;
     try { ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); } catch (er) {}
     const how = ios
-      ? 'On iPad or iPhone: in Safari, tap the page-settings button at the left of the address bar (“aA” or ☰) → Website Settings → Microphone → Allow. Also check Settings → Apps → Safari (on older iPads: Settings → Safari) → Microphone is set to Ask or Allow. Then reload the page and try again.'
+      ? 'On iPad or iPhone: in Safari, tap the page-settings button at the left of the address bar (\u201caA\u201d or \u2630) \u2192 Website Settings \u2192 Microphone \u2192 Allow. Also check Settings \u2192 Apps \u2192 Safari (on older iPads: Settings \u2192 Safari) \u2192 Microphone is set to Ask or Allow. Then reload the page and try again.'
       : 'Click the lock or settings icon at the left of the web address, set Microphone to Allow, then reload the page and try again.';
     let why;
     let inApp = false;
@@ -856,7 +856,7 @@
     $('now').style.visibility = 'hidden';
   }
   function showNow(name, label) {
-    $('now').innerHTML = '<span>♪</span> <b>' + esc(name) + '</b> <small>' + esc(label) + '</small>';
+    $('now').innerHTML = '<span>\u266a</span> <b>' + esc(name) + '</b> <small>' + esc(label) + '</small>';
     $('now').style.visibility = 'visible';
   }
   // After `delay` ms, light the dots that `pick` accepts ('lit' or 'echo'), keep them lit for `hold` ms.
@@ -992,7 +992,7 @@
     const label = searching ? 'Searching every category' : cur.name;
     box.innerHTML = `<button type="button" class="libcatbtn" id="libCatBtn" data-libcatopen aria-haspopup="true" aria-expanded="${LIBOPEN}" aria-controls="libCatMenu" title="Change the category"><b>${esc(label)}</b>${searching ? '' : `<small>${libCatCount(cur)}</small>`}<svg class="lc-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`
       + `<div class="libcatmenu${LIBOPEN ? ' open' : ''}" id="libCatMenu" role="group" aria-label="Library categories">`
-      + LIB_CATS.map((c, i) => `<button type="button" class="libcat" style="--i:${i}" data-libcat="${c.id}" aria-pressed="${!searching && c.id === LIBCAT}"><span class="lc-tick" aria-hidden="true">${!searching && c.id === LIBCAT ? '✓' : ''}</span><span class="lc-name">${esc(c.name)}${c.id === here && c.groups ? '<i>on the neck now</i>' : ''}</span><small>${libCatCount(c)}</small></button>`).join('')
+      + LIB_CATS.map((c, i) => `<button type="button" class="libcat" style="--i:${i}" data-libcat="${c.id}" aria-pressed="${!searching && c.id === LIBCAT}"><span class="lc-tick" aria-hidden="true">${!searching && c.id === LIBCAT ? '\u2713' : ''}</span><span class="lc-name">${esc(c.name)}${c.id === here && c.groups ? '<i>on the neck now</i>' : ''}</span><small>${libCatCount(c)}</small></button>`).join('')
       + `</div>`;
   }
   function libCatShow(open, focus) {
@@ -1103,7 +1103,7 @@
     for (let s = 0; s < 6; s++) g += `<line x1="${sx(s)}" x2="${sx(s)}" y1="${top}" y2="${top + rows * rh}" stroke="var(--muted)" stroke-width="1"/>`;
     if (base > 1) g += `<text x="1" y="${top + rh * 0.5 + 3.5}" font-size="9.5" font-weight="600" fill="var(--fg)">${base}fr</text>`;
     sh.frets.forEach((f, s) => {
-      if (f < 0) g += `<text x="${sx(s)}" y="18" text-anchor="middle" font-size="12" fill="var(--muted)">×</text>`;
+      if (f < 0) g += `<text x="${sx(s)}" y="18" text-anchor="middle" font-size="12" fill="var(--muted)">\u00d7</text>`;
       else if (f === 0) g += `<circle cx="${sx(s)}" cy="14" r="3.6" fill="none" stroke="var(--fg)" stroke-width="1.4"/>`;
     });
     if (sh.barre) {
@@ -1202,8 +1202,8 @@
   }
 
   /* ---------- Key explorer: circle of fifths, chords, scales, related keys ---------- */
-  const CIRC_MAJ = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯/G♭', 'D♭', 'A♭', 'E♭', 'B♭', 'F'];
-  const CIRC_MIN = ['Am', 'Em', 'Bm', 'F♯m', 'C♯m', 'G♯m', 'D♯m/E♭m', 'B♭m', 'Fm', 'Cm', 'Gm', 'Dm'];
+  const CIRC_MAJ = ['C', 'G', 'D', 'A', 'E', 'B', 'F\u266f/G\u266d', 'D\u266d', 'A\u266d', 'E\u266d', 'B\u266d', 'F'];
+  const CIRC_MIN = ['Am', 'Em', 'Bm', 'F\u266fm', 'C\u266fm', 'G\u266fm', 'D\u266fm/E\u266dm', 'B\u266dm', 'Fm', 'Cm', 'Gm', 'Dm'];
   const byName = (g, n) => ENTRIES.find((e) => e.group === g && e.name === n);
   let hubList = [], hubScales = [], hubKeys = [];
   // the chord list for the chosen chord type: triads, 7th chords or 9th chords
@@ -1266,7 +1266,7 @@
     // circle
     const ROM = mode === 'major'
       ? [{ 11: 'IV', 0: 'I', 1: 'V' }, { 11: 'ii', 0: 'vi', 1: 'iii' }]
-      : [{ 11: '♭VI', 0: '♭III', 1: '♭VII' }, { 11: 'iv', 0: 'i', 1: 'v' }];
+      : [{ 11: '\u266dVI', 0: '\u266dIII', 1: '\u266dVII' }, { 11: 'iv', 0: 'i', 1: 'v' }];
     let c = '';
     for (let ring = 0; ring < 2; ring++) {
       const isMaj = ring === 0;
@@ -1293,13 +1293,13 @@
     $('circle').innerHTML = c;
 
     seg('hmSeg', 'hm', [['major', 'Major'], ['minor', 'Minor']], mode);
-    // choose the key directly: the usual spelling for each (B♭ major, C♯ minor)
-    const KX_MAJ = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'], KX_MIN = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'B♭', 'B'];
+    // choose the key directly: the usual spelling for each (B\u266d major, C\u266f minor)
+    const KX_MAJ = ['C', 'D\u266d', 'D', 'E\u266d', 'E', 'F', 'F\u266f', 'G', 'A\u266d', 'A', 'B\u266d', 'B'], KX_MIN = ['C', 'C\u266f', 'D', 'E\u266d', 'E', 'F', 'F\u266f', 'G', 'G\u266f', 'A', 'B\u266d', 'B'];
     const kx = $('kxKeys');
     if (kx) kx.innerHTML = (mode === 'major' ? KX_MAJ : KX_MIN).map((n, i) => `<button type="button" class="key" data-kxk="${i}" aria-pressed="${i === hk}" aria-label="${esc(n + ' ' + mode)}">${esc(n + (mode === 'minor' ? 'm' : ''))}</button>`).join('');
     const type = S.chordType === 'ninth' ? 'ninth' : S.chordType === 'seventh' ? 'seventh' : 'triad';
     seg('hubTypeSeg', 'ctype', CTYPE_OPTS, type);
-    $('keyHint').textContent = keyName + ' · ' + sig + '. Everything below belongs to this key.';
+    $('keyHint').textContent = keyName + ' \u00b7 ' + sig + '. Everything below belongs to this key.';
 
     // chords
     hubList = []; hubScales = []; hubKeys = [];
@@ -1451,9 +1451,9 @@
     const mode = isMinorScale ? 'minor' : 'major';
     const tonic = ((S.key % 12) + 12) % 12;
     const list = harmList(vm.harm);
-    const chordMin = (c) => /^m(?!aj)|°|ø/.test(c.sym || '');
+    const chordMin = (c) => /^m(?!aj)|\u00b0|\u00f8/.test(c.sym || '');
     const chordAt = new Map();   // circle spot -> index in the scale's chord list
-    list.forEach((c, i) => { if (/°|ø/.test(c.sym || '')) return; const k = (chordMin(c) ? 'm' : 'M') + circIdx(c.tones[0].pc, chordMin(c)); if (!chordAt.has(k)) chordAt.set(k, i); });
+    list.forEach((c, i) => { if (/\u00b0|\u00f8/.test(c.sym || '')) return; const k = (chordMin(c) ? 'm' : 'M') + circIdx(c.tones[0].pc, chordMin(c)); if (!chordAt.has(k)) chordAt.set(k, i); });
     const sel = vm.chord && !S.cx ? vm.chord : null;
     const moves = sel ? nextMoves(sel.roman, mode) : [];
     const markOf = new Map();
@@ -1463,10 +1463,10 @@
       if (i < 0) return;
       const c = list[i];
       nexts.push({ i, c, m });
-      if (!/°|ø/.test(c.sym || '')) { const k = (chordMin(c) ? 'm' : 'M') + circIdx(c.tones[0].pc, chordMin(c)); if (!markOf.has(k)) markOf.set(k, m.kind); }
+      if (!/\u00b0|\u00f8/.test(c.sym || '')) { const k = (chordMin(c) ? 'm' : 'M') + circIdx(c.tones[0].pc, chordMin(c)); if (!markOf.has(k)) markOf.set(k, m.kind); }
     });
     const p = circIdx(tonic, mode === 'minor');
-    const selK = sel && !/°|ø/.test(sel.sym || '') ? (chordMin(sel) ? 'm' : 'M') + circIdx(sel.tones[0].pc, chordMin(sel)) : '';
+    const selK = sel && !/\u00b0|\u00f8/.test(sel.sym || '') ? (chordMin(sel) ? 'm' : 'M') + circIdx(sel.tones[0].pc, chordMin(sel)) : '';
     let s = '';
     for (let ring = 0; ring < 2; ring++) {
       const maj = ring === 0;
@@ -1492,7 +1492,7 @@
       + `<svg class="fbcsvg" viewBox="4 4 292 292" role="group" aria-label="Circle of fifths for ${esc(names[tonic] + ' ' + mode)}">${s}</svg>`
       + (sel
         ? (nexts.length
-          ? `<div class="fbc-next"><span>After <b>${esc(sel.name)}</b> (${esc(sel.roman)}), try:</span>${nexts.map((n) => `<button type="button" class="fbcn nx-${n.m.kind}" data-c="${n.i}" title="${esc(n.m.why)}"><b>${esc(n.c.name)}</b><small>${esc(n.c.roman)} · ${kindTxt[n.m.kind] || n.m.kind}</small></button>`).join('')}</div>`
+          ? `<div class="fbc-next"><span>After <b>${esc(sel.name)}</b> (${esc(sel.roman)}), try:</span>${nexts.map((n) => `<button type="button" class="fbcn nx-${n.m.kind}" data-c="${n.i}" title="${esc(n.m.why)}"><b>${esc(n.c.name)}</b><small>${esc(n.c.roman)} \u00b7 ${kindTxt[n.m.kind] || n.m.kind}</small></button>`).join('')}</div>`
           : `<p class="fbc-hint">No usual next move for ${esc(sel.roman)} here: any chord of the scale works; try going home to ${esc(list[0].name)}.</p>`)
         : `<p class="fbc-hint">Tap a chord (here or on the circle) to see where it can go next. Tap a key outside the scale to move there.</p>`)
       + `<div class="fbc-rel"><span>Nearby keys</span>${rel.map(([l, pc, md]) => `<button type="button" class="fbcr" data-fbkey="${pc}:${md}">${esc(names[pc] + (md === 'minor' ? 'm' : ''))}<small>${esc(l)}</small></button>`).join('')}</div>`;
@@ -1522,7 +1522,7 @@
     const names = S.flats ? FLAT_NAMES : SHARP_NAMES;
     $('keys').innerHTML = names.map((n, i) => `<button type="button" class="key" data-k="${i}" aria-pressed="${i === S.key}">${n}</button>`).join('');
     seg('labelSeg', 'labels', [['note', 'Notes'], ['interval', 'Intervals'], ['none', 'None']], S.labels);
-    seg('accSeg', 'acc', [['flat', '♭ Flats'], ['sharp', '♯ Sharps']], S.flats ? 'flat' : 'sharp');
+    seg('accSeg', 'acc', [['flat', '\u266d Flats'], ['sharp', '\u266f Sharps']], S.flats ? 'flat' : 'sharp');
     $('ghost').checked = S.ghost;
 
     // fret range selects (always a valid range)
@@ -1544,7 +1544,7 @@
     if (occSel) {
       const many = !isDropEntry && vm.sel && vm.sel.occurrences.length > 1;
       $('occField').hidden = !many || !S.zoom;
-      if (many) occSel.innerHTML = options(vm.sel.occurrences.map((o, i) => [i, 'Frets ' + o.min + '–' + o.max + (i ? ' (higher)' : '')]), vm.occ);
+      if (many) occSel.innerHTML = options(vm.sel.occurrences.map((o, i) => [i, 'Frets ' + o.min + '\u2013' + o.max + (i ? ' (higher)' : '')]), vm.occ);
     }
     if (!isDropEntry) {
       const isPattern = vm.pats[0].label.indexOf('Pattern') === 0;
@@ -1559,7 +1559,7 @@
       $('dSet').innerHTML = options(SETS[entry.drop].map((s, i) => [i, 'Strings ' + setLabel(s)]), S.set);
       $('dInv').innerHTML = options(INV[entry.drop].map(([n, order], i) => [i, n + ' (bass ' + pat.notes[order[0]].name + ')']), S.inv);
       const posItems = [['all', 'All positions']];
-      vm.voicings.forEach((v, i) => posItems.push([i, 'Position ' + (i + 1) + ' (frets ' + (v.min === v.max ? v.min : v.min + '–' + v.max) + ')']));
+      vm.voicings.forEach((v, i) => posItems.push([i, 'Position ' + (i + 1) + ' (frets ' + (v.min === v.max ? v.min : v.min + '\u2013' + v.max) + ')']));
       $('dPos').innerHTML = options(posItems, S.pos);
     }
 
@@ -1568,21 +1568,21 @@
     const formula = entry.f.split(' ').map(fmtLabel).join(' ');
     if (entry.kind === 'scale') {
       title = pat.rootName + ' ' + entry.name;
-      meta = pat.notes.length + ' notes · ' + formula;
+      meta = pat.notes.length + ' notes \u00b7 ' + formula;
     } else if (entry.kind === 'arp') {
-      title = pat.rootName + entry.sym + ' · ' + entry.name + ' arpeggio';
-      meta = pat.notes.length + ' notes · ' + formula;
+      title = pat.rootName + entry.sym + ' \u00b7 ' + entry.name + ' arpeggio';
+      meta = pat.notes.length + ' notes \u00b7 ' + formula;
     } else if (entry.kind === 'diatonic') {
       const keyType = entry.group.includes('minor') ? 'minor' : 'major';
       title = pat.rootName + entry.sym + ' arpeggio';
-      meta = entry.roman + ' chord in ' + pat.keyName + ' ' + keyType + ' · ' + formula;
+      meta = entry.roman + ' chord in ' + pat.keyName + ' ' + keyType + ' \u00b7 ' + formula;
     } else {
-      title = pat.rootName + entry.sym + ' · Drop ' + entry.drop;
-      meta = vm.inv[0] + ' · strings ' + setLabel(vm.set) + ' · ' + formula;
+      title = pat.rootName + entry.sym + ' \u00b7 Drop ' + entry.drop;
+      meta = vm.inv[0] + ' \u00b7 strings ' + setLabel(vm.set) + ' \u00b7 ' + formula;
     }
     if (vm.chord) {
       title = vm.chord.name + ' in ' + title;
-      meta = (vm.chord.roman ? vm.chord.roman + ' chord' : 'Chord') + ': ' + vm.chord.tones.map((t) => t.name).join(' – ') + ' · ' + meta;
+      meta = (vm.chord.roman ? vm.chord.roman + ' chord' : 'Chord') + ': ' + vm.chord.tones.map((t) => t.name).join(' \u2013 ') + ' \u00b7 ' + meta;
     }
     renderChords(vm);
     renderShapes(vm);
@@ -1590,7 +1590,7 @@
     renderPickerRoots();
     renderCommon();
     $('patTitle').textContent = title;
-    if (vm.sel) { const oc = vm.sel.occurrences[vm.occ]; meta += ' · ' + vm.sel.label + (oc ? ' · frets ' + oc.min + '–' + oc.max : ''); }
+    if (vm.sel) { const oc = vm.sel.occurrences[vm.occ]; meta += ' \u00b7 ' + vm.sel.label + (oc ? ' \u00b7 frets ' + oc.min + '\u2013' + oc.max : ''); }
     $('patMeta').textContent = meta;
 
     // fretboard
@@ -1646,20 +1646,20 @@
         ? `<p>Amber is the chord root, blue are the other chord tones, and the faint dots are the rest of the scale.</p>`
         : `<p>Every ${esc(pat.rootName)} on the neck is amber. All other scale notes are blue.</p>`;
     } else if (entry.kind === 'arp') {
-      d += `<div class="label">Chord tones</div><p>${pat.notes.map((n) => esc(n.name)).join(' – ')}</p>`;
+      d += `<div class="label">Chord tones</div><p>${pat.notes.map((n) => esc(n.name)).join(' \u2013 ')}</p>`;
       d += `<p>Every ${esc(pat.rootName)} on the neck is amber, the other chord tones are blue.</p>`;
     } else if (entry.kind === 'diatonic') {
-      d += `<div class="label">Chord tones</div><p>${pat.notes.map((n) => esc(n.name)).join(' – ')}</p>`;
+      d += `<div class="label">Chord tones</div><p>${pat.notes.map((n) => esc(n.name)).join(' \u2013 ')}</p>`;
     } else {
       const bottom = vm.inv[1].map((i) => pat.notes[i]);
-      d += `<div class="label">Notes, bottom to top</div><p>${bottom.map((n) => esc(n.name)).join(' – ')}</p>`;
+      d += `<div class="label">Notes, bottom to top</div><p>${bottom.map((n) => esc(n.name)).join(' \u2013 ')}</p>`;
       d += `<div class="label" style="margin-top:10px">Fret numbers by string (${esc(setLabel(vm.set))})</div>`;
       d += vm.voicings.length
-        ? '<ul class="shapes">' + vm.voicings.map((v, i) => `<li>Position ${i + 1}: ${v.frets.join(' · ')}</li>`).join('') + '</ul>'
+        ? '<ul class="shapes">' + vm.voicings.map((v, i) => `<li>Position ${i + 1}: ${v.frets.join(' \u00b7 ')}</li>`).join('') + '</ul>'
         : '<p>None in the chosen fret range.</p>';
     }
     if (vm.sel && entry.kind !== 'drop') {
-      const where = vm.sel.occurrences.map((o) => 'frets ' + o.min + '–' + o.max).join(' and ');
+      const where = vm.sel.occurrences.map((o) => 'frets ' + o.min + '\u2013' + o.max).join(' and ');
       d += `<div class="label" style="margin-top:10px">Where it sits</div><p>${esc(vm.sel.label)}: ${where}.</p>`;
     }
     $('detail').innerHTML = d;
@@ -1710,7 +1710,7 @@
     $('cmpKey').innerHTML = options([['same', 'Same key (' + names[S.key] + ')']].concat(names.map((n, i) => [i, n + (i === rel ? ' (same notes)' : '')])), S.cmpKey);
     // where on the neck: the whole neck, or one of the top scale's patterns (the second neck shows the same frets)
     const pats = vm.pats || [];
-    $('cmpPat').innerHTML = options([['all', 'Whole neck']].concat(pats.map((pp, i) => [i, pp.label.split(' · ')[0] + (pp.label.split(' · ')[1] ? ' · ' + pp.label.split(' · ')[1] : '')])), S.pat);
+    $('cmpPat').innerHTML = options([['all', 'Whole neck']].concat(pats.map((pp, i) => [i, pp.label.split(' \u00b7 ')[0] + (pp.label.split(' \u00b7 ')[1] ? ' \u00b7 ' + pp.label.split(' \u00b7 ')[1] : '')])), S.pat);
     // the list: tick two scales; the first is the top neck, the second the neck under it
     const ticked = [S.id, S.cmpId].filter((id) => id && ENTRIES.some((e) => e.id === id && e.kind === 'scale'));
     const full = ticked.length >= 2;
@@ -1740,7 +1740,7 @@
     const A = vm.pat, B = vm.cmp.pat, join = vm.cmp.join;
     const nameA = A.rootName + ' ' + entry.name, nameB = B.rootName + ' ' + vm.cmp.entry.name;
     $('cmpTitle').textContent = join ? nameA + ' and ' + nameB : nameB;
-    $('cmpMeta').textContent = join ? 'Both scales on the neck above' : B.notes.length + ' notes · ' + vm.cmp.entry.f.split(' ').map(fmtLabel).join(' ') + (vm.sel ? ' · same frets as ' + vm.sel.label.split(' · ')[0] + ' above' : '');
+    $('cmpMeta').textContent = join ? 'Both scales on the neck above' : B.notes.length + ' notes \u00b7 ' + vm.cmp.entry.f.split(' ').map(fmtLabel).join(' ') + (vm.sel ? ' \u00b7 same frets as ' + vm.sel.label.split(' \u00b7 ')[0] + ' above' : '');
     const pcA = A.notes.map((n) => n.pc), pcB = B.notes.map((n) => n.pc);
     const both = A.notes.filter((n) => pcB.includes(n.pc)), onlyA = A.notes.filter((n) => !pcB.includes(n.pc)), onlyB = B.notes.filter((n) => !pcA.includes(n.pc));
     const list = (ns) => ns.map((n) => esc(n.name)).join(' ');
@@ -1748,7 +1748,7 @@
     const used = new Set(), pairs = [];
     onlyA.forEach((a) => {
       const b = onlyB.find((n) => !used.has(n.pc) && (((n.pc - a.pc) % 12) + 12) % 12 === 11) || onlyB.find((n) => !used.has(n.pc) && (((n.pc - a.pc) % 12) + 12) % 12 === 1);
-      if (b) { used.add(b.pc); pairs.push(esc(a.name) + ' → ' + esc(b.name)); }
+      if (b) { used.add(b.pc); pairs.push(esc(a.name) + ' \u2192 ' + esc(b.name)); }
     });
     const sameRoot = A.notes[0].pc === B.notes[0].pc;
     let t = '<div class="cmpkey"><span><i class="k both"></i>In both</span>'
@@ -1761,7 +1761,7 @@
       t += `<p><b>${both.length} note${both.length === 1 ? '' : 's'} in both</b>${both.length ? ' (' + list(both) + ')' : ''}: they sound right over either scale.`
         + (onlyA.length ? ` <b>${list(onlyA)}</b> ${onlyA.length === 1 ? 'is' : 'are'} only in ${esc(nameA)}` : '')
         + (onlyB.length ? `${onlyA.length ? ';' : ''} <b>${list(onlyB)}</b> ${onlyB.length === 1 ? 'is' : 'are'} only in ${esc(nameB)}` : '') + '.</p>';
-      if (pairs.length) t += `<p>To move from one to the other, change ${pairs.join(' · ')}. Each is one fret on the same string.</p>`;
+      if (pairs.length) t += `<p>To move from one to the other, change ${pairs.join(' \u00b7 ')}. Each is one fret on the same string.</p>`;
       t += `<p>Improvising between them: the blue notes are safe all the time. When the music leans to ${esc(nameA)}, play its cream notes; when it leans to ${esc(nameB)}, play the cream ${join ? 'rings' : 'notes of the second neck'} instead.</p>`;
     }
     t += '<div class="cmpacts"><button type="button" class="tapbtn key lssmall" data-cmpplay>Hear both</button><button type="button" class="tapbtn lssmall" data-cmpswap>Swap them</button></div>';
@@ -1919,7 +1919,7 @@
     const nx = autoNext(list, cur);
     AUTO.dir = save;
     const q = vm.pats[nx], o = q && q.occurrences[0];
-    stat.innerHTML = `<b>${esc(p ? p.label : '')}</b> (${list.indexOf(cur) + 1} of ${list.length}) · next: ${esc(q ? q.label : '')}${o ? ', frets ' + o.min + '–' + o.max : ''} · <span id="autoStatLeft"></span>`;
+    stat.innerHTML = `<b>${esc(p ? p.label : '')}</b> (${list.indexOf(cur) + 1} of ${list.length}) \u00b7 next: ${esc(q ? q.label : '')}${o ? ', frets ' + o.min + '\u2013' + o.max : ''} \u00b7 <span id="autoStatLeft"></span>`;
   }
 
   /* ---------- playback ---------- */
@@ -2000,7 +2000,7 @@
       });
     }
     busy = true;
-    $('playBtn').innerHTML = 'Playing…';
+    $('playBtn').innerHTML = 'Playing\u2026';
     syncTransport();
     setTimeout(() => {
       busy = false;
@@ -2024,7 +2024,7 @@
   const PK = { root: 0, q: 0, chord: null, list: [], forced: undefined, bass: -1 };
   let progVisible = false, flashTimer = 0, flashText = '', clearArmed = 0;
   const taps = [];
-  const SPEED_LABEL = { 0.5: '½×', 0.75: '¾×', 1: '1×', 1.5: '1.5×', 2: '2×' };
+  const SPEED_LABEL = { 0.5: '\u00bd\u00d7', 0.75: '\u00be\u00d7', 1: '1\u00d7', 1.5: '1.5\u00d7', 2: '2\u00d7' };
 
   const beatSec = () => 60 / (P.bpm * P.speed);
 
@@ -2035,12 +2035,12 @@
   function songTempoInner(kind) {
     if (kind === 'mini') {
       return `<span class="st-ico" aria-hidden="true">${ST_ICON}</span>`
-        + `<button type="button" class="st-b" data-st="down" aria-label="Song tempo slower" title="Slower (Shift: by 5)">−</button>`
+        + `<button type="button" class="st-b" data-st="down" aria-label="Song tempo slower" title="Slower (Shift: by 5)">\u2212</button>`
         + `<label class="st-val" title="Type a tempo (40 to 220) and press Enter"><input type="number" class="st-num" data-stnum min="40" max="220" step="1" inputmode="numeric" value="${P.bpm}" aria-label="Song tempo in BPM"><span>BPM</span></label>`
         + `<button type="button" class="st-b" data-st="up" aria-label="Song tempo faster" title="Faster (Shift: by 5)">+</button>`;
     }
     return `<span class="st-lbl">${ST_ICON}<span>Song tempo</span></span>`
-      + `<span class="st-ctl"><button type="button" class="st-b" data-st="down" aria-label="Slower by 1 BPM" title="Slower (Shift: by 5)">−</button>`
+      + `<span class="st-ctl"><button type="button" class="st-b" data-st="down" aria-label="Slower by 1 BPM" title="Slower (Shift: by 5)">\u2212</button>`
       + `<input type="range" class="st-range" data-strange min="40" max="220" step="1" value="${P.bpm}" aria-label="Song tempo in beats per minute">`
       + `<button type="button" class="st-b" data-st="up" aria-label="Faster by 1 BPM" title="Faster (Shift: by 5)">+</button>`
       + `<label class="st-val" title="Type a tempo (40 to 220) and press Enter"><input type="number" class="st-num" data-stnum min="40" max="220" step="1" inputmode="numeric" value="${P.bpm}" aria-label="Song tempo in BPM"><span>BPM</span></label></span>`
@@ -2070,9 +2070,9 @@
     try {
       const beats = P.slots.reduce((a, s) => a + s.beats, 0), eff = songEff(), n = P.slots.length;
       const ps = $('progSum');
-      if (ps && n) ps.textContent = n + (n === 1 ? ' chord' : ' chords') + ' · ' + beats + ' beats · ' + (beats % 4 === 0 ? beats / 4 + (beats === 4 ? ' bar' : ' bars') : 'about ' + (beats / 4).toFixed(1) + ' bars') + ' · ' + Math.round((beats * 60) / eff) + ' s at ' + Math.round(eff) + ' BPM';
+      if (ps && n) ps.textContent = n + (n === 1 ? ' chord' : ' chords') + ' \u00b7 ' + beats + ' beats \u00b7 ' + (beats % 4 === 0 ? beats / 4 + (beats === 4 ? ' bar' : ' bars') : 'about ' + (beats / 4).toFixed(1) + ' bars') + ' \u00b7 ' + Math.round((beats * 60) / eff) + ' s at ' + Math.round(eff) + ' BPM';
       const sp = $('secPlaySum');
-      if (sp) sp.textContent = P.bpm + ' BPM · ' + SPEED_LABEL[P.speed] + (P.loop ? ' · loop' : '') + (P.click ? ' · click' : '');
+      if (sp) sp.textContent = P.bpm + ' BPM \u00b7 ' + SPEED_LABEL[P.speed] + (P.loop ? ' \u00b7 loop' : '') + (P.click ? ' \u00b7 click' : '');
     } catch (e) {}
     try { imSave(); imRetime(); } catch (e) {}
     try { syncDock(); } catch (e) {}
@@ -2196,17 +2196,17 @@
     const tc = $('tabProgCount');
     if (tc) tc.textContent = n ? String(n) : '';
     if (studio) {
-      let lbl = 'Studio · play your melody';
+      let lbl = 'Studio \u00b7 play your melody';
       try {
         const bars = imBars(), c = IM.cursor || 0;
         const bi = (IMP.on || IREC.on) && IMP.lastBar >= 0 ? IMP.lastBar : bars.findIndex((b) => c >= b.start && c < b.start + b.steps);
-        if (IREC.on) lbl = 'Recording · bar ' + (Math.max(0, IREC.lastBar) + 1);
-        else if (IMP.on && bars[bi]) lbl = 'Studio · bar ' + (bi + 1) + ' · ' + bars[bi].name;
-        else if (bars[bi]) lbl = 'Studio · from bar ' + (bi + 1);
+        if (IREC.on) lbl = 'Recording \u00b7 bar ' + (Math.max(0, IREC.lastBar) + 1);
+        else if (IMP.on && bars[bi]) lbl = 'Studio \u00b7 bar ' + (bi + 1) + ' \u00b7 ' + bars[bi].name;
+        else if (bars[bi]) lbl = 'Studio \u00b7 from bar ' + (bi + 1);
       } catch (e) {}
       $('dockGo').textContent = flashText || lbl;
     } else
-    $('dockGo').textContent = flashText || (act ? 'Playing ' + act.name : 'Progression · ' + n + (n === 1 ? ' chord' : ' chords'));
+    $('dockGo').textContent = flashText || (act ? 'Playing ' + act.name : 'Progression \u00b7 ' + n + (n === 1 ? ' chord' : ' chords'));
     const strip = $('dockStrip');
     if (strip) {
       strip.hidden = !one;
@@ -2234,12 +2234,12 @@
   }
 
 
-  /* ==================== MIDI for your DAW: sketch an idea here, finish it in Ableton, Logic, FL Studio… ==================== */
+  /* ==================== MIDI for your DAW: sketch an idea here, finish it in Ableton, Logic, FL Studio\u2026 ==================== */
   const MX = { held: false, bass: true, reps: 1, solo: true, chords: true, open: '' };
   try { const sv = JSON.parse(localStorage.getItem('fretboard-midi') || 'null'); if (sv) Object.assign(MX, { held: !!sv.held, bass: sv.bass !== false, reps: [1, 2, 4].includes(sv.reps) ? sv.reps : 1, solo: sv.solo !== false, chords: sv.chords !== false }); } catch (e) {}
   const mxSave = () => { try { localStorage.setItem('fretboard-midi', JSON.stringify({ held: MX.held, bass: MX.bass, reps: MX.reps, solo: MX.solo, chords: MX.chords })); } catch (e) {} };
   const inClaudeView = () => !!(window.claude && window.claude.use);
-  const midiName = (s) => String(s || 'idea').replace(/♯/g, '#').replace(/♭/g, 'b').replace(/°/g, 'dim').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 60) || 'idea';
+  const midiName = (s) => String(s || 'idea').replace(/\u266f/g, '#').replace(/\u266d/g, 'b').replace(/\u00b0/g, 'dim').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 60) || 'idea';
   function renderMidiBox(kind) {
     const box = $(kind === 'im' ? 'midiIm' : 'midiProg');
     const btn = $(kind === 'im' ? 'midiImBtn' : 'midiProgBtn');
@@ -2492,14 +2492,14 @@
     if (!g) return;
     g.innerHTML = notes.map((p, k) => {
       const x = (hnFx(p.f - 1) + hnFx(p.f)) / 2, y = hnY(p.s), root = p.m % 12 === L.root;
-      return `<g class="hdot in${root ? ' root' : ''}" data-hd="${k}" style="animation-delay:${(k * 0.03).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y}" r="12" fill="var(--dot)" stroke="var(--board)" stroke-width="2"/><text x="${x.toFixed(1)}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="${root ? 'var(--root-fg)' : 'var(--dot-fg)'}">${SHARP_NAMES[p.m % 12].replace('#', '♯')}</text></g>`;
+      return `<g class="hdot in${root ? ' root' : ''}" data-hd="${k}" style="animation-delay:${(k * 0.03).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y}" r="12" fill="var(--dot)" stroke="var(--board)" stroke-width="2"/><text x="${x.toFixed(1)}" y="${y + 4.5}" text-anchor="middle" font-size="12" font-weight="800" fill="${root ? 'var(--root-fg)' : 'var(--dot-fg)'}">${SHARP_NAMES[p.m % 12].replace('#', '\u266f')}</text></g>`;
     }).join('');
     const cap = $('heroLick');
-    if (cap) cap.textContent = `${L.name} · frets ${L.lo}–${L.hi} · ${HERO_PAT[L.pat]} · strum: ${L.chord.name}`;
+    if (cap) cap.textContent = `${L.name} \u00b7 frets ${L.lo}\u2013${L.hi} \u00b7 ${HERO_PAT[L.pat]} \u00b7 strum: ${L.chord.name}`;
   }
   function heroHearPaint() {
     const b = $('heroHear');
-    if (b) { b.setAttribute('aria-pressed', String(!!HERO.sound)); b.textContent = HERO.sound ? '♪ Sound on' : '♪ Hear the scales'; }
+    if (b) { b.setAttribute('aria-pressed', String(!!HERO.sound)); b.textContent = HERO.sound ? '\u266a Sound on' : '\u266a Hear the scales'; }
   }
   function heroDots() {
     clearTimeout(HERO.dots);
@@ -2556,7 +2556,7 @@
     if (!el) return;
     const scales = ENTRIES.filter((e) => ['Scales', 'Modes', 'Dominant scales'].includes(e.group)).length;
     const items = [[scales, 'scales and modes'], [ARP_ENTRIES.length, 'chord types'], [COMMON_PROGS.length, 'famous progressions'], [(() => { try { return IM_LESSONS.length + LT_THEORY.length + LT_STYLES.length + LT_SONGS.length; } catch (e) { return IM_LESSONS.length; } })(), 'lessons with examples']];
-    el.innerHTML = items.map(([n, l]) => `<span class="hstat"><b data-count="${n}">${calmMotion() ? n : 0}</b> <span>${l}</span></span>`).join('<span class="hsep" aria-hidden="true"> · </span>');
+    el.innerHTML = items.map(([n, l]) => `<span class="hstat"><b data-count="${n}">${calmMotion() ? n : 0}</b> <span>${l}</span></span>`).join('<span class="hsep" aria-hidden="true"> \u00b7 </span>');
     if (calmMotion()) return;
     const t0 = performance.now();
     const tick = (now) => {
@@ -2569,14 +2569,14 @@
   // the background effects, built once; the circle of fifths, the tuner, the sound waves and the particles move in one animation loop
   const HFX = { built: false, raf: 0, t0: 0, cf: null, tu: null, waves: null, parts: [], cv: null, ctx: null, w: 0, h: 0, dpr: 1 };
   // what the comet on the circle of fifths plays: real progressions, chord by chord ('o' = the outer ring of major keys, 'm' = the inner ring of minors)
-  const C5 = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'], C5M = ['Am', 'Em', 'Bm', 'F♯m', 'C♯m', 'G♯m', 'D♯m', 'B♭m', 'Fm', 'Cm', 'Gm', 'Dm'];
+  const C5 = ['C', 'G', 'D', 'A', 'E', 'B', 'F\u266f', 'D\u266d', 'A\u266d', 'E\u266d', 'B\u266d', 'F'], C5M = ['Am', 'Em', 'Bm', 'F\u266fm', 'C\u266fm', 'G\u266fm', 'D\u266fm', 'B\u266dm', 'Fm', 'Cm', 'Gm', 'Dm'];
   const HFX_PROGS = [
-    ['I–V–vi–IV in C', [['o', 0], ['o', 1], ['m', 0], ['o', 11]]],
-    ['ii–V–I in G', [['m', 0], ['o', 2], ['o', 1]]],
+    ['I\u2013V\u2013vi\u2013IV in C', [['o', 0], ['o', 1], ['m', 0], ['o', 11]]],
+    ['ii\u2013V\u2013I in G', [['m', 0], ['o', 2], ['o', 1]]],
     ['Falling fifths', [['o', 4], ['o', 3], ['o', 2], ['o', 1], ['o', 0]]],
-    ['i–iv–v in A minor', [['m', 0], ['m', 11], ['m', 1], ['m', 0]]],
-    ['I–IV–V in E', [['o', 4], ['o', 3], ['o', 5], ['o', 4]]],
-    ['vi–IV–I–V in D', [['m', 2], ['o', 1], ['o', 2], ['o', 3]]],
+    ['i\u2013iv\u2013v in A minor', [['m', 0], ['m', 11], ['m', 1], ['m', 0]]],
+    ['I\u2013IV\u2013V in E', [['o', 4], ['o', 3], ['o', 5], ['o', 4]]],
+    ['vi\u2013IV\u2013I\u2013V in D', [['m', 2], ['o', 1], ['o', 2], ['o', 3]]],
   ];
   function heroFx() {
     const box = $('heroFx');
@@ -2607,13 +2607,13 @@
       // the tuner: the needle searches, wobbles, then settles in the green, string after string
       let tg = '<svg class="hfx-gauge" viewBox="0 0 320 210"><path d="M40 170 A120 120 0 0 1 280 170" fill="none" stroke="#97a1aa" stroke-opacity="0.45" stroke-width="10" stroke-linecap="round"/><path class="ok" d="M146 51 A120 120 0 0 1 174 51" fill="none" stroke="#4ade80" stroke-width="12" opacity="0.25"/>';
       for (let c = -50; c <= 50; c += 10) { const a = (c * 1.6 - 90) * Math.PI / 180, r2 = c % 50 === 0 || c === 0 ? 80 : 88; tg += `<line x1="${(160 + 100 * Math.cos(a)).toFixed(1)}" y1="${(170 + 100 * Math.sin(a)).toFixed(1)}" x2="${(160 + r2 * Math.cos(a)).toFixed(1)}" y2="${(170 + r2 * Math.sin(a)).toFixed(1)}" stroke="#97a1aa" stroke-width="${c === 0 ? 3 : 1.5}"/>`; }
-      tg += '<text x="38" y="196" text-anchor="middle" font-size="16" fill="#97a1aa">♭</text><text x="282" y="196" text-anchor="middle" font-size="16" fill="#97a1aa">♯</text>';
+      tg += '<text x="38" y="196" text-anchor="middle" font-size="16" fill="#97a1aa">\u266d</text><text x="282" y="196" text-anchor="middle" font-size="16" fill="#97a1aa">\u266f</text>';
       tg += '<circle class="okring" cx="160" cy="118" r="34" fill="none" stroke="#4ade80" stroke-width="3" opacity="0"/><text class="tnote" x="160" y="132" text-anchor="middle" font-size="40" font-weight="700" fill="#cfe9f0">E</text><text class="tcents" x="160" y="196" text-anchor="middle" font-size="14" font-weight="600" fill="#97a1aa"></text>';
       tg += '<g class="needle"><line x1="160" y1="170" x2="160" y2="60" stroke="#f5a524" stroke-width="3.5" stroke-linecap="round"/></g><circle cx="160" cy="170" r="7" fill="#f5a524"/></svg>';
       h += tg;
       // music words rising up the sides
       // on the right only (the circle of fifths has the left), one every 3 seconds, in lanes that take turns so they never pile up
-      const W = [['Am7', 0], ['Dorian', 1], ['ii–V–I', 0], ['Mixolydian', 1], ['Cmaj7', 0], ['Blues scale', 1], ['E7♯9', 0], ['Lydian', 1]];
+      const W = [['Am7', 0], ['Dorian', 1], ['ii\u2013V\u2013I', 0], ['Mixolydian', 1], ['Cmaj7', 0], ['Blues scale', 1], ['E7\u266f9', 0], ['Lydian', 1]];
       const LANES = [18, 52, 28, 62, 22, 56, 34, 46];   // pixels in from the edge: they stay in the margin
       W.forEach(([t, amb], k) => {
         h += `<span class="hfx-chip${amb ? ' amb' : ''}" style="right:${LANES[k]}px;--d:24s;--w:${-(k * 3).toFixed(1)}s">${esc(t)}</span>`;
@@ -2709,7 +2709,7 @@
         TUx.ok.setAttribute('opacity', inTune ? '1' : '0.25');
         TUx.note.textContent = NOTES[cyc % 6];
         TUx.note.setAttribute('fill', inTune ? '#4ade80' : '#cfe9f0');
-        TUx.cents.textContent = inTune ? 'In tune ✓' : (c > 0 ? '+' : '−') + Math.abs(Math.round(c)) + ' cents';
+        TUx.cents.textContent = inTune ? 'In tune \u2713' : (c > 0 ? '+' : '\u2212') + Math.abs(Math.round(c)) + ' cents';
         TUx.cents.setAttribute('fill', inTune ? '#4ade80' : '#97a1aa');
         const ringT = inTune ? Math.max(0, Math.min(1, (u - 2.6) / 0.6)) : 0;
         TUx.ring.setAttribute('r', (34 + ringT * 26).toFixed(1));
@@ -2876,7 +2876,7 @@
   function chordChart() {
     if (!P.slots.length) return '';
     const key = AN && AN.key ? (S.flats ? FLAT_NAMES : SHARP_NAMES)[AN.key.tonic] + ' ' + AN.key.mode : '';
-    const lines = [`${P.slots.map((s) => s.name).join(' – ')}`, `${P.bpm} BPM${key ? ' · key of ' + key : ''} · strumming: ${rhythmOf(P.style).name}`, ''];
+    const lines = [`${P.slots.map((s) => s.name).join(' \u2013 ')}`, `${P.bpm} BPM${key ? ' \u00b7 key of ' + key : ''} \u00b7 strumming: ${rhythmOf(P.style).name}`, ''];
     P.slots.forEach((s, i) => {
       const sh = s.frets ? shapeOf(s) : null;
       const rn = AN && AN.chords && AN.chords[i] ? AN.chords[i].label : '';
@@ -2889,7 +2889,7 @@
     try { await navigator.clipboard.writeText(txt); flash(okMsg); return true; } catch (e) {}
     const out = $('spOut');
     if (out) { out.hidden = false; out.value = txt; out.focus(); out.select(); }
-    say('Copying is blocked here: the text is selected below, press Ctrl+C (⌘C on a Mac) to copy it.');
+    say('Copying is blocked here: the text is selected below, press Ctrl+C (\u2318C on a Mac) to copy it.');
     return false;
   }
   function renderShare() {
@@ -2899,8 +2899,8 @@
     const inClaude = inClaudeView();
     const canShare = !!(navigator.share) && !inClaude;
     p.innerHTML = `<div class="gp-head"><b>Share and export</b><button type="button" class="ib" id="shareClose" aria-label="Close">${ICON.x}</button></div>`
-      + `<p class="sp-sum">${n ? `<b>Your progression:</b> ${esc(P.slots.slice(0, 10).map((s) => s.name).join(' '))}${n > 10 ? ' …' : ''} · ${P.bpm} BPM` : 'No progression yet.'}${nn ? `<br><b>Your Studio melody:</b> ${nn} notes over ${esc(IM.backing === 'mine' ? 'your progression' : (COMMON_PROGS.find((d) => d.id === IM.backing) || { name: 'a backing' }).name)}` : ''}</p>`
-      + `<div class="sp-sec"><h4>Share the idea</h4><div class="sp-btns"><button type="button" class="tapbtn strong" data-sp="link"${n || nn ? '' : ' disabled'}>Copy a link to it</button>${canShare ? `<button type="button" class="tapbtn" data-sp="native"${n || nn ? '' : ' disabled'}>Share…</button>` : ''}</div>`
+      + `<p class="sp-sum">${n ? `<b>Your progression:</b> ${esc(P.slots.slice(0, 10).map((s) => s.name).join(' '))}${n > 10 ? ' \u2026' : ''} \u00b7 ${P.bpm} BPM` : 'No progression yet.'}${nn ? `<br><b>Your Studio melody:</b> ${nn} notes over ${esc(IM.backing === 'mine' ? 'your progression' : (COMMON_PROGS.find((d) => d.id === IM.backing) || { name: 'a backing' }).name)}` : ''}</p>`
+      + `<div class="sp-sec"><h4>Share the idea</h4><div class="sp-btns"><button type="button" class="tapbtn strong" data-sp="link"${n || nn ? '' : ' disabled'}>Copy a link to it</button>${canShare ? `<button type="button" class="tapbtn" data-sp="native"${n || nn ? '' : ' disabled'}>Share\u2026</button>` : ''}</div>`
       + `<p class="sp-note">${inClaude ? 'Links that carry an idea work on your own hosted site. In this preview, export the MIDI or copy the chord chart instead.' : 'Whoever opens the link sees your chords, tempo, strumming and Studio melody, and can open them in their own copy of the site.'}</p></div>`
       + `<div class="sp-sec"><h4>Take it to your DAW</h4><div class="sp-btns"><button type="button" class="tapbtn" data-sp="midiprog"${n ? '' : ' disabled'}>MIDI: progression</button><button type="button" class="tapbtn" data-sp="midiim"${nn || n ? '' : ' disabled'}>MIDI: Studio melody</button></div><p class="sp-note">Chords, bass${nn ? ', melody' : ''}, tempo, key and chord names as markers. Choose more options with the <b>MIDI for your DAW</b> buttons on the Progression and Studio tabs.</p></div>`
       + `<div class="sp-sec"><h4>Copy as text</h4><div class="sp-btns"><button type="button" class="tapbtn" data-sp="chart"${n ? '' : ' disabled'}>Chord chart</button><button type="button" class="tapbtn" data-sp="tab"${nn ? '' : ' disabled'}>Melody as tab</button></div><p class="sp-note">For a message, a lyric sheet or a lesson: chord names, numbers, beats and shapes, or your melody as guitar tab.</p><textarea class="sp-out" id="spOut" hidden readonly aria-label="Text to copy"></textarea></div>`;
@@ -2926,7 +2926,7 @@
     try { all = localStorage.getItem('fretboard-offline-all') === '1'; } catch (e) {}
     const inst = standalone ? '<span class="sp-note">Running as an app.</span>' : OFF.prompt ? '<button type="button" class="tapbtn strong" data-sp="install">Install as an app</button>' : '';
     return `<div class="sp-sec"><h4>Use it offline</h4><div class="sp-btns">${inst}<button type="button" class="tapbtn" data-sp="offline"${OFF.state === 'caching' ? ' disabled' : ''}>${all ? 'Update the offline sounds' : 'Keep all guitar sounds offline'}</button></div>`
-      + `<p class="sp-note">Once opened, the site keeps working without internet; the guitar sound you use is kept too. ${all ? 'Every guitar sound is kept on this device.' : 'Press the button to keep all the guitar sounds too (about 7 MB).'}${!standalone && !OFF.prompt ? (ios ? ' On an iPhone or iPad: Share, then Add to Home Screen, to open it like an app.' : ' To open it like an app, use your browser’s menu: Install app or Add to Home screen.') : ''}</p></div>`;
+      + `<p class="sp-note">Once opened, the site keeps working without internet; the guitar sound you use is kept too. ${all ? 'Every guitar sound is kept on this device.' : 'Press the button to keep all the guitar sounds too (about 7 MB).'}${!standalone && !OFF.prompt ? (ios ? ' On an iPhone or iPad: Share, then Add to Home Screen, to open it like an app.' : ' To open it like an app, use your browser\u2019s menu: Install app or Add to Home screen.') : ''}</p></div>`;
   }
   function openShare(open) {
     const p = $('sharePanel');
@@ -2944,12 +2944,12 @@
       if (a === 'install' && OFF.prompt) { const pr = OFF.prompt; OFF.prompt = null; pr.prompt(); pr.userChoice.then(() => renderShare()).catch(() => {}); return true; }
       if (a === 'offline') {
         if (!navigator.serviceWorker || !navigator.serviceWorker.controller) { say('Offline use starts after the next visit: reload the page once, then press this again.'); return true; }
-        OFF.state = 'caching'; sp.disabled = true; say('Keeping the guitar sounds on this device…');
+        OFF.state = 'caching'; sp.disabled = true; say('Keeping the guitar sounds on this device\u2026');
         navigator.serviceWorker.controller.postMessage({ type: 'cache-all', urls: Object.keys(SAMPLED).concat(['muted']).reduce((a, k) => a.concat(['snd/' + k + '.json', 'snd/' + k + '.mp3']), []) });
         return true;
       }
       if (a === 'link') { const url = ideaLink(); copyText(url, 'Link copied'); if (url.length > 7000) say('That link is very long (a big progression or melody); some apps may cut it. The MIDI file always works.'); }
-      if (a === 'native') { try { navigator.share({ title: 'My idea · Fretboard Theory Library', text: P.slots.map((s) => s.name).join(' ') + ' · ' + P.bpm + ' BPM', url: ideaLink() }).catch(() => {}); } catch (e) {} }
+      if (a === 'native') { try { navigator.share({ title: 'My idea \u00b7 Fretboard Theory Library', text: P.slots.map((s) => s.name).join(' ') + ' \u00b7 ' + P.bpm + ' BPM', url: ideaLink() }).catch(() => {}); } catch (e) {} }
       if (a === 'midiprog' || a === 'midiim') {
         const s = a === 'midiim' ? studioSong() : progSong();
         if (!s) { say(a === 'midiim' ? 'The Studio has nothing to export yet.' : 'Add some chords first.'); return true; }
@@ -2970,7 +2970,7 @@
     bar.hidden = !IDEA;
     if (!IDEA) { bar.innerHTML = ''; return; }
     const pr = IDEA.prog, n = pr.slots.length, nn = IDEA.im ? IDEA.im.notes.length : 0;
-    bar.innerHTML = `<p><b>Someone shared an idea with you:</b> ${n ? esc(pr.slots.slice(0, 10).map((s) => s.name).join(' ')) + (n > 10 ? ' …' : '') + ' at ' + pr.bpm + ' BPM' : ''}${nn ? (n ? ', and ' : '') + 'a melody of ' + nn + ' notes' : ''}.${P.slots.length ? ' Opening it replaces your current progression (save yours first if you want to keep it).' : ''}</p>`
+    bar.innerHTML = `<p><b>Someone shared an idea with you:</b> ${n ? esc(pr.slots.slice(0, 10).map((s) => s.name).join(' ')) + (n > 10 ? ' \u2026' : '') + ' at ' + pr.bpm + ' BPM' : ''}${nn ? (n ? ', and ' : '') + 'a melody of ' + nn + ' notes' : ''}.${P.slots.length ? ' Opening it replaces your current progression (save yours first if you want to keep it).' : ''}</p>`
       + `<button type="button" class="tapbtn strong" data-idea="open">Open it</button><button type="button" class="tapbtn" data-idea="no">No thanks</button>`;
   }
   function ideaClick(t) {
@@ -2993,11 +2993,11 @@
     renderIdeaBar();
     return true;
   }
-  /* ---------- Change a chord's type (triad, 7th, 9th, sus, 6…) without changing its root or bass ---------- */
+  /* ---------- Change a chord's type (triad, 7th, 9th, sus, 6\u2026) without changing its root or bass ---------- */
   const SLOT_TYPES = [
-    ['Triads', ['', 'm', '°', '+', 'sus2', 'sus4']],
-    ['7ths and 6ths', ['maj7', '7', 'm7', 'm7♭5', '°7', 'm(maj7)', '6', 'm6', '7sus4']],
-    ['9ths and altered', ['maj9', '9', 'm9', '7♭9', '7♯9']],
+    ['Triads', ['', 'm', '\u00b0', '+', 'sus2', 'sus4']],
+    ['7ths and 6ths', ['maj7', '7', 'm7', 'm7\u266d5', '\u00b07', 'm(maj7)', '6', 'm6', '7sus4']],
+    ['9ths and altered', ['maj9', '9', 'm9', '7\u266d9', '7\u266f9']],
   ];
   const slotRootName = (sl) => sl.tones[0].name;
   function slotTypeHtml(sl, i) {
@@ -3006,14 +3006,14 @@
     const cur = chordSym(root, sl.tones.map((t) => t.pc));
     const rn = slotRootName(sl);
     const opts = SLOT_TYPES.map(([g, list]) => `<optgroup label="${g}">${list.map((s) => `<option value="${esc(s)}"${cur === s ? ' selected' : ''}>${esc(rn + s)}</option>`).join('')}</optgroup>`).join('');
-    return `<label class="slot-type"><span class="sr">Chord type for ${esc(sl.name)}</span><select data-slottype="${i}" title="Change the chord type: triad, 7th, 9th…">${cur === null ? `<option value="" selected disabled>${esc(sl.name)}</option>` : ''}${opts}</select></label>`;
+    return `<label class="slot-type"><span class="sr">Chord type for ${esc(sl.name)}</span><select data-slottype="${i}" title="Change the chord type: triad, 7th, 9th\u2026">${cur === null ? `<option value="" selected disabled>${esc(sl.name)}</option>` : ''}${opts}</select></label>`;
   }
   // rebuild the chord with another type, keeping its root, its spelling, its bass note and a shape near the old one
   function slotRetype(sl, sym) {
     const qi = ARP_ENTRIES.findIndex((e) => e.sym === sym);
     if (qi < 0 || !sl.tones || !sl.tones.length) return false;
     const root = sl.tones[0].pc, rn = sl.tones[0].name;
-    const forced = rn.indexOf('♭') >= 0 ? true : rn.indexOf('♯') >= 0 ? false : undefined;
+    const forced = rn.indexOf('\u266d') >= 0 ? true : rn.indexOf('\u266f') >= 0 ? false : undefined;
     let ch = pickerChord(qi, root, S.flats, forced);
     if (Number.isInteger(sl.bass) && sl.bass !== root) ch = withBass(ch, sl.bass, ch.flats);
     const old = sl.frets ? shapeOf(sl) : null;
@@ -3028,7 +3028,7 @@
     sl.frets = fr;
     return true;
   }
-  // every chord at once: triads, 7ths or 9ths, the way the key would build them (I → Imaj7 → Imaj9, V → V7 → V9…)
+  // every chord at once: triads, 7ths or 9ths, the way the key would build them (I \u2192 Imaj7 \u2192 Imaj9, V \u2192 V7 \u2192 V9\u2026)
   function progLevel(level) {
     if (!P.slots.length) return;
     const key = AN && AN.key ? { tonic: AN.key.tonic, mode: AN.key.mode } : null;
@@ -3048,7 +3048,7 @@
     const forms = chordShapes(sl.tones, 4, sl.bass).list;
     const fi = sl.frets ? forms.findIndex((f) => f.frets.join(',') === sl.frets.join(',')) : -1;
     const form = sh ? shapeLabel(sh) : 'No simple shape';
-    const formTxt = forms.length > 1 && fi >= 0 ? (fi + 1) + '/' + forms.length + ' · ' + form : form;
+    const formTxt = forms.length > 1 && fi >= 0 ? (fi + 1) + '/' + forms.length + ' \u00b7 ' + form : form;
     const last = i === P.slots.length - 1;
     const ib = (act, icon, label, dis) => `<button type="button" class="ib" data-act="${act}" data-i="${i}" aria-label="${esc(label)}"${dis ? ' disabled' : ''}>${icon}</button>`;
     return `<div class="slot${i === PL.active && PL.on ? ' playing' : ''}" data-slot="${i}" draggable="true" role="group" aria-label="Chord ${i + 1} of ${P.slots.length}: ${esc(slotName(sl))}, ${sl.beats} beats">`
@@ -3077,15 +3077,15 @@
     if (!box) return;
     const sum = $('secAnaSum');
     if (!AN || P.slots.length < 2) {
-      box.innerHTML = '<p class="hint">Add at least two chords and the analysis appears here: the key, what kind of progression it is (a 2–5–1, a pop loop…), each chord\u2019s job, and what to play next.</p>';
+      box.innerHTML = '<p class="hint">Add at least two chords and the analysis appears here: the key, what kind of progression it is (a 2\u20135\u20131, a pop loop\u2026), each chord\u2019s job, and what to play next.</p>';
       if (sum) sum.textContent = '';
       return;
     }
     const names = S.flats ? FLAT_NAMES : SHARP_NAMES;
     const k = AN.key;
     const keyName = names[k.tonic] + ' ' + k.mode;
-    const formula = AN.chords.map((c) => c.label + (Number.isInteger(c.bass) && c.name.indexOf('/') > 0 ? '/' + c.name.split('/')[1] : '')).join(' – ');
-    const norm = (s) => s.replace(/[°ø+]/g, '');
+    const formula = AN.chords.map((c) => c.label + (Number.isInteger(c.bass) && c.name.indexOf('/') > 0 ? '/' + c.name.split('/')[1] : '')).join(' \u2013 ');
+    const norm = (s) => s.replace(/[\u00b0\u00f8+]/g, '');
     const types = AN.matches.length
       ? AN.matches.map((m) => `<div class="anmatch"><b>${esc(m.name)}</b> <span class="anf">${esc(m.alt)}</span>${m.sameKey === false ? ` <span class="anf">counted in ${esc((S.flats ? FLAT_NAMES : SHARP_NAMES)[m.tonic])} ${m.mode}</span>` : ''}<p>${esc(m.hint)}</p></div>`).join('')
       : `<div class="anmatch"><b>Your own progression</b><p>It is not one of the well-known loops, so it is all yours. The notes below show how it moves.</p></div>`;
@@ -3101,14 +3101,14 @@
       return `<button type="button" class="nxbtn ${m.kind}" data-ana-add="${r.root}:${esc(r.sym)}" title="${esc(m.why)}"><b>${esc(ch.name)}</b><small>${esc(m.to)}</small></button>`;
     }).join('');
     const sc = k.mode === 'major' ? [['e0', 'major scale'], ['e4', 'major pentatonic']] : [['e1', 'natural minor scale'], ['e5', 'minor pentatonic'], ['e6', 'blues scale']];
-    box.innerHTML = `<div class="anhead"><div><span class="ankey">Key: <b>${esc(keyName)}</b></span> <span class="hint">${k.fit}% of the chords are in the key${k.alt && k.alt[0] ? ' · could also be ' + esc(names[k.alt[0].tonic] + ' ' + k.alt[0].mode) : ''}</span></div>`
+    box.innerHTML = `<div class="anhead"><div><span class="ankey">Key: <b>${esc(keyName)}</b></span> <span class="hint">${k.fit}% of the chords are in the key${k.alt && k.alt[0] ? ' \u00b7 could also be ' + esc(names[k.alt[0].tonic] + ' ' + k.alt[0].mode) : ''}</span></div>`
       + `<button type="button" class="tapbtn" data-ana="key">Open ${esc(keyName)} in the Key explorer</button></div>`
-      + `<div class="anrow"><h4>What kind of progression</h4>${types}<p class="anformula">In numbers: <b>${esc(formula)}</b>${has251 ? ' · <span class="an251">contains a 2–5–1</span>' : ' · no 2–5–1 in it'}</p></div>`
+      + `<div class="anrow"><h4>What kind of progression</h4>${types}<p class="anformula">In numbers: <b>${esc(formula)}</b>${has251 ? ' \u00b7 <span class="an251">contains a 2\u20135\u20131</span>' : ' \u00b7 no 2\u20135\u20131 in it'}</p></div>`
       + `<div class="anrow"><h4>Each chord</h4><div class="anchords">${cards}</div><p class="hint"><span class="anfn fn-T">Home</span> rests, <span class="anfn fn-PD">Away</span> moves off, <span class="anfn fn-D">Tension</span> wants to resolve.</p></div>`
       + (AN.notes.length ? `<div class="anrow"><h4>What is happening</h4><ul class="annotes">${AN.notes.map((x) => `<li>${esc(x.text)}</li>`).join('')}</ul></div>` : '')
       + (nexts ? `<div class="anrow"><h4>Try next, after ${esc(last.name)}</h4><div class="annext">${nexts}</div><p class="hint">Tap one to add it.</p></div>` : '')
       + `<div class="anrow"><h4>Write a melody with</h4><div class="annext">${sc.map(([id, nm]) => `<button type="button" class="tapbtn" data-ana-scale="${id}:${k.tonic}">${esc(names[k.tonic] + ' ' + nm)}</button>`).join('')}</div></div>`;
-    if (sum) sum.textContent = keyName + (AN.matches[0] ? ' · ' + AN.matches[0].name : '') + (has251 ? ' · 2–5–1' : '');
+    if (sum) sum.textContent = keyName + (AN.matches[0] ? ' \u00b7 ' + AN.matches[0].name : '') + (has251 ? ' \u00b7 2\u20135\u20131' : '');
   }
   function anaClick(t) {
     const add = t.closest('[data-ana-add]');
@@ -3132,7 +3132,7 @@
   }
 
   function renderProg() {
-    // chords saved as "A (custom)" before the site knew names like A13 or A7♯5 get their real name
+    // chords saved as "A (custom)" before the site knew names like A13 or A7\u266f5 get their real name
     P.slots.forEach((sl) => {
       if (!/ \(custom\)$/.test(sl.name || '') || !sl.tones || !sl.tones.length) return;
       const root = sl.tones[0].pc, lab = chordLabel(sl.tones.map((t) => t.pc), root);
@@ -3148,7 +3148,7 @@
     const eff = P.bpm * P.speed;
     const secs = Math.round((beats * 60) / eff);
     $('progSum').textContent = n
-      ? n + (n === 1 ? ' chord' : ' chords') + ' · ' + beats + ' beats · ' + (beats % 4 === 0 ? beats / 4 + (beats === 4 ? ' bar' : ' bars') : 'about ' + (beats / 4).toFixed(1) + ' bars') + ' · ' + secs + ' s at ' + Math.round(eff) + ' BPM'
+      ? n + (n === 1 ? ' chord' : ' chords') + ' \u00b7 ' + beats + ' beats \u00b7 ' + (beats % 4 === 0 ? beats / 4 + (beats === 4 ? ' bar' : ' bars') : 'about ' + (beats / 4).toFixed(1) + ' bars') + ' \u00b7 ' + secs + ' s at ' + Math.round(eff) + ' BPM'
       : '';
     paintTempo();
     renderPatterns();
@@ -3159,7 +3159,7 @@
     qsa(document, '[data-proglevel]').forEach((b) => { b.disabled = !n; });
     $('progClear').textContent = clearArmed ? 'Click again to clear' : 'Clear all';
     // one-line summaries on the folded section headings
-    $('secChordsSum').textContent = n ? n + (n === 1 ? ' chord' : ' chords') + ' · ' + P.slots.map((s) => s.name).slice(0, 8).join(' ') + (n > 8 ? ' …' : '') : 'empty';
+    $('secChordsSum').textContent = n ? n + (n === 1 ? ' chord' : ' chords') + ' \u00b7 ' + P.slots.map((s) => s.name).slice(0, 8).join(' ') + (n > 8 ? ' \u2026' : '') : 'empty';
     try {
       const ps = $('playStyle');
       if (ps) {
@@ -3168,7 +3168,7 @@
         ps.innerHTML = groups.map(([g, list]) => `<optgroup label="${esc(g)}">${list.map((r) => `<option value="${esc(r.id)}"${r.id === P.style ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</optgroup>`).join('');
       }
     } catch (e) {}
-    $('secPlaySum').textContent = P.bpm + ' BPM · ' + SPEED_LABEL[P.speed] + (P.loop ? ' · loop' : '') + (P.click ? ' · click' : '');
+    $('secPlaySum').textContent = P.bpm + ' BPM \u00b7 ' + SPEED_LABEL[P.speed] + (P.loop ? ' \u00b7 loop' : '') + (P.click ? ' \u00b7 click' : '');
     $('secRhythmSum').textContent = rhythmOf(P.style).name;
     if (typeof LIB !== 'undefined' && LIB.mode !== 'loading') renderLib();
     renderAnalysis();
@@ -3185,20 +3185,20 @@
   }
   syncCustoms();
   const allRhythms = () => RHYTHMS.concat(CUSTOM_RHYTHMS);
-  // a pattern in a few symbols, one group per beat: ↓ ↓↑ ·↑ ↓↑
+  // a pattern in a few symbols, one group per beat: \u2193 \u2193\u2191 \u00b7\u2191 \u2193\u2191
   function patternMini(r) {
     if (r.picks) {
       const g = r.grid || 2, n = Math.min(r.picks.length, g * 4);
       const out = [];
-      for (let i = 0; i < n; i += g) out.push(r.picks.slice(i, i + g).map((m) => (m ? (m & (m - 1) ? '‖' : '•') : '·')).join(''));
+      for (let i = 0; i < n; i += g) out.push(r.picks.slice(i, i + g).map((m) => (m ? (m & (m - 1) ? '\u2016' : '\u2022') : '\u00b7')).join(''));
       return 'fingers ' + out.join(' ');
     }
-    if (r.id === 'hold') return '↓ let it ring';
+    if (r.id === 'hold') return '\u2193 let it ring';
     if (r.id === 'arp') return 'B 3 2 1 2 3';
     if (!r.steps) return '';
     const g = r.grid || 2, n = Math.min(r.steps.length, g * (r.beats || 4));
     const out = [];
-    for (let i = 0; i < n; i += g) out.push(r.steps.slice(i, i + g).split('').map((c) => (c === '.' ? '·' : RSYM[c] || c)).join(''));
+    for (let i = 0; i < n; i += g) out.push(r.steps.slice(i, i + g).split('').map((c) => (c === '.' ? '\u00b7' : RSYM[c] || c)).join(''));
     return esc(out.join(' '));
   }
   function renderPatterns() {
@@ -3221,8 +3221,8 @@
   }
 
   /* pattern editor: pick a stroke, tap the boxes */
-  const TOOLS = [['D', '↓', 'Down'], ['U', '↑', 'Up'], ['d', '↓', 'Soft down'], ['u', '↑', 'Soft up'], ['x', '×', 'Muted'], ['C', '↓', 'Top strings'], ['K', '↑', 'Short chop'],
-    ['B', 'B', 'Bass'], ['A', 'b', 'Other bass'], ['P', '•', 'Pluck top 3'], ['T', 'B•', 'Bass + pluck'], ['1', '1', '1st string'], ['2', '2', '2nd string'], ['3', '3', '3rd string'], ['M', 'PM', 'Palm mute'], ['.', '', 'Erase']];
+  const TOOLS = [['D', '\u2193', 'Down'], ['U', '\u2191', 'Up'], ['d', '\u2193', 'Soft down'], ['u', '\u2191', 'Soft up'], ['x', '\u00d7', 'Muted'], ['C', '\u2193', 'Top strings'], ['K', '\u2191', 'Short chop'],
+    ['B', 'B', 'Bass'], ['A', 'b', 'Other bass'], ['P', '\u2022', 'Pluck top 3'], ['T', 'B\u2022', 'Bass + pluck'], ['1', '1', '1st string'], ['2', '2', '2nd string'], ['3', '3', '3rd string'], ['M', 'PM', 'Palm mute'], ['.', '', 'Erase']];
   let ED_MORE = false;
   try { ED_MORE = localStorage.getItem('fretboard-edmore') === '1'; } catch (e) {}
   const ED = { more: ED_MORE, fsCur: 0, fsTogether: false, fsHist: [], open: false, id: null, name: '', grid: 2, beats: 4, steps: [], picks: [], mode: 'strum', swing: false, short: false, tool: 'D', armedDel: null, tx: null, txDir: 'beat', txAuto: true, txMsg: '', metro: false, take: null, takeGrid: 0, takeX: 1, fit: 0, padSlot: 0 };
@@ -3263,7 +3263,7 @@
     const pick = ED.mode === 'pick';
     let h = `<div class="rv-head"><b>${ED.id ? 'Edit pattern' : 'New pattern'}</b><span>${pick ? 'Tap the strings in the order you pick them, or tap the neck: each column is one step, and strings in the same column sound together.' : 'Pick a stroke below, then tap the boxes. Tap a box again to clear it.'}</span></div>`
       + `<div class="edtype" role="group" aria-label="Type of pattern">`
-      + `<button type="button" class="edtypeb" data-ed="mode" data-v="strum" aria-pressed="${!pick}"><span class="edtype-ic" aria-hidden="true">↓↑</span><span class="edtype-t"><b>Strumming</b><small>Down and up strokes across the strings</small></span></button>`
+      + `<button type="button" class="edtypeb" data-ed="mode" data-v="strum" aria-pressed="${!pick}"><span class="edtype-ic" aria-hidden="true">\u2193\u2191</span><span class="edtype-t"><b>Strumming</b><small>Down and up strokes across the strings</small></span></button>`
       + `<button type="button" class="edtypeb" data-ed="mode" data-v="pick" aria-pressed="${pick}"><span class="edtype-ic" aria-hidden="true">p i m</span><span class="edtype-t"><b>Fingerstyle</b><small>Pick single strings, some at the same time</small></span></button></div>`
       + `<div class="row ed-row">`
       + `<label class="field"><span>Name</span><input type="text" id="edName" maxlength="40" value="${esc(ED.name).replace(/"/g, '&quot;')}" autocomplete="off"></label>`
@@ -3274,7 +3274,7 @@
       + `</div>`;
     if (!pick) {
       h += `<div class="field" style="margin:10px 0"><span>Stroke</span><div class="qbtns tools">`
-        + TOOLS.map(([c, s, label]) => `<button type="button" class="qbtn tool" data-tool="${c === '.' ? 'erase' : c}" aria-pressed="${ED.tool === c}"><b>${s || '⌫'}</b> ${esc(label)}</button>`).join('')
+        + TOOLS.map(([c, s, label]) => `<button type="button" class="qbtn tool" data-tool="${c === '.' ? 'erase' : c}" aria-pressed="${ED.tool === c}"><b>${s || '\u232b'}</b> ${esc(label)}</button>`).join('')
         + `</div></div><div class="rv-grid edgrid">`
         + ED.steps.map((c, i) => `<button type="button" class="rv-cell${i % ED.grid === 0 ? ' beat' : ''}${barc(i)}${RCLASS[c] ? ' ' + RCLASS[c] : ''}" data-cell="${i}" aria-label="Step ${i + 1}: ${c === '.' ? 'rest' : esc((TOOLS.find((x) => x[0] === c) || ['', '', c])[2])}"><b>${RSYM[c] || ''}</b><small>${cnt(i)}</small></button>`).join('')
         + `</div>`;
@@ -3287,10 +3287,10 @@
       h += `<div class="fsq" role="group" aria-label="Tap strings in order">`
         + `<span class="fsq-lbl">Tap strings in order:</span>`
         + [5, 4, 3, 2, 1, 0].map((s) => `<button type="button" class="fsstr${s < 3 ? ' bass' : ''}" data-fsstr="${s}" title="Pick the ${STR_NAMES[s]} string (${FNAME[FING[s]]}) at step ${ED.fsCur + 1}"><b>${STR_NAMES[s]}</b><small>${FING[s]}</small></button>`).join('')
-        + `<button type="button" class="tapbtn fstog" data-fs="together" aria-pressed="${!!ED.fsTogether}" title="Strings you tap now sound at the same time">${ED.fsTogether ? '✓ Together' : 'Together'}</button>`
-        + `<button type="button" class="tapbtn" data-fs="next">Next step →</button>`
+        + `<button type="button" class="tapbtn fstog" data-fs="together" aria-pressed="${!!ED.fsTogether}" title="Strings you tap now sound at the same time">${ED.fsTogether ? '\u2713 Together' : 'Together'}</button>`
+        + `<button type="button" class="tapbtn" data-fs="next">Next step \u2192</button>`
         + `<button type="button" class="tapbtn" data-fs="rest">Rest</button>`
-        + `<button type="button" class="tapbtn" data-fs="undo"${ED.fsHist.length ? '' : ' disabled'}>↶ Undo</button></div>`;
+        + `<button type="button" class="tapbtn" data-fs="undo"${ED.fsHist.length ? '' : ' disabled'}>\u21b6 Undo</button></div>`;
       h += `<div class="fsb" role="group" aria-label="Fingerstyle pattern on the neck">${fsGrain()}<div class="fslbls" aria-hidden="true">`
         + [5, 4, 3, 2, 1, 0].map((s) => `<span><b>${STR_NAMES[s]}</b><i>${FING[s]}</i></span>`).join('') + `<span></span></div>`;
       ED.picks.forEach((m, i) => {
@@ -3304,13 +3304,13 @@
       h += `</div>`;
       h += `<div class="fsfoot"><span class="fsq-lbl">Start from:</span>`
         + FS_PRESETS.map((p) => `<button type="button" class="tapbtn lssmall" data-fspreset="${p.id}" title="${esc(p.hint)}">${esc(p.name)}</button>`).join('')
-        + `<span class="fslegend"><b>p</b> thumb · <b>i</b> index · <b>m</b> middle · <b>a</b> ring. A glowing bar joins strings played together. A bass note on a string the chord does not use plays the chord’s bass.</span></div>`;
+        + `<span class="fslegend"><b>p</b> thumb \u00b7 <b>i</b> index \u00b7 <b>m</b> middle \u00b7 <b>a</b> ring. A glowing bar joins strings played together. A bass note on a string the chord does not use plays the chord\u2019s bass.</span></div>`;
     }
     const pc = practiceChord();
     const chordOpts = P.slots.length ? `<label class="field padchord"><span>Chord on the pad</span><select id="padSlot">${P.slots.map((s, i) => `<option value="${i}"${i === Math.min(ED.padSlot, P.slots.length - 1) ? ' selected' : ''}>${i + 1}. ${esc(s.name)}</option>`).join('')}</select></label>` : '';
     const moreOpen = ED.more || REC.on || GTR.on || !!ED.take || !!ED.tx;
     h += `<details class="edmore" id="edMore"${moreOpen ? ' open' : ''}><summary>More ways to make a pattern <small>play it on the strum pad, record a take, or let the site hear your real guitar</small></summary>`;
-    h += `<div class="recbox"><div class="recbar"><button type="button" class="tapbtn rec${REC.on ? ' live' : ''}" id="recBtn">${REC.on ? '■ Stop' : '● Record a take'}</button>`
+    h += `<div class="recbox"><div class="recbar"><button type="button" class="tapbtn rec${REC.on ? ' live' : ''}" id="recBtn">${REC.on ? '\u25a0 Stop' : '\u25cf Record a take'}</button>`
       + `<label class="check"><input type="checkbox" id="recMetro"${ED.metro ? ' checked' : ''}${REC.on ? ' disabled' : ''}> Play to a click (${Math.round(P.bpm * P.speed)} BPM, 4-beat count-in)</label>`
       + `<label class="check"><input type="checkbox" id="txAuto"${ED.txAuto ? ' checked' : ''}> Set the tempo from my playing</label></div>`
       + `<p class="recstate" id="recState" role="status">${REC.on ? '' : esc(REC.msg || 'Record like into a DAW: press Record, then strum the pad below (or use the buttons or keyboard) as long as you like, at your own speed, pauses and all. Stop, or just stop playing for 3 seconds. The site finds the tempo, the beat, the subdivision and the part that repeats, and writes the pattern.')}</p>`
@@ -3318,15 +3318,15 @@
       + takeCard() + `</div>`
       + `<div class="padwrap"><div class="padhead"><b>Strum pad</b><span>Drag down or up across the strings to strum, tap one string to pick it. Low E is at the top, as when you look down at your guitar. Plays ${esc(pc.name)}.</span>${chordOpts}</div>`
       + `<div class="strumpad${REC.on ? ' live' : ''}" id="strumPad">${padWood()}${[0, 1, 2, 3, 4, 5].map((s) => `<span class="pstr${s < 3 ? ' wound' : ''}" data-pstr="${s}" style="top:${((s + 0.5) / 6 * 100).toFixed(2)}%"><i>${STR_NAMES[s]}</i></span>`).join('')}</div>`
-      + `<div class="padbtns">${[['D', '↓ Down'], ['U', '↑ Up'], ['d', '↓ Soft'], ['u', '↑ Soft'], ['x', '× Mute']].map(([k, l]) => `<button type="button" class="tapbtn" data-padhit="${k}">${l}</button>`).join('')}</div>`
-      + `<p class="hint2">Keyboard: ↓ and ↑ arrows strum (hold Shift for soft), X mutes, keys 1–6 pick strings (1 = high e, 6 = low E).</p></div>`
-      + `<div class="padwrap txwrap" id="txBlock"><div class="padhead"><b>From your guitar</b><span>Play the pattern on your real guitar and the site writes it down. Press <b>Listen to my guitar</b> and strum it live, or choose a recording. Start on beat 1 and play it once or twice. Each hit becomes a box: muted hits become ×, quieter ones become soft strums, and the tempo follows your playing. In Picking mode it works out which string each note was on, from the shape of ${esc(pc.name)}.</span></div>`
+      + `<div class="padbtns">${[['D', '\u2193 Down'], ['U', '\u2191 Up'], ['d', '\u2193 Soft'], ['u', '\u2191 Soft'], ['x', '\u00d7 Mute']].map(([k, l]) => `<button type="button" class="tapbtn" data-padhit="${k}">${l}</button>`).join('')}</div>`
+      + `<p class="hint2">Keyboard: \u2193 and \u2191 arrows strum (hold Shift for soft), X mutes, keys 1\u20136 pick strings (1 = high e, 6 = low E).</p></div>`
+      + `<div class="padwrap txwrap" id="txBlock"><div class="padhead"><b>From your guitar</b><span>Play the pattern on your real guitar and the site writes it down. Press <b>Listen to my guitar</b> and strum it live, or choose a recording. Start on beat 1 and play it once or twice. Each hit becomes a box: muted hits become \u00d7, quieter ones become soft strums, and the tempo follows your playing. In Picking mode it works out which string each note was on, from the shape of ${esc(pc.name)}.</span></div>`
       + `<div class="txrow"><button type="button" class="tapbtn strong gtrbtn${GTR.on ? ' live' : ''}" id="gtrBtn" aria-pressed="${GTR.on}">${GTR.on ? ICON.stopf + ' Stop and write it down' : ICON.mic + ' Listen to my guitar'}</button>`
       + `<label class="tapbtn filebtn">Choose a recording<input type="file" id="txFile" accept="audio/*,video/*,.m4a,.mp3,.wav,.aac,.ogg,.webm,.caf"></label>`
       + `<div class="field"><span>Up or down strokes</span><div class="seg">${segb('txdir', 'beat', 'By beat (down on the beat)', ED.txDir === 'beat')}${segb('txdir', 'sound', 'From the sound', ED.txDir === 'sound')}</div></div>`
       + (ED.tx ? `<button type="button" class="tapbtn" id="txAgain">Read it again with these settings</button>` : '') + `</div>`
       + (ED.tx ? `<canvas class="txwave" id="txWave" height="90" aria-label="The recording, with each hit marked"></canvas><p class="txkey"><i class="k hit"></i> strum or note <i class="k ghost"></i> soft <i class="k mute"></i> muted</p>` : '')
-      + `<div class="gtrlive" id="gtrLive"${GTR.on ? '' : ' hidden'}><div class="gtrmain"><div class="gtrmeter"><i id="gtrLevel"></i></div><div class="gtrdots" id="gtrDots"></div><p class="gtrinfo" id="gtrInfo">Listening… start strumming on beat 1.</p><p class="gtrchord" id="gtrChord"></p></div><button type="button" class="lsmini gtrmini" id="gtrMini" data-ls="circle" title="Open in the Key explorer"></button></div>`
+      + `<div class="gtrlive" id="gtrLive"${GTR.on ? '' : ' hidden'}><div class="gtrmain"><div class="gtrmeter"><i id="gtrLevel"></i></div><div class="gtrdots" id="gtrDots"></div><p class="gtrinfo" id="gtrInfo">Listening\u2026 start strumming on beat 1.</p><p class="gtrchord" id="gtrChord"></p></div><button type="button" class="lsmini gtrmini" id="gtrMini" data-ls="circle" title="Open in the Key explorer"></button></div>`
       + `<p class="recstate" id="txState" role="status">${esc(ED.txMsg)}</p>`
       + `<p class="hint2">The sound never leaves your device. Allow the microphone when your browser asks, or choose a recording instead.</p></div></details>`
       + songTempoHtml('full')
@@ -3393,7 +3393,7 @@
     if (SL.live) slStop();
     if (TU.live) tuStop();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { gtrBlocked(); return; }
-    txSay('Asking to use the microphone…');
+    txSay('Asking to use the microphone\u2026');
     let stream;
     try {
       stream = await micStream();
@@ -3466,8 +3466,8 @@
       const step = GTR.hits.length >= 4 ? estimateStep(GTR.hits) : null;
       const bpm = step ? Math.round(60 / (step * ED.grid)) : 0;
       info.textContent = GTR.hits.length
-        ? GTR.hits.length + ' hits · ' + secs + ' s' + (bpm >= 40 && bpm <= 240 ? ' · about ' + bpm + ' BPM' : '') + ' · stop playing for a moment, or press Stop, to write it down'
-        : 'Listening… start strumming on beat 1. (' + secs + ' s)';
+        ? GTR.hits.length + ' hits \u00b7 ' + secs + ' s' + (bpm >= 40 && bpm <= 240 ? ' \u00b7 about ' + bpm + ' BPM' : '') + ' \u00b7 stop playing for a moment, or press Stop, to write it down'
+        : 'Listening\u2026 start strumming on beat 1. (' + secs + ' s)';
     }
   }
   function gtrStop(write) {
@@ -3486,7 +3486,7 @@
     renderEditor();
     if (write === false) { txSay('Stopped.'); return; }
     if (total < GTR.sr * 0.5) { txSay('That was too short. Press Listen to my guitar and play the pattern once or twice.'); return; }
-    txSay('Writing down what you played…');
+    txSay('Writing down what you played\u2026');
     setTimeout(() => transcribeSamples(x, GTR.sr, 'live recording'), 20);
   }
 
@@ -3495,7 +3495,7 @@
     const c = audio();
     if (!c || !file) return;
     if (REC.on) stopRec();
-    say2('Reading the recording…');
+    say2('Reading the recording\u2026');
     try {
       const buf = file.arrayBuffer ? await file.arrayBuffer() : await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsArrayBuffer(file); });
       const ab = await new Promise((res, rej) => { const p = c.decodeAudioData(buf, res, rej); if (p && p.then) p.then(res, rej); });
@@ -3580,7 +3580,7 @@
     const st = $('recState');
     if (REC.metro && now < REC.t0) {
       const left = Math.ceil((REC.t0 - now) / REC.bs);
-      if (st) st.textContent = 'Count-in… ' + Math.min(4, Math.max(1, 5 - left)) + ' of 4. Start on the next "1".';
+      if (st) st.textContent = 'Count-in\u2026 ' + Math.min(4, Math.max(1, 5 - left)) + ' of 4. Start on the next "1".';
       drawTake();
       return;
     }
@@ -3589,8 +3589,8 @@
     if (REC.hits.length >= 3 && now - REC.last > REC_IDLE) { stopRec(); return; }
     if (secs > REC_MAX) { stopRec(); return; }
     if (st) st.textContent = REC.hits.length
-      ? '● Recording · ' + REC.hits.length + ' hits · ' + secs.toFixed(1) + ' s. Keep playing, or stop for 3 seconds to finish.'
-      : '● Recording. Start whenever you are ready' + (REC.metro ? ', on the beat.' : ': your first strum is where the take begins.');
+      ? '\u25cf Recording \u00b7 ' + REC.hits.length + ' hits \u00b7 ' + secs.toFixed(1) + ' s. Keep playing, or stop for 3 seconds to finish.'
+      : '\u25cf Recording. Start whenever you are ready' + (REC.metro ? ', on the beat.' : ': your first strum is where the take begins.');
     drawTake();
   }
   // every hit you play while recording: the exact time, which way, how hard, and (for picking) which strings
@@ -3654,7 +3654,7 @@
     if (!g || REC.on) return '';
     const b = (k, v, label, on) => `<button type="button" data-take="${k}" data-v="${v}" aria-pressed="${on}">${label}</button>`;
     const fits = [[0, 'Keep as they are'], [4, '1 bar each'], [8, '2 bars each']];
-    return `<div class="takecard"><div class="takerow"><div class="field"><span>Tempo</span><div class="seg">${b('x', 0.5, '½ ×', ED.takeX === 0.5)}${b('x', 1, 'As found (' + g.bpm + ')', ED.takeX === 1)}${b('x', 2, '2 ×', ED.takeX === 2)}</div></div>`
+    return `<div class="takecard"><div class="takerow"><div class="field"><span>Tempo</span><div class="seg">${b('x', 0.5, '\u00bd \u00d7', ED.takeX === 0.5)}${b('x', 1, 'As found (' + g.bpm + ')', ED.takeX === 1)}${b('x', 2, '2 \u00d7', ED.takeX === 2)}</div></div>`
       + `<div class="field"><span>Grid</span><div class="seg">${b('g', 0, 'Auto', !ED.takeGrid)}${b('g', 2, '8ths', ED.takeGrid === 2)}${b('g', 3, 'Triplets', ED.takeGrid === 3)}${b('g', 4, '16ths', ED.takeGrid === 4)}</div></div></div>`
       + `<div class="takerow"><div class="field"><span>Then each chord lasts</span><div class="seg">${fits.map(([v, l]) => b('fit', v, l, ED.fit === v)).join('')}</div></div>`
       + `<button type="button" class="tapbtn strong" id="takeApply">Use for my whole progression</button></div>`
@@ -3839,8 +3839,8 @@
     saveProg();
     renderProg();
     say(all
-      ? 'Your progression now plays “' + r.name + '” on every chord at ' + Math.round(P.bpm * P.speed) + ' BPM' + (ED.fit ? ', ' + (ED.fit / 4) + (ED.fit === 4 ? ' bar' : ' bars') + ' per chord' : '') + '. Press Play to hear it.'
-      : 'Saved the pattern “' + r.name + '”. It is selected for the whole progression.');
+      ? 'Your progression now plays \u201c' + r.name + '\u201d on every chord at ' + Math.round(P.bpm * P.speed) + ' BPM' + (ED.fit ? ', ' + (ED.fit / 4) + (ED.fit === 4 ? ' bar' : ' bars') + ' per chord' : '') + '. Press Play to hear it.'
+      : 'Saved the pattern \u201c' + r.name + '\u201d. It is selected for the whole progression.');
     return true;
   }
   function takeToProgression() {
@@ -3984,7 +3984,7 @@
   }
 
   /* strum chart: one cell per step, arrows for strums, letters for picked notes; the sounding step lights up */
-  const RSYM = { D: '↓', d: '↓', U: '↑', u: '↑', x: '×', C: '↓', K: '↑', B: 'B', A: 'b', P: '•', T: 'B•', 1: '1', 2: '2', 3: '3', M: 'PM', '.': '' };
+  const RSYM = { D: '\u2193', d: '\u2193', U: '\u2191', u: '\u2191', x: '\u00d7', C: '\u2193', K: '\u2191', B: 'B', A: 'b', P: '\u2022', T: 'B\u2022', 1: '1', 2: '2', 3: '3', M: 'PM', '.': '' };
   const RCLASS = { d: 'ghost', u: 'ghost', x: 'mute', C: 'chick', K: 'chop', B: 'bass', A: 'bass', T: 'bass', P: 'pluck', 1: 'pluck', 2: 'pluck', 3: 'pluck', M: 'mute' };
   let rhythmShown = '';
   function renderRhythm(id, onPos) {
@@ -4009,7 +4009,7 @@
         const cnt = i % r.grid === 0 ? String(beat) : names[i % r.grid];
         h += `<span class="rv-cell${i % r.grid === 0 ? ' beat' : ''}${RCLASS[c] ? ' ' + RCLASS[c] : ''}${i === onPos ? ' on' : ''}" data-rv="${i}"><b>${RSYM[c] || ''}</b><small>${cnt}</small></span>`;
       });
-      h += '</div><p class="rv-key">↓ down · ↑ up · faint = soft · × muted · B bass · b other bass · • pluck · 1–3 top strings · PM palm mute</p>';
+      h += '</div><p class="rv-key">\u2193 down \u00b7 \u2191 up \u00b7 faint = soft \u00b7 \u00d7 muted \u00b7 B bass \u00b7 b other bass \u00b7 \u2022 pluck \u00b7 1\u20133 top strings \u00b7 PM palm mute</p>';
     }
     box.innerHTML = h;
   }
@@ -4063,7 +4063,7 @@
     renderProg();
     if (opts && opts.quiet) return true;
     say('Added ' + ch.name + ' as chord ' + P.slots.length + '.');
-    flash('Added ' + ch.name + ' · ' + P.slots.length + (P.slots.length === 1 ? ' chord' : ' chords'));
+    flash('Added ' + ch.name + ' \u00b7 ' + P.slots.length + (P.slots.length === 1 ? ' chord' : ' chords'));
     auditionSlot(P.slots[P.slots.length - 1]);
     return true;
   }
@@ -4078,7 +4078,7 @@
   const lsSay = (m) => { const el = $('lsMsg'); if (el) el.textContent = m || ''; };
   const pcName = (pc) => (S.flats ? FLAT_NAMES : SHARP_NAMES)[((pc % 12) + 12) % 12];
   // a heard chord ({root, sym}) as a chord the rest of the site understands, named and numbered as in the current key when it belongs there
-  const INT_LABELS = ['1', '♭2', '2', '♭3', '3', '4', '♭5', '5', '♯5', '6', '♭7', '7'];
+  const INT_LABELS = ['1', '\u266d2', '2', '\u266d3', '3', '4', '\u266d5', '5', '\u266f5', '6', '\u266d7', '7'];
   // a chord made of any notes you picked, when it has no standard name
   function customChord(root, pcs, label) {
     const names = S.flats ? FLAT_NAMES : SHARP_NAMES;
@@ -4089,10 +4089,10 @@
   }
   // names for chords that are not in the arpeggio list, and for the very common guitar habit of leaving out the 5th
   const CHORD_EXTRA = [['5', [0, 7]], ['add9', [0, 2, 4, 7]], ['m(add9)', [0, 2, 3, 7]], ['add11', [0, 4, 5, 7]], ['6/9', [0, 2, 4, 7, 9]], ['m6/9', [0, 2, 3, 7, 9]],
-    ['7♯5', [0, 4, 8, 10]], ['7♭5', [0, 4, 6, 10]], ['maj7♯5', [0, 4, 8, 11]], ['maj7♯11', [0, 4, 6, 7, 11]], ['7♯11', [0, 4, 6, 7, 10]], ['9♯11', [0, 2, 4, 6, 7, 10]],
+    ['7\u266f5', [0, 4, 8, 10]], ['7\u266d5', [0, 4, 6, 10]], ['maj7\u266f5', [0, 4, 8, 11]], ['maj7\u266f11', [0, 4, 6, 7, 11]], ['7\u266f11', [0, 4, 6, 7, 10]], ['9\u266f11', [0, 2, 4, 6, 7, 10]],
     ['11', [0, 4, 5, 7, 10]], ['11', [0, 2, 4, 5, 7, 10]], ['m11', [0, 3, 5, 7, 10]], ['m11', [0, 2, 3, 5, 7, 10]], ['maj7(add11)', [0, 4, 5, 7, 11]],
     ['13', [0, 4, 7, 9, 10]], ['13', [0, 2, 4, 7, 9, 10]], ['m13', [0, 3, 7, 9, 10]], ['m13', [0, 2, 3, 7, 9, 10]], ['maj13', [0, 4, 7, 9, 11]], ['maj13', [0, 2, 4, 7, 9, 11]],
-    ['9sus4', [0, 2, 5, 7, 10]], ['7♭9♯5', [0, 1, 4, 8, 10]], ['7♯9♯5', [0, 3, 4, 8, 10]], ['7♭13', [0, 4, 7, 8, 10]], ['m(maj9)', [0, 2, 3, 7, 11]], ['dim(maj7)', [0, 3, 6, 11]]];
+    ['9sus4', [0, 2, 5, 7, 10]], ['7\u266d9\u266f5', [0, 1, 4, 8, 10]], ['7\u266f9\u266f5', [0, 3, 4, 8, 10]], ['7\u266d13', [0, 4, 7, 8, 10]], ['m(maj9)', [0, 2, 3, 7, 11]], ['dim(maj7)', [0, 3, 6, 11]]];
   // the name (symbol after the root) of a set of notes on that root, or null; first exact, then with the 5th left out
   function chordLabel(pcs, root) {
     const rel = Array.from(new Set(pcs.map((p) => (((p - root) % 12) + 12) % 12))).sort((a, b) => a - b);
@@ -4114,7 +4114,7 @@
     };
     if (root !== undefined && pcs.indexOf(root) >= 0) { const hit = tryRoot(root); if (hit) return hit; }
     for (const r of pcs) { const hit = tryRoot(r); if (hit) return hit; }
-    // not a plain arpeggio: a richer chord (A13, C7♯5…) or one with its 5th left out, named but kept as the notes you chose
+    // not a plain arpeggio: a richer chord (A13, C7\u266f5\u2026) or one with its 5th left out, named but kept as the notes you chose
     const roots = (root !== undefined && pcs.indexOf(root) >= 0 ? [root] : []).concat(pcs);
     for (const r0 of roots) { const lab = chordLabel(pcs, r0); if (lab !== null) return { root: r0, pcs: pcs.slice(), custom: true, label: lab }; }
     const r = root !== undefined && pcs.indexOf(root) >= 0 ? root : pcs[0];
@@ -4174,8 +4174,8 @@
     now.hidden = !show;
     if (show) {
       const ch = lsFresh(LS.cur);
-      $('lsName').textContent = ch ? ch.name : (LS.live || GTR.on ? 'Listening…' : 'Ready');
-      $('lsSub').innerHTML = ch ? esc(ch.tones.map((t) => t.name).join(' ')) + ' · ' + lsWhere(ch) : (LS.live || GTR.on ? 'Listening… strum a chord and let it ring.' : 'Press <b>Listen live</b> and play a chord. It lights up on the circle.');
+      $('lsName').textContent = ch ? ch.name : (LS.live || GTR.on ? 'Listening\u2026' : 'Ready');
+      $('lsSub').innerHTML = ch ? esc(ch.tones.map((t) => t.name).join(' ')) + ' \u00b7 ' + lsWhere(ch) : (LS.live || GTR.on ? 'Listening\u2026 strum a chord and let it ring.' : 'Press <b>Listen live</b> and play a chord. It lights up on the circle.');
       $('lsCircle').hidden = !ch;
       $('lsCircle').textContent = ch && !ch.inKey ? 'Show in its own key' : 'Show on the circle';
       $('lsAdd').hidden = !ch;
@@ -4185,7 +4185,7 @@
       $('lsAuto').hidden = !LS.live;
       $('lsFollow').setAttribute('aria-pressed', String(LS.follow));
       $('lsCapBox').hidden = !LS.cap.length;
-      $('lsCap').innerHTML = LS.cap.map(lsFresh).map((c, i) => `<span class="lsw"><button type="button" class="lscap" data-lscap="${i}"><b>${esc(c.name)}</b><small>${esc(c.inKey ? c.roman : '·')}</small></button><button type="button" class="lsx" data-lscapdel="${i}" aria-label="Remove ${esc(c.name)}" title="Remove this chord">${ICON.x}</button></span>`).join('');
+      $('lsCap').innerHTML = LS.cap.map(lsFresh).map((c, i) => `<span class="lsw"><button type="button" class="lscap" data-lscap="${i}"><b>${esc(c.name)}</b><small>${esc(c.inKey ? c.roman : '\u00b7')}</small></button><button type="button" class="lsx" data-lscapdel="${i}" aria-label="Remove ${esc(c.name)}" title="Remove this chord">${ICON.x}</button></span>`).join('');
     }
     const tr = $('lsTrack');
     tr.hidden = !LS.track;
@@ -4193,9 +4193,9 @@
       const t = LS.track;
       const total = Math.max(0.1, t.dur);
       $('lsTrackHead').innerHTML = `<b>${t.segs.length} chord${t.segs.length === 1 ? '' : 's'}</b> in ${esc(LS.name || 'your clip')} (${Math.round(t.dur)} s)`
-        + (t.key ? ` · sounds like <b>${esc(pcName(t.key.root) + ' ' + t.key.mode)}</b> <button type="button" class="tapbtn lssmall" data-ls="key">Use this key</button>` : '')
-        + (Math.abs(t.tune || 0) > 0.12 ? `<span class="hint"> · the guitar is about ${Math.round(Math.abs(t.tune) * 100)} cents ${t.tune > 0 ? 'sharp' : 'flat'} (allowed for)</span>` : '')
-        + (t.segs.some((g) => g.confidence !== undefined && g.confidence < 0.8) ? `<span class="hint"> · chords marked <b>?</b> were hard to hear: tap one to check it, then ✎ Edit chord</span>` : '');
+        + (t.key ? ` \u00b7 sounds like <b>${esc(pcName(t.key.root) + ' ' + t.key.mode)}</b> <button type="button" class="tapbtn lssmall" data-ls="key">Use this key</button>` : '')
+        + (Math.abs(t.tune || 0) > 0.12 ? `<span class="hint"> \u00b7 the guitar is about ${Math.round(Math.abs(t.tune) * 100)} cents ${t.tune > 0 ? 'sharp' : 'flat'} (allowed for)</span>` : '')
+        + (t.segs.some((g) => g.confidence !== undefined && g.confidence < 0.8) ? `<span class="hint"> \u00b7 chords marked <b>?</b> were hard to hear: tap one to check it, then \u270e Edit chord</span>` : '');
       $('lsStrip').innerHTML = t.segs.map((g, i) => {
         const w = Math.max(4, ((g.end - g.start) / total) * 100);
         const ch = lsFresh(g) || g.ch;
@@ -4243,7 +4243,7 @@
     const svg = miniCircleSvg(LS.cur);
     ['lsMini', 'gtrMini'].forEach((id) => { const box = $(id); if (box) { box.hidden = false; box.innerHTML = svg; } });
     const gn = $('gtrChord');
-    if (gn) { const ch = lsFresh(LS.cur); gn.innerHTML = ch ? `<b>${esc(ch.name)}</b> <small>${ch.inKey ? esc(ch.roman) + ' in ' + esc(homeName()) : 'not in ' + esc(homeName())}</small>` : '<small>Chord: listening…</small>'; }
+    if (gn) { const ch = lsFresh(LS.cur); gn.innerHTML = ch ? `<b>${esc(ch.name)}</b> <small>${ch.inKey ? esc(ch.roman) + ' in ' + esc(homeName()) : 'not in ' + esc(homeName())}</small>` : '<small>Chord: listening\u2026</small>'; }
   }
   function heardMark() {
     miniCircle();
@@ -4260,7 +4260,7 @@
     const tip = polar(minor ? 98 : 144, i * 30 - 90);
     const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     g.setAttribute('class', 'heard');
-    g.innerHTML = `<path d="${arcPath(i, minor ? 64 : 100, minor ? 98 : 144)}"/><circle cx="${tip[0].toFixed(1)}" cy="${tip[1].toFixed(1)}" r="7"/><text x="${tip[0].toFixed(1)}" y="${(tip[1] + 3.2).toFixed(1)}" text-anchor="middle">♪</text>`;
+    g.innerHTML = `<path d="${arcPath(i, minor ? 64 : 100, minor ? 98 : 144)}"/><circle cx="${tip[0].toFixed(1)}" cy="${tip[1].toFixed(1)}" r="7"/><text x="${tip[0].toFixed(1)}" y="${(tip[1] + 3.2).toFixed(1)}" text-anchor="middle">\u266a</text>`;
     const host = svg.querySelector('.hfocus') || svg;
     host.appendChild(g);
     // when the heard chord is also the chosen one, let the green mark speak alone
@@ -4312,7 +4312,7 @@
     if (SL.live) slStop();
     if (TU.live) tuStop();
     if (IREC.on) irStop(false);
-    lsSay('Asking to use the microphone…');
+    lsSay('Asking to use the microphone\u2026');
     try {
       const stream = await micStream();
       const c = micTake();
@@ -4337,7 +4337,7 @@
   }
   function lsBlocked(e) {
     LS.live = false;
-    lsSay(micMsg(e, 'Meanwhile, “Upload a clip” works: on a phone or tablet it can also take a video, and its sound is used.'));
+    lsSay(micMsg(e, 'Meanwhile, \u201cUpload a clip\u201d works: on a phone or tablet it can also take a video, and its sound is used.'));
     renderListen();
   }
   function lsStop() {
@@ -4437,11 +4437,11 @@
     if (!c || !file) return;
     if (LS.live) lsStop();
     lsStopClip();
-    lsSay('Reading the recording…');
+    lsSay('Reading the recording\u2026');
     try {
       const raw = file.arrayBuffer ? await file.arrayBuffer() : await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsArrayBuffer(file); });
       const ab = await new Promise((res, rej) => { const p = c.decodeAudioData(raw, res, rej); if (p && p.then) p.then(res, rej); });
-      lsSay('Listening for chords…');
+      lsSay('Listening for chords\u2026');
       await new Promise((r) => setTimeout(r, 30));
       const sr = ab.sampleRate, len = Math.min(ab.length, Math.floor(sr * LS_MAX_SEC));
       const x = new Float32Array(len);
@@ -4507,7 +4507,7 @@
   // show a heard chord in the Key explorer (in this key, or in its own key when it does not belong here)
   function lsToCircle(ch) {
     if (!ch) return;
-    if (!ch.inKey) setHome(ch.root, /^m|°/.test(ch.sym) && ch.sym !== 'maj7' ? 'minor' : 'major');
+    if (!ch.inKey) setHome(ch.root, /^m|\u00b0/.test(ch.sym) && ch.sym !== 'maj7' ? 'minor' : 'major');
     const fresh = lsChord({ root: ch.root, sym: ch.sym });
     if (fresh && fresh.inKey) { S.cx = { name: fresh.name, roman: fresh.roman, tones: fresh.tones }; S.chord = 'none'; render(); }
     if (LAYOUT === 'one' || TAB !== 'keys') setTab('keys');
@@ -4553,7 +4553,7 @@
     if (GTR.on) gtrStop(false);
     if (TU.live) tuStop();
     if (IREC.on) irStop(false);
-    slSay('Asking to use the microphone…');
+    slSay('Asking to use the microphone\u2026');
     try {
       const stream = await micStream();
       const c = micTake();
@@ -4882,7 +4882,7 @@
     const c = audio();
     if (!c || !file) return;
     if (SL.live) slStop();
-    slSay('Reading the recording…');
+    slSay('Reading the recording\u2026');
     try {
       const raw = file.arrayBuffer ? await file.arrayBuffer() : await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsArrayBuffer(file); });
       const ab = await new Promise((res, rej) => { const p = c.decodeAudioData(raw, res, rej); if (p && p.then) p.then(res, rej); });
@@ -4908,14 +4908,14 @@
     $('slLive').innerHTML = (SL.live ? ICON.stopf : ICON.mic) + (SL.live ? ' Stop listening' : ' Listen live');
     $('slLive').setAttribute('aria-pressed', String(SL.live));
     const mx = Math.max.apply(null, SL.w) || 1;
-    const nowNote = SL.cur >= 0 ? names[SL.cur % 12] + (Math.floor(SL.cur / 12) - 1) : (SL.live ? '…' : '');
-    $('slNow').innerHTML = SL.cur >= 0 ? `<b>${esc(names[SL.cur % 12])}</b><small>${esc(nowNote)}${SL.curF ? ' · ' + Math.round(SL.curF) + ' Hz' : ''}</small>` : `<b>${SL.live ? 'Listening…' : 'Ready'}</b><small>${SL.live ? 'play a note' : SL.seq.length ? SL.seq.length + ' notes heard' : 'press Listen live and play'}</small>`;
+    const nowNote = SL.cur >= 0 ? names[SL.cur % 12] + (Math.floor(SL.cur / 12) - 1) : (SL.live ? '\u2026' : '');
+    $('slNow').innerHTML = SL.cur >= 0 ? `<b>${esc(names[SL.cur % 12])}</b><small>${esc(nowNote)}${SL.curF ? ' \u00b7 ' + Math.round(SL.curF) + ' Hz' : ''}</small>` : `<b>${SL.live ? 'Listening\u2026' : 'Ready'}</b><small>${SL.live ? 'play a note' : SL.seq.length ? SL.seq.length + ' notes heard' : 'press Listen live and play'}</small>`;
     $('slNotes').innerHTML = names.map((n, pc) => { const v = SL.w[pc] / mx; const on = v > 0.08; return `<span class="slnote${on ? ' on' : ''}${pc === (SL.cur % 12) && SL.cur >= 0 ? ' now' : ''}"><i style="height:${Math.round(on ? 20 + v * 80 : 6)}%"></i><em>${esc(n)}</em></span>`; }).join('');
     $('slTrail').textContent = SL.seq.length ? 'Played: ' + SL.seq.slice(-24).map((m) => names[m % 12]).join(' ') : '';
     const res = SL.res.slice(0, 5);
     $('slResults').innerHTML = res.length
       ? `<h4>Scales that fit</h4>` + res.map((r, i) => {
-        const fits = r.extra.length ? 'misses ' + r.extra.map((p) => names[p]).join(', ') : r.missing.length ? 'fits every note you played · not played yet: ' + r.missing.map((p) => names[p]).join(', ') : 'fits every note, and you played all of them';
+        const fits = r.extra.length ? 'misses ' + r.extra.map((p) => names[p]).join(', ') : r.missing.length ? 'fits every note you played \u00b7 not played yet: ' + r.missing.map((p) => names[p]).join(', ') : 'fits every note, and you played all of them';
         return `<div class="slres${i === 0 ? ' best' : ''}"><div><b>${esc(names[r.root] + ' ' + r.name)} <button type="button" class="info" data-info="scale:${r.id}" aria-label="About the ${esc(r.name)} scale">i</button></b><small>${esc(fits)}</small></div><button type="button" class="tapbtn" data-sl-show="${r.id}:${r.root}">Show the scale</button><button type="button" class="tapbtn" data-sl-mine="${r.id}:${r.root}"${TR.notes.length ? '' : ' disabled'} title="Open the Fretboard on the pattern where you played, with your notes ringed">Show my pattern</button><button type="button" class="tapbtn" data-sl-hear="${r.id}:${r.root}">Hear it</button></div>`;
       }).join('') + `<p class="hint">The first one is the best guess. The home note matters: the same notes make C major and A minor, so play the note you hear as "home" first and last.</p>`
       : `<p class="hint">Play a scale or a melody, one note at a time. The notes light up here and the scales that fit appear.</p>`;
@@ -5095,8 +5095,8 @@
     const outs = cmp ? Array.from(new Set(TR.notes.map((n) => n.midi % 12).filter((pc) => !inScale(pc)))) : [];
     const missing = cmp ? scalePcs.filter((n) => !TR.notes.some((x) => x.midi % 12 === n.pc)).map((n) => n.name) : [];
     $('traceSum').innerHTML = TR.notes.length
-      ? `<b>${TR.notes.length}</b> notes · <b>${places.length}</b> places on the neck · frets ${Math.min.apply(null, frets)}–${Math.max.apply(null, frets)}`
-        + (cmp ? ` · compared with <b>${esc(names[cmp.root] + ' ' + cmp.name)}</b>: ` + (outs.length ? `<span class="trout">${outs.map((pc) => names[pc]).join(', ')} ${outs.length > 1 ? 'are' : 'is'} not in it</span>` : 'every note you played is in it') + (missing.length ? ` · not played yet: ${esc(missing.join(' '))}` : ' · you played every note of it') : '')
+      ? `<b>${TR.notes.length}</b> notes \u00b7 <b>${places.length}</b> places on the neck \u00b7 frets ${Math.min.apply(null, frets)}\u2013${Math.max.apply(null, frets)}`
+        + (cmp ? ` \u00b7 compared with <b>${esc(names[cmp.root] + ' ' + cmp.name)}</b>: ` + (outs.length ? `<span class="trout">${outs.map((pc) => names[pc]).join(', ')} ${outs.length > 1 ? 'are' : 'is'} not in it</span>` : 'every note you played is in it') + (missing.length ? ` \u00b7 not played yet: ${esc(missing.join(' '))}` : ' \u00b7 you played every note of it') : '')
       : 'Nothing yet. Press <b>Listen live</b> above and play a scale or a melody, one note at a time. Each note lands on the neck where you most likely played it.';
     const sel = $('traceCmp');
     if (sel) {
@@ -5156,7 +5156,7 @@
     const names = S.flats ? FLAT_NAMES : SHARP_NAMES;
     seq.forEach((n, k) => {
       pluck(n.midi, k * st, Math.max(0.5, st * 2.5));
-      light(k * st * 1000, st * 900, (el) => (attr(el, 'data-s') === n.s && attr(el, 'data-f') === n.f ? 'lit' : ''), names[n.midi % 12], (n.f ? 'fret ' + n.f : 'open') + ' · ' + ['low E', 'A', 'D', 'G', 'B', 'high E'][n.s] + ' string');
+      light(k * st * 1000, st * 900, (el) => (attr(el, 'data-s') === n.s && attr(el, 'data-f') === n.f ? 'lit' : ''), names[n.midi % 12], (n.f ? 'fret ' + n.f : 'open') + ' \u00b7 ' + ['low E', 'A', 'D', 'G', 'B', 'high E'][n.s] + ' string');
     });
     busy = true;
     syncTransport();
@@ -5280,7 +5280,7 @@
     if (GTR.on) gtrStop(false);
     if (IREC.on) irStop(false);
     if (PL.on) stopProg();
-    tuSay('Asking to use the microphone…');
+    tuSay('Asking to use the microphone\u2026');
     try {
       const stream = await micStream();
       const c = micTake();
@@ -5372,7 +5372,7 @@
       g += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" style="stroke:var(--muted);stroke-width:${c === 0 ? 3 : 1.5}"/>`;
     }
     const [lx, ly] = pt(-60, R + 20), [rx, ry] = pt(60, R + 20);
-    g += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" style="fill:var(--muted);font:600 12px sans-serif">♭</text><text x="${rx}" y="${ry + 4}" text-anchor="middle" style="fill:var(--muted);font:600 12px sans-serif">♯</text>`;
+    g += `<text x="${lx}" y="${ly + 4}" text-anchor="middle" style="fill:var(--muted);font:600 12px sans-serif">\u266d</text><text x="${rx}" y="${ry + 4}" text-anchor="middle" style="fill:var(--muted);font:600 12px sans-serif">\u266f</text>`;
     g += `<g id="tuNeedle" style="transform-origin:${cx}px ${cy}px;transition:transform 0.12s ease-out"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - R + 6}" style="stroke:var(--fg);stroke-width:3.5;stroke-linecap:round"/></g>`;
     g += `<circle cx="${cx}" cy="${cy}" r="8" style="fill:var(--fg)"/>`;
     return `<svg id="tuGauge" viewBox="0 10 300 150" role="img" aria-label="Tuning needle">${g}</svg>`;
@@ -5385,14 +5385,14 @@
     nd.style.transform = `rotate(${(shown * 1.2).toFixed(1)}deg)`;
     const ok = r && Math.abs(c) <= 4;
     if (body && body.classList) { body.classList.toggle('intune', !!ok); body.classList.toggle('heard', !!r); }
-    if (!r) { big.textContent = TU.live ? '…' : '–'; sub.textContent = TU.live ? 'Play one string' : 'Press Start tuner'; return; }
+    if (!r) { big.textContent = TU.live ? '\u2026' : '\u2013'; sub.textContent = TU.live ? 'Play one string' : 'Press Start tuner'; return; }
     const t = noteName(r.target);
     big.textContent = t.replace(/-?\d+$/, '');
     const off = Math.round(c);
     const way = off < 0 ? 'too low: tighten (tune up)' : 'too high: loosen (tune down)';
-    sub.textContent = ok ? 'In tune ✓ ' + r.f.toFixed(1) + ' Hz'
+    sub.textContent = ok ? 'In tune \u2713 ' + r.f.toFixed(1) + ' Hz'
       : Math.abs(off) > 50 ? 'Heard ' + noteName(r.near) + ', ' + Math.abs(Math.round(off / 100 * 10) / 10) + ' frets ' + (off < 0 ? 'low: tighten a lot' : 'high: loosen a lot')
-      : Math.abs(off) + ' cents ' + way + ' · ' + r.f.toFixed(1) + ' Hz';
+      : Math.abs(off) + ' cents ' + way + ' \u00b7 ' + r.f.toFixed(1) + ' Hz';
     qsa(document, '[data-tus]').forEach((b) => b.classList.toggle('on', +b.getAttribute('data-tus') === r.string));
   }
   function renderTunerStrings() {
@@ -5400,7 +5400,7 @@
     if (!box) return;
     const tn = tuTuning();
     box.innerHTML = `<button type="button" class="tus auto" data-tulock="-1" aria-pressed="${TU.lock < 0}">Auto</button>`
-      + tn.notes.map((m, i) => `<button type="button" class="tus${TU.read && TU.read.string === i ? ' on' : ''}${TU.done[i] ? ' done' : ''}" data-tus="${i}" aria-pressed="${TU.lock === i}" title="String ${6 - i}: ${noteName(m)}"><b>${esc(noteName(m).replace(/-?\d+$/, ''))}</b><small>${6 - i}${TU.done[i] ? ' ✓' : ''}</small></button>`).join('');
+      + tn.notes.map((m, i) => `<button type="button" class="tus${TU.read && TU.read.string === i ? ' on' : ''}${TU.done[i] ? ' done' : ''}" data-tus="${i}" aria-pressed="${TU.lock === i}" title="String ${6 - i}: ${noteName(m)}"><b>${esc(noteName(m).replace(/-?\d+$/, ''))}</b><small>${6 - i}${TU.done[i] ? ' \u2713' : ''}</small></button>`).join('');
   }
   function renderTuner() {
     const btn = $('tuLive');
@@ -5442,7 +5442,7 @@
     if (!TU.ding && !force) return;
     const c = audio();
     if (!c) return;
-    const notes = all ? [[1318.5, 0], [1568, 0.11], [2093, 0.22], [2637, 0.36]] : [[1318.5, 0], [1760, 0.13]];   // E6 → A6; all six strings: E6 G6 C7 E7
+    const notes = all ? [[1318.5, 0], [1568, 0.11], [2093, 0.22], [2637, 0.36]] : [[1318.5, 0], [1760, 0.13]];   // E6 \u2192 A6; all six strings: E6 G6 C7 E7
     selfSoundUntil = Math.max(selfSoundUntil, Date.now() + (all ? 1400 : 900));   // the tuner does not tune to its own ding
     const out = busNode(c);
     const at = c.currentTime + (c.state === 'running' ? 0.01 : 0.06);
@@ -5463,7 +5463,7 @@
       return true;
     }
     if (t.closest('#tuReset')) { TU.done = {}; renderTunerStrings(); return true; }
-    if (t.closest('#tuDingTest')) { tuChime(false, true); setTimeout(() => tuChime(true, true), 1100); tuSay(TU.ding ? 'This is the ding for one string, then the one for all six. You hear it when a string stays in tune for a moment.' : 'This is the ding. Tick “Ding when a string is in tune” to hear it while tuning.'); return true; }
+    if (t.closest('#tuDingTest')) { tuChime(false, true); setTimeout(() => tuChime(true, true), 1100); tuSay(TU.ding ? 'This is the ding for one string, then the one for all six. You hear it when a string stays in tune for a moment.' : 'This is the ding. Tick \u201cDing when a string is in tune\u201d to hear it while tuning.'); return true; }
     return false;
   }
 
@@ -5473,7 +5473,7 @@
   const imScaleEntry = (name) => { const p = IM_SCALES.find((x) => x[0] === name) || IM_SCALES[0]; return byName(p[1], p[0]) || ENTRIES[0]; };
   const IM = { reps: 1, key: 9, scale: 'Minor pentatonic', backing: 'blues', seventh: true, style: 'strum', grid: 2, len: 2, tool: 'draw', snap: true, chromatic: false, loop: true, limit: null, lesson: null, name: '', sel: -1, labels: 'note', map: {}, myBlock: [], mapBlock: 'all', mapDir: 'up', mapAll: false, mapLabels: 'note', mapView: 'close' };
   try { if (localStorage.getItem('fretboard-mapview') === 'whole') IM.mapView = 'whole'; } catch (e) {}
-  /* ----- Studio tracks: a melody, a bass line, chords… each on its own tab, all playing together over the backing ----- */
+  /* ----- Studio tracks: a melody, a bass line, chords\u2026 each on its own tab, all playing together over the backing ----- */
   const IM_KINDS = {
     melody: { name: 'Melody', lo: 52, hi: 79, hint: 'a lead line, a riff or a sung line' },
     bass: { name: 'Bass', lo: 28, hi: 55, hint: 'the low part: roots, fifths and walks' },
@@ -5536,14 +5536,14 @@
   } catch (e) {}
   const IM_FRESH = (() => { try { return !localStorage.getItem('fretboard-improv'); } catch (e) { return false; } })();
   const imSave = () => { try { localStorage.setItem('fretboard-improv', JSON.stringify({ key: IM.key, scale: IM.scale, backing: IM.backing, seventh: IM.seventh, style: IM.style, grid: IM.grid, bpm: IM.bpm, notes: IM.notes, name: IM.name, reps: IM.reps, map: IM.map || {}, tracks: imTracksOut(), cur: IM.cur, aiChords: IM.aiChords || null, aiMode: IM.aiMode || null })); } catch (e) {} };
-  // note names spelled for the Studio's key (A major: C♯, not D♭; F major: B♭, not A♯)
+  // note names spelled for the Studio's key (A major: C\u266f, not D\u266d; F major: B\u266d, not A\u266f)
   const IM_MINORISH = ['Minor pentatonic', 'Blues', 'Natural minor (Aeolian)', 'Dorian', 'Harmonic minor', 'Melodic minor', 'Phrygian'];
   const imNames = () => {
     const minor = IM.backing !== 'blues' && IM_MINORISH.includes(IM.scale);
     const flat = minor ? [0, 2, 3, 5, 7, 10].includes(IM.key) : [1, 3, 5, 6, 8, 10].includes(IM.key);
     return flat ? FLAT_NAMES : SHARP_NAMES;
   };
-  const IM_KEYNAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+  const IM_KEYNAMES = ['C', 'D\u266d', 'D', 'E\u266d', 'E', 'F', 'F\u266f', 'G', 'A\u266d', 'A', 'B\u266d', 'B'];
   const imNoteName = (m) => imNames()[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 
   // the 12-bar blues needs 7th chords; the other backings come from the common progressions, in the key you pick
@@ -6189,10 +6189,10 @@
       : `<div class="imtrk-add"><span>${IM_TRACK_MAX} tracks is the most.</span></div>`;
     const others = IM.tracks.filter((t, i) => i !== IM.cur && !t.mute && t.notes.length).length;
     box.innerHTML = `<div class="imtrk-top"><div class="imtrk-bar" role="tablist" aria-label="Studio tracks">${tabs}</div>${add}</div>`
-      + `<div class="imtrk-opts k-${tr.kind}"><span class="imtrk-now">${IM_TRK_ICON[tr.kind]}Editing <b>${esc(tr.name)}</b> · ${esc(IM_KINDS[tr.kind].hint)}${others ? ' · faint notes are your other tracks' : ''}</span>`
+      + `<div class="imtrk-opts k-${tr.kind}"><span class="imtrk-now">${IM_TRK_ICON[tr.kind]}Editing <b>${esc(tr.name)}</b> \u00b7 ${esc(IM_KINDS[tr.kind].hint)}${others ? ' \u00b7 faint notes are your other tracks' : ''}</span>`
       + `<label class="field imtrk-name"><span>Track name</span><input type="text" id="imTrkName" maxlength="24" value="${esc(tr.name).replace(/"/g, '&quot;')}" autocomplete="off"></label>`
       + `<label class="field imtrk-vol"><span>Volume</span><input type="range" id="imTrkVol" min="0" max="150" step="5" value="${Math.round((tr.vol === undefined ? 1 : tr.vol) * 100)}" aria-label="Volume of ${esc(tr.name)}"></label>`
-      + (IM.tracks.length > 1 ? `<button type="button" class="tapbtn lssmall${IM.trkDel ? ' danger' : ''}" data-imtrkdel>${IM.trkDel ? 'Delete “' + esc(tr.name) + '”? Tap again' : 'Delete track'}</button>` : '')
+      + (IM.tracks.length > 1 ? `<button type="button" class="tapbtn lssmall${IM.trkDel ? ' danger' : ''}" data-imtrkdel>${IM.trkDel ? 'Delete \u201c' + esc(tr.name) + '\u201d? Tap again' : 'Delete track'}</button>` : '')
       + `</div>`;
   }
   function imTrackClick(t) {
@@ -6225,7 +6225,7 @@
       const gone = IM.tracks.splice(IM.cur, 1)[0];
       IM.cur = Math.max(0, IM.cur - 1); IM.trkDel = false; IM.selIds = new Set();
       imSave(); renderImprov(); imRetime();
-      say('Deleted the track “' + gone.name + '”.');
+      say('Deleted the track \u201c' + gone.name + '\u201d.');
       return true;
     }
     return false;
@@ -6304,7 +6304,7 @@
     const base = AI_KEYS[aiMode()];
     const K = { chords: base.chords.slice(), next: Object.assign({}, base.next), role: Object.assign({}, base.role) };
     if (aiMode() === 'major' && o && (o.style === 'rock' || o.style === 'blues')) {
-      K.chords.push(['♭VII', 10, '', '7']); K.next['♭VII'] = ['IV', 'I']; K.next.I = ['♭VII'].concat(K.next.I); K.next.IV = K.next.IV.concat(['♭VII']); K.role['♭VII'] = 'borrowed from the minor key, the rock sound';
+      K.chords.push(['\u266dVII', 10, '', '7']); K.next['\u266dVII'] = ['IV', 'I']; K.next.I = ['\u266dVII'].concat(K.next.I); K.next.IV = K.next.IV.concat(['\u266dVII']); K.role['\u266dVII'] = 'borrowed from the minor key, the rock sound';
     }
     if (aiMode() === 'major' && o && o.mood < 0) {
       K.chords.push(['iv', 5, 'm', 'm7']); K.next.iv = ['I', 'V']; K.next.IV = ['iv'].concat(K.next.IV); K.role.iv = 'the borrowed minor iv, a bittersweet sigh';
@@ -6317,7 +6317,7 @@
     if (!c) return null;
     const name = imNames()[(IM.key + c[1]) % 12] + (seventh ? c[3] : c[2]);
     let hit = null;
-    try { hit = chordSearch(name.replace(/♯/g, '#').replace(/♭/g, 'b'))[0]; } catch (e) { hit = null; }
+    try { hit = chordSearch(name.replace(/\u266f/g, '#').replace(/\u266d/g, 'b'))[0]; } catch (e) { hit = null; }
     if (!hit) return null;
     let sh = null;
     try { sh = chordShapes(hit.tones, 4).best; } catch (e) {}
@@ -6327,10 +6327,10 @@
   function aiNamed(name) {
     if (!name) return null;
     let hit = null;
-    try { hit = chordSearch(name.replace(/♯/g, '#').replace(/♭/g, 'b'))[0]; } catch (e) { hit = null; }
+    try { hit = chordSearch(name.replace(/\u266f/g, '#').replace(/\u266d/g, 'b'))[0]; } catch (e) { hit = null; }
     if (!hit) return null;
     const K = AI_KEYS[aiMode()];
-    const deg = K.chords.find((c) => (IM.key + c[1]) % 12 === hit.root && (c[2] === 'm') === /^m(?!aj)/.test(name.replace(/^[A-G][#b♯♭]?/, '')));
+    const deg = K.chords.find((c) => (IM.key + c[1]) % 12 === hit.root && (c[2] === 'm') === /^m(?!aj)/.test(name.replace(/^[A-G][#b\u266f\u266d]?/, '')));
     return { roman: deg ? deg[0] : null, chord: hit };
   }
   // a walk through the key from the start chord to the end chord, in n bars, taking the common moves
@@ -6353,7 +6353,7 @@
       let opts = K.next[prev].filter((x) => dist[x] <= left && x !== prev);
       if (!opts.length) opts = nodes.filter((x) => dist[x] <= left && x !== prev);
       if (!opts.length) opts = [e];
-      // the phrase model: before a tonic ending, the bar before is the dominant (V → I) when it can be
+      // the phrase model: before a tonic ending, the bar before is the dominant (V \u2192 I) when it can be
       if (i === n - 2 && e === tonic && opts.includes(dom) && !end) opts = [dom];
       else if (i === n - 2 && e === tonic && opts.includes(dom) && rnd() < 0.7) opts = [dom].concat(opts.filter((x) => x !== dom));
       // no ping-pong (C D C D) and no landing early on the last chord
@@ -6371,10 +6371,10 @@
   }
   function aiChordOpts(cur) {
     const K = AI_KEYS[aiMode()];
-    return `<option value="auto"${cur === 'auto' ? ' selected' : ''}>Let it choose</option>` + K.chords.map((c) => `<option value="${c[0]}"${cur === c[0] ? ' selected' : ''}>${c[0]} · ${esc(imNames()[(IM.key + c[1]) % 12] + c[2])}</option>`).join('');
+    return `<option value="auto"${cur === 'auto' ? ' selected' : ''}>Let it choose</option>` + K.chords.map((c) => `<option value="${c[0]}"${cur === c[0] ? ' selected' : ''}>${c[0]} \u00b7 ${esc(imNames()[(IM.key + c[1]) % 12] + c[2])}</option>`).join('');
   }
   // chord and key words keep their capitals: "start on Am", "end with C", "from Am to G", "in E minor"
-  const AI_CH = '([A-G](?:#|b|♯|♭)?(?:maj7|m7|m|7|dim|sus2|sus4)?)(?![a-z])';
+  const AI_CH = '([A-G](?:#|b|\u266f|\u266d)?(?:maj7|m7|m|7|dim|sus2|sus4)?)(?![a-z])';
   function aiChordWords(text) {
     const t = String(text || ''), lo = t.toLowerCase(), w = { start: null, end: null, own: false, key: null, minor: null };
     let m = new RegExp('(?:start|starts|starting|begin|begins|beginning|open|opens)\\s+(?:on|with|at|from)?\\s*' + AI_CH, 'i').exec(t);
@@ -6383,7 +6383,7 @@
     if (m && /^[A-G]/.test(m[1])) w.end = m[1];
     m = new RegExp('from\\s+' + AI_CH + '\\s+to\\s+' + AI_CH).exec(t);
     if (m) { w.start = w.start || m[1]; w.end = w.end || m[2]; }
-    m = /(?<!(?:end|ends|ending|land|lands|resolve|resolves|finish|finishes)\s)\bin\s+([A-G](?:#|b|♯|♭)?)(?:\s+(major|minor|maj|min)|m\b)?/.exec(t);
+    m = /(?<!(?:end|ends|ending|land|lands|resolve|resolves|finish|finishes)\s)\bin\s+([A-G](?:#|b|\u266f|\u266d)?)(?:\s+(major|minor|maj|min)|m\b)?/.exec(t);
     if (m) { w.key = m[1]; w.minor = m[2] ? /^min/.test(m[2]) : /m\b/.test(m[0].slice(3 + m[1].length)) ? true : null; }
     if (/own (chords|progression)|new (chords|progression)|make (a|the|its own|your own) (chord )?progression|chord progression|different chords|not (a )?loop/.test(lo)) w.own = true;
     if (w.start || w.end) w.own = true;
@@ -6405,7 +6405,7 @@
     if (has('ends high', 'end high', 'rising', 'climb', 'goes up', 'ascend', 'upward')) { o.contour = 1; o.heard.push('rising'); }
     else if (has('falling', 'descend', 'ends low', 'end low', 'goes down', 'downward', 'settle')) { o.contour = -1; o.heard.push('falling'); }
     if (has('build', 'peak', 'climax', 'story', 'whole solo', 'whole melody', 'grow')) { o.peak = true; o.heard.push('builds to a peak'); }
-    const styles = [['lukthung', ['luk thung', 'lukthung', 'luk-thung', 'ลูกทุ่ง', 'thai country', 'thai folk']], ['morlam', ['mor lam', 'molam', 'mo lam', 'morlam', 'หมอลำ', 'isan', 'isaan', 'อีสาน', 'khaen', 'khene', 'แคน']], ['neosoul', ['neo soul', 'neo-soul', 'neosoul', 'r&b', 'rnb', 'soulful', 'soul']], ['metal', ['metal', 'shred', 'heavy metal', 'djent']], ['latin', ['latin', 'bossa', 'samba', 'salsa', 'clave', 'flamenco']], ['jpop', ['j-pop', 'jpop', 'anime', 'city pop', 'royal road', 'k-pop', 'kpop']], ['blues', ['blues', 'bluesy']], ['jazz', ['jazz', 'jazzy', 'bebop', 'swing']], ['rock', ['rock', 'hard', 'grunge', 'punk']], ['country', ['country', 'folk', 'bluegrass', 'twang']], ['funk', ['funk', 'funky', 'groov', 'disco']], ['pop', ['pop', 'catchy', 'sing', 'vocal', 'thai pop', 'ballad']]];
+    const styles = [['lukthung', ['luk thung', 'lukthung', 'luk-thung', '\u0e25\u0e39\u0e01\u0e17\u0e38\u0e48\u0e07', 'thai country', 'thai folk']], ['morlam', ['mor lam', 'molam', 'mo lam', 'morlam', '\u0e2b\u0e21\u0e2d\u0e25\u0e33', 'isan', 'isaan', '\u0e2d\u0e35\u0e2a\u0e32\u0e19', 'khaen', 'khene', '\u0e41\u0e04\u0e19']], ['neosoul', ['neo soul', 'neo-soul', 'neosoul', 'r&b', 'rnb', 'soulful', 'soul']], ['metal', ['metal', 'shred', 'heavy metal', 'djent']], ['latin', ['latin', 'bossa', 'samba', 'salsa', 'clave', 'flamenco']], ['jpop', ['j-pop', 'jpop', 'anime', 'city pop', 'royal road', 'k-pop', 'kpop']], ['blues', ['blues', 'bluesy']], ['jazz', ['jazz', 'jazzy', 'bebop', 'swing']], ['rock', ['rock', 'hard', 'grunge', 'punk']], ['country', ['country', 'folk', 'bluegrass', 'twang']], ['funk', ['funk', 'funky', 'groov', 'disco']], ['pop', ['pop', 'catchy', 'sing', 'vocal', 'thai pop', 'ballad']]];
     const SNAME = { lukthung: 'luk thung', morlam: 'mor lam', neosoul: 'neo-soul', jpop: 'J-pop' };
     for (const [st, ws] of styles) if (has.apply(null, ws)) { o.style = st; o.heard.push(SNAME[st] || st); break; }
     if (has('call and response', 'call & response', 'question', 'answer', 'conversation')) { o.qa = true; o.heard.push('question and answer'); }
@@ -6431,7 +6431,7 @@
     busy: [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 1], [3, 1], [4, 2], [6, 1], [7, 1]], [[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 1], [7, 1]]],
     funk: [[[0, 1], [3, 1], [5, 1], [6, 1]], [[1, 1], [2, 1], [4, 1], [7, 1]], [[0, 1], [2, 1], [3, 1], [6, 2]]],
   };
-  const AI_DEG = { 0: 'root', 1: '♭9', 2: '9th', 3: 'minor 3rd', 4: '3rd', 5: '4th', 6: '♭5', 7: '5th', 8: '♯5', 9: '6th', 10: '7th', 11: 'major 7th' };
+  const AI_DEG = { 0: 'root', 1: '\u266d9', 2: '9th', 3: 'minor 3rd', 4: '3rd', 5: '4th', 6: '\u266d5', 7: '5th', 8: '\u266f5', 9: '6th', 10: '7th', 11: 'major 7th' };
   /* ----- the improviser, version 2: phrases built and checked the way music schools teach them -----
      Form: Open Music Theory's sentence (idea, idea again, continuation) and period (question ending on a half cadence,
      answer ending on a full cadence). Motifs: Berklee's two-to-four-note ideas, developed by repetition, sequence, inversion,
@@ -6448,7 +6448,7 @@
     repeat: 'the same motif again, so the listener remembers it',
     sequence: 'the same shape moved by a scale step',
     invert: 'the motif upside down: where it went up, it now goes down',
-    rhythm: 'the motif’s rhythm with new notes',
+    rhythm: 'the motif\u2019s rhythm with new notes',
     fragment: 'just the start of the motif, repeated: the phrase speeds toward its ending',
     augment: 'the motif in longer notes, calmer',
     diminish: 'the motif in shorter notes, more urgent',
@@ -6506,7 +6506,7 @@
     omtcs: ['Open Music Theory: chord-scale theory', 'https://viva.pressbooks.pub/openmusictheory/chapter/chord-scale-theory/'],
     country: ['Premier Guitar: country guitar scales', 'https://www.premierguitar.com/lessons/country/country-guitar-scales'],
     royal: ['Royal road progression (Wikipedia)', 'https://en.wikipedia.org/wiki/Royal_road_progression'],
-    jttou: ['nippon.com: the “Just the Two of Us” progression in J-pop', 'https://www.nippon.com/hk/japan-topics/g01096/'],
+    jttou: ['nippon.com: the \u201cJust the Two of Us\u201d progression in J-pop', 'https://www.nippon.com/hk/japan-topics/g01096/'],
     tresillo: ['Tresillo and clave (Wikipedia)', 'https://en.wikipedia.org/wiki/Tresillo_(rhythm)'],
     andalusian: ['Andalusian cadence (Wikipedia)', 'https://en.wikipedia.org/wiki/Andalusian_cadence'],
     phrygdom: ['Guitar World: the Phrygian dominant scale', 'https://www.guitarworld.com/lessons/building-metal-riffs-phrygian-dominant-scale'],
@@ -6521,13 +6521,13 @@
   const MAJ = [0, 2, 4, 5, 7, 9, 11], NMIN = [0, 2, 3, 5, 7, 8, 10];
   const AI_SCALE_NAME = {
     blues: () => 'blues scale', jazz: () => 'a scale for each chord (chord-scale theory)', neosoul: () => 'a scale for each chord, pentatonic and Dorian',
-    rock: (m) => (m === 'minor' ? 'minor pentatonic' : 'major pentatonic with the ♭3'), country: (m) => (m === 'minor' ? 'minor pentatonic with the 2nd' : 'major pentatonic with the ♭3'),
+    rock: (m) => (m === 'minor' ? 'minor pentatonic' : 'major pentatonic with the \u266d3'), country: (m) => (m === 'minor' ? 'minor pentatonic with the 2nd' : 'major pentatonic with the \u266d3'),
     funk: (m) => (m === 'minor' ? 'Dorian' : 'Mixolydian'), pop: (m) => (m === 'minor' ? 'natural minor' : 'major scale'), jpop: (m) => (m === 'minor' ? 'natural minor' : 'major scale'),
     latin: (m) => (m === 'minor' ? 'harmonic minor' : 'major scale'), metal: () => 'harmonic minor', lukthung: (m) => (m === 'minor' ? 'minor pentatonic' : 'major pentatonic'),
     morlam: (m, o) => (m === 'minor' || (o && o.mood < 0) ? 'lai yai (the minor pentatonic of the khaen)' : 'lai sutsanaen (a khaen pentatonic)'),
   };
   const at = (key, list) => list.map((i) => (key + i) % 12);
-  // the scale each chord suggests (chord-scale theory): Mixolydian on 7ths, Dorian on m7, Ionian or Lydian on maj7, Locrian on m7♭5
+  // the scale each chord suggests (chord-scale theory): Mixolydian on 7ths, Dorian on m7, Ionian or Lydian on maj7, Locrian on m7\u266d5
   function aiChordScale(b, key) {
     const r = b.tones[0].pc, pcs = b.tones.map((t) => (t.pc - r + 12) % 12);
     const has = (i) => pcs.includes(i);
@@ -6540,10 +6540,10 @@
     return at(key, MAJ);
   }
   const AI_STYLES = {
-    blues: { name: 'Blues', desc: 'the minor pentatonic with the blue ♭5, call and response, riffs that repeat over the chord changes', scale: (k) => at(k, [0, 3, 5, 6, 7, 10]), rh: (g) => [[[0, 1], [1, 2], [3, 1], [4, 4]], [[0, 2], [2, 1], [3, 1], [4, 4]], [[1, 1], [2, 1], [3, 1], [4, 4]], [[0, 3], [3, 1], [4, 2], [6, 2]]], guide: true, motif: 0.6, src: ['berklee', 'yamaha', 'blues12'] },
+    blues: { name: 'Blues', desc: 'the minor pentatonic with the blue \u266d5, call and response, riffs that repeat over the chord changes', scale: (k) => at(k, [0, 3, 5, 6, 7, 10]), rh: (g) => [[[0, 1], [1, 2], [3, 1], [4, 4]], [[0, 2], [2, 1], [3, 1], [4, 4]], [[1, 1], [2, 1], [3, 1], [4, 4]], [[0, 3], [3, 1], [4, 2], [6, 2]]], guide: true, motif: 0.6, src: ['berklee', 'yamaha', 'blues12'] },
     jazz: { name: 'Jazz', desc: 'a scale for every chord (chord-scale theory), bebop lines with chord tones on the beat, arpeggios, guide tones and enclosures', chordScale: true, rh: (g) => [[[1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1]], [[0, 2], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]]], arp: 0.45, guide: true, approach: true, src: ['bebop', 'anton', 'omtcs', 'mahidol'] },
     rock: { name: 'Rock', desc: 'pentatonic riffs, repeated notes and a high, loud peak', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 3, 5, 7, 10]) : at(k, [0, 2, 3, 4, 7, 9])), rh: (g) => [[[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 2]], [[0, 2], [2, 2], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 1], [3, 1], [4, 4]]], repeatOK: true, motif: 0.7, src: ['yamaha', 'omtmodal'] },
-    country: { name: 'Country', desc: 'the major pentatonic with the ♭3 sliding into the 3rd, chord tones on the downbeats, quick 8th-note runs', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 10]) : at(k, [0, 2, 3, 4, 7, 9])), rh: (g) => [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 2]], [[0, 2], [2, 1], [3, 1], [4, 4]]], slide3: true, src: ['country', 'yamaha'] },
+    country: { name: 'Country', desc: 'the major pentatonic with the \u266d3 sliding into the 3rd, chord tones on the downbeats, quick 8th-note runs', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 10]) : at(k, [0, 2, 3, 4, 7, 9])), rh: (g) => [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 2]], [[0, 2], [2, 1], [3, 1], [4, 4]]], slide3: true, src: ['country', 'yamaha'] },
     funk: { name: 'Funk', desc: 'Dorian or Mixolydian, short notes in syncopated 16ths, one riff repeated like a groove', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 9, 10]) : at(k, [0, 2, 4, 5, 7, 9, 10])), rh: (g) => (g === 4 ? [[[0, 0.5], [1.5, 0.5], [2, 1], [3.5, 0.5], [4, 0.5], [5.5, 0.5], [6, 1]], [[0.5, 0.5], [1, 0.5], [2.5, 0.5], [3, 1], [4.5, 0.5], [6, 0.5], [7, 0.5]]] : [[[0, 1], [3, 1], [5, 1], [6, 1]], [[1, 1], [2, 1], [4, 1], [7, 1]], [[0, 1], [2, 1], [3, 1], [6, 1]]]), short: true, repeatOK: true, motif: 0.8, src: ['omtmodal', 'yamaha'] },
     pop: { name: 'Pop', desc: 'a singable line: mostly steps, inside about an octave, with a hook that repeats and anticipations before the beat', scale: (k, mode) => at(k, mode === 'minor' ? NMIN : MAJ), rh: (g) => [[[0, 2], [2, 1], [3, 1], [4, 3], [7, 1]], [[0, 1], [1, 1], [2, 2], [4, 2], [6, 2]], [[0, 2], [2, 2], [4, 1], [5, 1], [6, 2]]], range: 14, motif: 0.7, src: ['omt4', 'hook', 'melsteps', 'tempsync'] },
     jpop: { name: 'J-pop', desc: 'a wide, busy melody over royal-road chords, with chromatic approach notes and endings that lean toward the minor vi', scale: (k, mode) => at(k, mode === 'minor' ? NMIN : MAJ), rh: (g) => [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 2], [6, 1], [7, 1]], [[0, 2], [2, 1], [3, 1], [4, 3], [7, 1]], [[0, 1], [1, 2], [3, 1], [4, 2], [6, 2]]], approach: true, leap6: true, src: ['royal', 'jttou'] },
@@ -6553,34 +6553,34 @@
     lukthung: { name: 'Luk thung', desc: 'a constrained major pentatonic line (1 2 3 5 6) with little turning ornaments at the phrase ends, like the khran in Thai singing', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 3, 5, 7, 10]) : at(k, [0, 2, 4, 7, 9])), rh: (g) => [[[0, 2], [2, 1], [3, 1], [4, 2], [6, 2]], [[0, 1], [1, 1], [2, 2], [4, 4]], [[0, 3], [3, 1], [4, 4]]], turns: true, motif: 0.5, src: ['thai'] },
     morlam: { name: 'Mor lam', desc: 'a khaen lai mode over one drone chord: lai yai (the minor pentatonic) or lai sutsanaen, in quick repeating cells', scale: (k, mode, o) => (mode === 'minor' || (o && o.mood < 0) ? at(k, [0, 3, 5, 7, 10]) : at(k, [0, 2, 5, 7, 9])), rh: (g) => (g === 4 ? [[[0, 0.5], [0.5, 0.5], [1, 1], [2, 0.5], [2.5, 0.5], [3, 1], [4, 0.5], [4.5, 0.5], [5, 1], [6, 2]]] : [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 2]]]), repeatOK: true, motif: 0.8, src: ['khaen', 'thai'] },
   };
-  // chords for each style's own progression (Roman numerals against the major scale; ♭ lowers)
+  // chords for each style's own progression (Roman numerals against the major scale; \u266d lowers)
   const AI_STYLE_PROGS = {
     pop: [['I', 'V', 'vi', 'IV'], ['vi', 'IV', 'I', 'V'], ['I', 'vi', 'IV', 'V'], ['IV', 'V', 'vi', 'I'], ['I', 'V', 'vi', 'iii', 'IV', 'I', 'IV', 'V']],
     jpop: [['IVmaj7', 'V7', 'iii7', 'vi7'], ['IVmaj7', 'V7', 'iii7', 'vi7', 'ii7', 'V7', 'Imaj7', 'Imaj7'], ['IVmaj7', 'III7', 'vi7', 'v7', 'I7'], ['vi', 'IV', 'V', 'I']],
-    rock: [['I', '♭VII', 'IV', 'I'], ['I', 'IV', 'V', 'IV'], ['i', '♭VI', '♭VII', 'i'], ['i', '♭VII', '♭VI', '♭VII']],
-    blues: [['I7', 'I7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'], ['I7', 'IV7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'], ['i7', 'i7', 'i7', 'i7', 'iv7', 'iv7', 'i7', 'i7', '♭VI7', 'V7', 'i7', 'i7']],
-    jazz: [['ii7', 'V7', 'Imaj7', 'Imaj7'], ['Imaj7', 'vi7', 'ii7', 'V7'], ['iii7', 'vi7', 'ii7', 'V7', 'Imaj7'], ['iiø', 'V7', 'i7', 'i7']],
+    rock: [['I', '\u266dVII', 'IV', 'I'], ['I', 'IV', 'V', 'IV'], ['i', '\u266dVI', '\u266dVII', 'i'], ['i', '\u266dVII', '\u266dVI', '\u266dVII']],
+    blues: [['I7', 'I7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'], ['I7', 'IV7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'], ['i7', 'i7', 'i7', 'i7', 'iv7', 'iv7', 'i7', 'i7', '\u266dVI7', 'V7', 'i7', 'i7']],
+    jazz: [['ii7', 'V7', 'Imaj7', 'Imaj7'], ['Imaj7', 'vi7', 'ii7', 'V7'], ['iii7', 'vi7', 'ii7', 'V7', 'Imaj7'], ['ii\u00f8', 'V7', 'i7', 'i7']],
     funk: [['i7', 'i7', 'IV7', 'i7'], ['i7', 'IV7', 'i7', 'IV7']],
-    latin: [['ii7', 'V7', 'Imaj7', 'Imaj7'], ['i', '♭VII', '♭VI', 'V'], ['iiø', 'V7', 'i', 'i']],
-    metal: [['i', '♭VI', '♭VII', 'i'], ['i', '♭II', 'i', '♭VII'], ['i', '♭VII', '♭VI', 'V']],
+    latin: [['ii7', 'V7', 'Imaj7', 'Imaj7'], ['i', '\u266dVII', '\u266dVI', 'V'], ['ii\u00f8', 'V7', 'i', 'i']],
+    metal: [['i', '\u266dVI', '\u266dVII', 'i'], ['i', '\u266dII', 'i', '\u266dVII'], ['i', '\u266dVII', '\u266dVI', 'V']],
     neosoul: [['ii7', 'iii7', 'IVmaj7', 'iii7'], ['IVmaj7', 'iii7', 'ii7', 'Imaj7']],
     morlam: [['i', 'i', 'i', 'i'], ['I', 'I', 'I', 'I']],
     country: [['I', 'IV', 'V', 'I'], ['I', 'IV', 'I', 'V'], ['I', 'I', 'IV', 'V']],
   };
-  const AI_ROLE2 = { I: 'home', i: 'home (minor)', ii: 'leads to V', iii: 'a soft step', IV: 'away from home', iv: 'minor and darker', V: 'tension that wants home', v: 'a soft, minor pull', vi: 'the relative minor', '♭VII': 'borrowed, the rock sound', '♭VI': 'borrowed from minor, wide', '♭II': 'the dark Phrygian ♭II', III: 'the V of vi, pulls into vi', 'iiø': 'the half-diminished ii of minor' };
-  // a chord from a Roman numeral in the Studio's key: "IVmaj7", "♭VII", "iiø", "III7"
+  const AI_ROLE2 = { I: 'home', i: 'home (minor)', ii: 'leads to V', iii: 'a soft step', IV: 'away from home', iv: 'minor and darker', V: 'tension that wants home', v: 'a soft, minor pull', vi: 'the relative minor', '\u266dVII': 'borrowed, the rock sound', '\u266dVI': 'borrowed from minor, wide', '\u266dII': 'the dark Phrygian \u266dII', III: 'the V of vi, pulls into vi', 'ii\u00f8': 'the half-diminished ii of minor' };
+  // a chord from a Roman numeral in the Studio's key: "IVmaj7", "\u266dVII", "ii\u00f8", "III7"
   function aiRoman(r) {
-    const m = /^(♭|b|♯|#)?(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(maj7|7|ø|°)?$/.exec(r);
+    const m = /^(\u266d|b|\u266f|#)?(VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(maj7|7|\u00f8|\u00b0)?$/.exec(r);
     if (!m) return null;
     const deg = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'].indexOf(m[2].toUpperCase());
-    const pc = (IM.key + MAJ[deg] + (m[1] === '♭' || m[1] === 'b' ? -1 : m[1] ? 1 : 0) + 12) % 12;
+    const pc = (IM.key + MAJ[deg] + (m[1] === '\u266d' || m[1] === 'b' ? -1 : m[1] ? 1 : 0) + 12) % 12;
     const upper = m[2] === m[2].toUpperCase(), suf = m[3] || '';
-    const q = upper ? suf : suf === 'ø' ? 'm7b5' : suf === '°' ? 'dim' : suf === '7' ? 'm7' : 'm';
-    // ♭ chords are spelled with flats (B♭, not A♯), ♯ chords with sharps
-    const names = m[1] === '♭' || m[1] === 'b' ? FLAT_NAMES : m[1] ? SHARP_NAMES : imNames();
-    const name = names[pc].replace('#', '♯').replace(/b$/, '♭') + q;
+    const q = upper ? suf : suf === '\u00f8' ? 'm7b5' : suf === '\u00b0' ? 'dim' : suf === '7' ? 'm7' : 'm';
+    // \u266d chords are spelled with flats (B\u266d, not A\u266f), \u266f chords with sharps
+    const names = m[1] === '\u266d' || m[1] === 'b' ? FLAT_NAMES : m[1] ? SHARP_NAMES : imNames();
+    const name = names[pc].replace('#', '\u266f').replace(/b$/, '\u266d') + q;
     let hit = null;
-    try { hit = chordSearch(name.replace(/♯/g, '#').replace(/♭/g, 'b'), m[1] === '♭' || m[1] === 'b')[0]; } catch (e) { hit = null; }
+    try { hit = chordSearch(name.replace(/\u266f/g, '#').replace(/\u266d/g, 'b'), m[1] === '\u266d' || m[1] === 'b')[0]; } catch (e) { hit = null; }
     if (!hit) return null;
     let sh = null;
     try { sh = chordShapes(hit.tones, 4).best; } catch (e) {}
@@ -6588,18 +6588,18 @@
   }
   /* ----- Part 4: improvising in each style; Part 5: famous progressions in real songs (all from the sources linked on each) ----- */
   const LT_STYLES = [
-    { id: 'blues', key: 9, grid: 2, bpm: 84, prompt: 'blues, call and response', t: 'Blues', b: '<p>The blues melody is built on the <b>minor pentatonic</b> plus the <b>blue note</b> (♭5), played over major or dominant 7th chords: the minor 3rd rubbing against the chord’s major 3rd is the blues sound, on purpose. Phrases talk to each other in <b>call and response</b>, and a short <b>riff</b> is often repeated as the chords change underneath it.</p>', listen: ['The ♭3 against the chord’s major 3rd', 'A riff that stays while the chords move', 'Space between the calls'] },
-    { id: 'jazz', key: 0, grid: 2, bpm: 132, prompt: 'jazz bebop line, 8 bars', t: 'Jazz (bebop)', b: '<p>Jazz improvisers play a <b>scale for every chord</b>: Dorian on m7, Mixolydian on 7 (with the bebop scale’s extra passing note, so chord tones land on the beat), Ionian or Lydian on maj7. Lines run in steady 8ths, often starting on the “&” of 1, aim at the <b>3rd and 7th</b> of each new chord (guide tones) and land on them with <b>enclosures</b>: a note above, a half step below, then the target. Mahidol’s jazz entrance asks for arpeggios of maj7, 7 and m7 chords in every key for exactly this reason.</p>', listen: ['Chord tones on the beats', 'Guide tones moving by a half step at each change', 'Enclosures before the target note'] },
-    { id: 'rock', key: 4, grid: 2, bpm: 112, prompt: 'rock riff that repeats, build to a peak', t: 'Rock', b: '<p>Rock melodies lean on <b>pentatonic</b> riffs (minor pentatonic in minor keys and blues-rock, often with the major 3rd mixed in over major chords), <b>repeated notes</b> and a clear <b>peak</b>, high and loud, near the end. Rock harmony borrows from the modes: ♭VII–IV–I (the double plagal) and i–♭VI–♭VII (Aeolian) instead of the classical V–I.</p>', listen: ['A riff repeated, then varied', 'Repeated notes for drive', 'The high peak near the end'] },
-    { id: 'country', key: 7, grid: 2, bpm: 120, prompt: 'country lick', t: 'Country', b: '<p>Country lead lines come from the <b>major pentatonic</b>, plus the <b>♭3–3 rub</b> borrowed from the blues (the ♭3 hammered on, slid or bent into the major 3rd as a lick), and they <b>target chord tones on the downbeats</b>, a habit that comes from bluegrass. Quick 8th-note runs, hammer-ons and pull-offs between two notes, and pedal-steel-style bends give the twang.</p>', listen: ['The ♭3 rubbing into the major 3rd', 'Chord tones on every downbeat', 'Quick, bright 8th-note runs'] },
-    { id: 'funk', key: 2, grid: 4, bpm: 100, prompt: 'funky groove', t: 'Funk', b: '<p>Funk is about the <b>16th-note groove</b>: short, choppy notes, lots of rests and syncopation (notes on the “e” and “a” of the beat). It often sits on one or two chords, the <b>Dorian shuttle</b> i–IV (CHIC’s “Dance, Dance, Dance”; Daft Punk’s “Get Lucky” puts the same Dorian IV in a four-chord loop), so the improviser uses <b>Dorian</b> over minor and Mixolydian over dominant chords, and repeats a riff like a drummer.</p>', listen: ['Short notes off the beat', 'The same riff again and again', 'Dorian’s bright 6th over the minor chord'] },
-    { id: 'pop', key: 0, grid: 2, bpm: 100, prompt: 'pop hook, catchy', t: 'Pop', b: '<p>A pop melody is made to be <b>sung</b>: mostly steps, inside about an octave, with a short <b>hook</b> that repeats so you remember it. Notes often arrive an 8th early (<b>anticipations</b>), and the chords are the famous four-chord loops: I–V–vi–IV, vi–IV–I–V, I–vi–IV–V (doo-wop) or IV–V–vi–I.</p>', listen: ['A hook that repeats', 'Mostly steps, easy to sing', 'Notes that arrive just before the beat'] },
-    { id: 'jpop', key: 0, grid: 2, bpm: 108, prompt: 'j-pop chorus', t: 'J-pop and anime', b: '<p>J-pop leans on the <b>royal road</b> (王道進行, IVmaj7–V7–iii7–vi): about 40% of Japan’s top 20 best-selling singles of all time use it (by 2023). Its cousin, the <b>“Just the Two of Us” progression</b> (丸サ進行, IVmaj7–III7–vi7–v7–I7), floats between major and minor. Melodies are busy and wide, with <b>chromatic approach notes</b>, and phrases often lean on the minor vi instead of going home.</p>', listen: ['The lift from IV to V, then the turn to minor', 'III7, the secondary dominant of vi (V7/vi), pulling into vi', 'Chromatic notes sliding into chord tones'] },
-    { id: 'latin', key: 9, grid: 4, bpm: 96, prompt: 'latin bossa', t: 'Latin', b: '<p>Latin music is built on rhythm cells: the <b>tresillo</b> (3+3+2) and the <b>son clave</b> (3-2), whose “three side” is the tresillo. Melodies <b>anticipate</b> the beat and ride those cells. Bossa nova and Latin jazz use ii–V–I with 7th chords; flamenco and Latin rock use the <b>Andalusian cadence</b> i–♭VII–♭VI–V (heard in “Hit the Road Jack”).</p>', listen: ['The 3+3+2 rhythm', 'Notes landing just before the beat', 'Harmonic minor’s pull from V to i'] },
-    { id: 'metal', key: 4, grid: 4, bpm: 140, prompt: 'metal shred', t: 'Metal', b: '<p>Metal melodies use the <b>natural and harmonic minor</b>. The 5th mode of harmonic minor, <b>Phrygian dominant</b> (♭2, major 3rd, ♭7), gives the dark, exotic sound over the V chord. Fast 16th-note runs, <b>pedal-note riffs</b> (coming back to one low note between the others) and progressions like i–♭VI–♭VII–i and i–♭II.</p>', listen: ['The augmented 2nd of harmonic minor', 'A pedal note between the run', 'Fast, even 16ths'] },
-    { id: 'neosoul', key: 2, grid: 4, bpm: 78, prompt: 'neo soul, slow', t: 'Neo-soul and R&B', b: '<p>Neo-soul improvisers use the <b>minor pentatonic</b> and its relative major interchangeably over the chords of one key, Dorian over m7 and m9 chords. Three-note motifs, triplet runs, vibrato, slides and the smooth descending IVmaj7–iii7–ii7–Imaj7 give the sound.</p>', listen: ['Short three-note motifs', 'Pentatonic lines over 7th chords', 'The smooth slide down IV–iii–ii–I'] },
-    { id: 'lukthung', key: 10, grid: 2, bpm: 92, prompt: 'luk thung melody', t: 'Luk thung (ลูกทุ่ง)', b: '<p>Research on Thai popular music finds that the <b>pentatonic scale</b> is what most makes a melody sound “Thai”. In one study, a modern pop performance of the classic “Lao Duang Duen” (Lydia Sarunrat’s) keeps to a constrained <b>B♭ major pentatonic</b>, and the chorus of “Tua Rai Tee Rak Ter” uses only a major pentatonic. The same research finds the pentatonic helps keep a song sounding Thai, but is not enough on its own: the singing style and the language matter too. Thai singers decorate notes with <b>khran</b> (a trill-like turn around a note) and the wordless <b>uan</b>; the phin, a lute from Isan (the northeast), is common in luk thung.</p><p>In Thai the tones of the words also shape the tune: a study of Thai pop in the Mahidol Music Journal finds that words with high and rising tones tend to sit high in the melody, and low-tone words lower.</p>', listen: ['Only five notes: 1 2 3 5 6', 'Little turns around the long notes', 'A singing, phrase-by-phrase shape'], extra: ['thai', 'thaitone'] },
-    { id: 'morlam', key: 9, grid: 4, bpm: 116, prompt: 'mor lam', t: 'Mor lam (หมอลำ) and the khaen', b: '<p>Mor lam is the music of Isan and Laos, built around the <b>khaen</b>, a mouth organ with a <b>drone</b>. The khaen plays in five pentatonic modes called <b>lai</b>, in two families: <b>thang yao</b> (lai yai: A C D E G; lai noi: D F G A C) and <b>thang san</b> (lai sutsanaen: G A C D E; lai po sai: C D F G A; lai soi: D E G A B). Each lai has its own drone note. Lai yai is the same set as A minor pentatonic.</p>', listen: ['One drone chord all the way through', 'Quick, repeating pentatonic cells', 'Lai yai: A C D E G'], extra: ['khaen'] },
+    { id: 'blues', key: 9, grid: 2, bpm: 84, prompt: 'blues, call and response', t: 'Blues', b: '<p>The blues melody is built on the <b>minor pentatonic</b> plus the <b>blue note</b> (\u266d5), played over major or dominant 7th chords: the minor 3rd rubbing against the chord\u2019s major 3rd is the blues sound, on purpose. Phrases talk to each other in <b>call and response</b>, and a short <b>riff</b> is often repeated as the chords change underneath it.</p>', listen: ['The \u266d3 against the chord\u2019s major 3rd', 'A riff that stays while the chords move', 'Space between the calls'] },
+    { id: 'jazz', key: 0, grid: 2, bpm: 132, prompt: 'jazz bebop line, 8 bars', t: 'Jazz (bebop)', b: '<p>Jazz improvisers play a <b>scale for every chord</b>: Dorian on m7, Mixolydian on 7 (with the bebop scale\u2019s extra passing note, so chord tones land on the beat), Ionian or Lydian on maj7. Lines run in steady 8ths, often starting on the \u201c&\u201d of 1, aim at the <b>3rd and 7th</b> of each new chord (guide tones) and land on them with <b>enclosures</b>: a note above, a half step below, then the target. Mahidol\u2019s jazz entrance asks for arpeggios of maj7, 7 and m7 chords in every key for exactly this reason.</p>', listen: ['Chord tones on the beats', 'Guide tones moving by a half step at each change', 'Enclosures before the target note'] },
+    { id: 'rock', key: 4, grid: 2, bpm: 112, prompt: 'rock riff that repeats, build to a peak', t: 'Rock', b: '<p>Rock melodies lean on <b>pentatonic</b> riffs (minor pentatonic in minor keys and blues-rock, often with the major 3rd mixed in over major chords), <b>repeated notes</b> and a clear <b>peak</b>, high and loud, near the end. Rock harmony borrows from the modes: \u266dVII\u2013IV\u2013I (the double plagal) and i\u2013\u266dVI\u2013\u266dVII (Aeolian) instead of the classical V\u2013I.</p>', listen: ['A riff repeated, then varied', 'Repeated notes for drive', 'The high peak near the end'] },
+    { id: 'country', key: 7, grid: 2, bpm: 120, prompt: 'country lick', t: 'Country', b: '<p>Country lead lines come from the <b>major pentatonic</b>, plus the <b>\u266d3\u20133 rub</b> borrowed from the blues (the \u266d3 hammered on, slid or bent into the major 3rd as a lick), and they <b>target chord tones on the downbeats</b>, a habit that comes from bluegrass. Quick 8th-note runs, hammer-ons and pull-offs between two notes, and pedal-steel-style bends give the twang.</p>', listen: ['The \u266d3 rubbing into the major 3rd', 'Chord tones on every downbeat', 'Quick, bright 8th-note runs'] },
+    { id: 'funk', key: 2, grid: 4, bpm: 100, prompt: 'funky groove', t: 'Funk', b: '<p>Funk is about the <b>16th-note groove</b>: short, choppy notes, lots of rests and syncopation (notes on the \u201ce\u201d and \u201ca\u201d of the beat). It often sits on one or two chords, the <b>Dorian shuttle</b> i\u2013IV (CHIC\u2019s \u201cDance, Dance, Dance\u201d; Daft Punk\u2019s \u201cGet Lucky\u201d puts the same Dorian IV in a four-chord loop), so the improviser uses <b>Dorian</b> over minor and Mixolydian over dominant chords, and repeats a riff like a drummer.</p>', listen: ['Short notes off the beat', 'The same riff again and again', 'Dorian\u2019s bright 6th over the minor chord'] },
+    { id: 'pop', key: 0, grid: 2, bpm: 100, prompt: 'pop hook, catchy', t: 'Pop', b: '<p>A pop melody is made to be <b>sung</b>: mostly steps, inside about an octave, with a short <b>hook</b> that repeats so you remember it. Notes often arrive an 8th early (<b>anticipations</b>), and the chords are the famous four-chord loops: I\u2013V\u2013vi\u2013IV, vi\u2013IV\u2013I\u2013V, I\u2013vi\u2013IV\u2013V (doo-wop) or IV\u2013V\u2013vi\u2013I.</p>', listen: ['A hook that repeats', 'Mostly steps, easy to sing', 'Notes that arrive just before the beat'] },
+    { id: 'jpop', key: 0, grid: 2, bpm: 108, prompt: 'j-pop chorus', t: 'J-pop and anime', b: '<p>J-pop leans on the <b>royal road</b> (\u738b\u9053\u9032\u884c, IVmaj7\u2013V7\u2013iii7\u2013vi): about 40% of Japan\u2019s top 20 best-selling singles of all time use it (by 2023). Its cousin, the <b>\u201cJust the Two of Us\u201d progression</b> (\u4e38\u30b5\u9032\u884c, IVmaj7\u2013III7\u2013vi7\u2013v7\u2013I7), floats between major and minor. Melodies are busy and wide, with <b>chromatic approach notes</b>, and phrases often lean on the minor vi instead of going home.</p>', listen: ['The lift from IV to V, then the turn to minor', 'III7, the secondary dominant of vi (V7/vi), pulling into vi', 'Chromatic notes sliding into chord tones'] },
+    { id: 'latin', key: 9, grid: 4, bpm: 96, prompt: 'latin bossa', t: 'Latin', b: '<p>Latin music is built on rhythm cells: the <b>tresillo</b> (3+3+2) and the <b>son clave</b> (3-2), whose \u201cthree side\u201d is the tresillo. Melodies <b>anticipate</b> the beat and ride those cells. Bossa nova and Latin jazz use ii\u2013V\u2013I with 7th chords; flamenco and Latin rock use the <b>Andalusian cadence</b> i\u2013\u266dVII\u2013\u266dVI\u2013V (heard in \u201cHit the Road Jack\u201d).</p>', listen: ['The 3+3+2 rhythm', 'Notes landing just before the beat', 'Harmonic minor\u2019s pull from V to i'] },
+    { id: 'metal', key: 4, grid: 4, bpm: 140, prompt: 'metal shred', t: 'Metal', b: '<p>Metal melodies use the <b>natural and harmonic minor</b>. The 5th mode of harmonic minor, <b>Phrygian dominant</b> (\u266d2, major 3rd, \u266d7), gives the dark, exotic sound over the V chord. Fast 16th-note runs, <b>pedal-note riffs</b> (coming back to one low note between the others) and progressions like i\u2013\u266dVI\u2013\u266dVII\u2013i and i\u2013\u266dII.</p>', listen: ['The augmented 2nd of harmonic minor', 'A pedal note between the run', 'Fast, even 16ths'] },
+    { id: 'neosoul', key: 2, grid: 4, bpm: 78, prompt: 'neo soul, slow', t: 'Neo-soul and R&B', b: '<p>Neo-soul improvisers use the <b>minor pentatonic</b> and its relative major interchangeably over the chords of one key, Dorian over m7 and m9 chords. Three-note motifs, triplet runs, vibrato, slides and the smooth descending IVmaj7\u2013iii7\u2013ii7\u2013Imaj7 give the sound.</p>', listen: ['Short three-note motifs', 'Pentatonic lines over 7th chords', 'The smooth slide down IV\u2013iii\u2013ii\u2013I'] },
+    { id: 'lukthung', key: 10, grid: 2, bpm: 92, prompt: 'luk thung melody', t: 'Luk thung (\u0e25\u0e39\u0e01\u0e17\u0e38\u0e48\u0e07)', b: '<p>Research on Thai popular music finds that the <b>pentatonic scale</b> is what most makes a melody sound \u201cThai\u201d. In one study, a modern pop performance of the classic \u201cLao Duang Duen\u201d (Lydia Sarunrat\u2019s) keeps to a constrained <b>B\u266d major pentatonic</b>, and the chorus of \u201cTua Rai Tee Rak Ter\u201d uses only a major pentatonic. The same research finds the pentatonic helps keep a song sounding Thai, but is not enough on its own: the singing style and the language matter too. Thai singers decorate notes with <b>khran</b> (a trill-like turn around a note) and the wordless <b>uan</b>; the phin, a lute from Isan (the northeast), is common in luk thung.</p><p>In Thai the tones of the words also shape the tune: a study of Thai pop in the Mahidol Music Journal finds that words with high and rising tones tend to sit high in the melody, and low-tone words lower.</p>', listen: ['Only five notes: 1 2 3 5 6', 'Little turns around the long notes', 'A singing, phrase-by-phrase shape'], extra: ['thai', 'thaitone'] },
+    { id: 'morlam', key: 9, grid: 4, bpm: 116, prompt: 'mor lam', t: 'Mor lam (\u0e2b\u0e21\u0e2d\u0e25\u0e33) and the khaen', b: '<p>Mor lam is the music of Isan and Laos, built around the <b>khaen</b>, a mouth organ with a <b>drone</b>. The khaen plays in five pentatonic modes called <b>lai</b>, in two families: <b>thang yao</b> (lai yai: A C D E G; lai noi: D F G A C) and <b>thang san</b> (lai sutsanaen: G A C D E; lai po sai: C D F G A; lai soi: D E G A B). Each lai has its own drone note. Lai yai is the same set as A minor pentatonic.</p>', listen: ['One drone chord all the way through', 'Quick, repeating pentatonic cells', 'Lai yai: A C D E G'], extra: ['khaen'] },
   ];
   const AI_SRC_X = {
     thaitone: ['Leong & Khaowong: tone and melody in Thai pop (Mahidol Music Journal)', 'https://so04.tci-thaijo.org/index.php/mmj/article/view/284689'],
@@ -6622,40 +6622,40 @@
       IM.aiChords = romans.map(aiRoman).filter(Boolean);
       IM.backing = 'ai';
       const r = aiImprovise(L.prompt, 7 + L.key * 3 + L.prompt.length, { all: true });
-      if (r) spec = { bpm: L.bpm, grid: L.grid, chords: IM.aiChords.map((c) => Object.assign({}, c)), notes: r.notes.map((n) => ({ step: n.step, len: n.len, midi: n.midi, v: n.v })), bars: r.expl.map((e) => e.text), root: L.key, title: L.t + ': ' + IM.aiChords.map((c) => c.name).join(' – '), html: false };
+      if (r) spec = { bpm: L.bpm, grid: L.grid, chords: IM.aiChords.map((c) => Object.assign({}, c)), notes: r.notes.map((n) => ({ step: n.step, len: n.len, midi: n.midi, v: n.v })), bars: r.expl.map((e) => e.text), root: L.key, title: L.t + ': ' + IM.aiChords.map((c) => c.name).join(' \u2013 '), html: false };
     } catch (e) { spec = null; }
     Object.assign(IM, keep);
     return spec;
   }
   const LT_SONGS = [
-    { id: 's1', t: 'Doo-wop: I – vi – IV – V', key: 0, romans: ['I', 'vi', 'IV', 'V'], songs: '“Duke of Earl” (Gene Chandler, 1962) · “Total Eclipse of the Heart” (Bonnie Tyler, 1983) · “Hungry Heart” (Bruce Springsteen, with ii in place of IV) · “Viva la Vida” (Coldplay, rotated: IV–V–I–vi)', src: 'omt4', why: 'The 1950s ballad loop: home, the sad relative, away, tension, and round again.' },
-    { id: 's2', t: 'Singer/songwriter: vi – IV – I – V', key: 0, romans: ['vi', 'IV', 'I', 'V'], songs: '“Despacito” (Luis Fonsi and Daddy Yankee, 2017) · “What About Love” (Heart, 1982) · started on I it becomes I–V–vi–IV, the “four-chord song”', src: 'omt4', why: 'The same four chords as the pop anthem, started on the minor vi so it sounds moodier.' },
-    { id: 's3', t: 'Hopscotch: IV – V – vi – I', key: 0, romans: ['IV', 'V', 'vi', 'I'], songs: '“Dancing with a Stranger” (Sam Smith, 2019) · “No Brainer” (DJ Khaled) · a minor-key variation, ♭VI–V–i–♭III (V in place of ♭VII): “Love to Hate Me” (BLACKPINK, 2020)', src: 'omt4', why: 'Climbs IV–V–vi, then lands home: each chord one step up from the last.' },
-    { id: 's4', t: 'Pachelbel’s Canon: I – V – vi – iii – IV – I – IV – V', key: 0, romans: ['I', 'V', 'vi', 'iii', 'IV', 'I', 'IV', 'V'], songs: '“Basket Case” (Green Day, 1994) · “Don’t Look Back in Anger” (Oasis, 1996, with a change at the end) · “Memories” (Maroon 5, 2019) · “Streets of London” (Ralph McTell)', src: 'canon', why: 'Its bass walks down step by step under the chords.' },
-    { id: 's5', t: 'Royal road: IVmaj7 – V7 – iii7 – vi', key: 0, romans: ['IVmaj7', 'V7', 'iii7', 'vi'], songs: '“Yoru ni Kakeru” and “Tabun” (YOASOBI) · “Mirai e” (Kiroro) · “Sotsugyō Shashin” (Yumi Matsutoya) · “Together Forever” (Rick Astley) · “Leave the Door Open” (Silk Sonic)', src: 'royal', why: 'Lifts from IV to V, then turns to the minor chords instead of going home: bittersweet.' },
-    { id: 's6', t: '“Just the Two of Us”: IVmaj7 – III7 – vi7 – v7 I7', key: 8, romans: ['IVmaj7', 'III7', 'vi7', 'v7', 'I7'], songs: '“Just the Two of Us” (Grover Washington Jr. and Bill Withers; album 1980, single 1981, a US no. 2): D♭maj7 – C7 – Fm7 – E♭m7 – A♭7, in F minor. In J-pop it is called 丸サ進行, after Sheena Ringo’s “Marunouchi Sadistic”.', src: 'jttou', why: 'Floats between major and minor: C7 turns the mood minor, E♭m7 – A♭7 turns it back.' },
-    { id: 's7', t: 'Andalusian cadence: i – ♭VII – ♭VI – V', key: 9, romans: ['i', '♭VII', '♭VI', 'V'], songs: '“Hit the Road Jack” · “Runaway” (Del Shannon) · “Sultans of Swing” (Dire Straits) · “Smooth Criminal” (Michael Jackson, chorus) · “Walk, Don’t Run” (The Ventures)', src: 'andalusian', why: 'Steps down from the minor home to a dramatic major V, the flamenco sound.' },
-    { id: 's8', t: 'Aeolian shuttle: i – ♭VII – ♭VI – ♭VII', key: 9, romans: ['i', '♭VII', '♭VI', '♭VII'], songs: '“Somebody That I Used to Know” (Gotye, 2011, chorus) · its cadence ♭VI – ♭VII – I is the Super Mario level-end fanfare', src: 'omtmodal', why: 'Rocks inside the natural minor without ever using the major V.' },
-    { id: 's9', t: 'Dorian shuttle: i – IV', key: 2, romans: ['i7', 'IV7', 'i7', 'IV7'], songs: '“Dance, Dance, Dance” (CHIC, 1977) · “Get Lucky” (Daft Punk, 2013), whose loop Bm7 – D – F♯m7 – E puts the Dorian IV (E) at the end', src: 'omtmodal', why: 'A major IV under a minor home: the bright 6th of the Dorian mode.' },
-    { id: 's10', t: 'Mixolydian: ♭VII – I and ♭VII – IV – I', key: 7, romans: ['♭VII', 'I', '♭VII', 'IV'], songs: '“Tired of Waiting for You” (The Kinks, 1965) · ♭VII–IV–I is called the double plagal', src: 'omtmodal', why: 'The borrowed ♭VII replaces V: relaxed, classic-rock and anthem.' },
-    { id: 's11', t: '12-bar blues', key: 9, romans: ['I7', 'I7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'], songs: 'The form of countless blues and rock and roll songs. Quick change: IV in bar 2. Minor blues: i7 – iv7 – ♭VI7 – V7.', src: 'blues12', why: 'Three chords in twelve bars; the last bar (the turnaround) leads back to the start.' },
-    { id: 's12', t: 'Thai pop: IVmaj7 – Imaj7', key: 0, romans: ['IVmaj7', 'Imaj7', 'IVmaj7', 'Imaj7'], songs: 'Thai sakon (Western-style) pop uses Western harmony with 7th colours, including these “frozen” major 7th chords from soft rock; melodies often stay pentatonic for a Thai feel.', src: 'thai', why: 'Two soft major 7th chords rocking back and forth, with no V at all.' },
+    { id: 's1', t: 'Doo-wop: I \u2013 vi \u2013 IV \u2013 V', key: 0, romans: ['I', 'vi', 'IV', 'V'], songs: '\u201cDuke of Earl\u201d (Gene Chandler, 1962) \u00b7 \u201cTotal Eclipse of the Heart\u201d (Bonnie Tyler, 1983) \u00b7 \u201cHungry Heart\u201d (Bruce Springsteen, with ii in place of IV) \u00b7 \u201cViva la Vida\u201d (Coldplay, rotated: IV\u2013V\u2013I\u2013vi)', src: 'omt4', why: 'The 1950s ballad loop: home, the sad relative, away, tension, and round again.' },
+    { id: 's2', t: 'Singer/songwriter: vi \u2013 IV \u2013 I \u2013 V', key: 0, romans: ['vi', 'IV', 'I', 'V'], songs: '\u201cDespacito\u201d (Luis Fonsi and Daddy Yankee, 2017) \u00b7 \u201cWhat About Love\u201d (Heart, 1982) \u00b7 started on I it becomes I\u2013V\u2013vi\u2013IV, the \u201cfour-chord song\u201d', src: 'omt4', why: 'The same four chords as the pop anthem, started on the minor vi so it sounds moodier.' },
+    { id: 's3', t: 'Hopscotch: IV \u2013 V \u2013 vi \u2013 I', key: 0, romans: ['IV', 'V', 'vi', 'I'], songs: '\u201cDancing with a Stranger\u201d (Sam Smith, 2019) \u00b7 \u201cNo Brainer\u201d (DJ Khaled) \u00b7 a minor-key variation, \u266dVI\u2013V\u2013i\u2013\u266dIII (V in place of \u266dVII): \u201cLove to Hate Me\u201d (BLACKPINK, 2020)', src: 'omt4', why: 'Climbs IV\u2013V\u2013vi, then lands home: each chord one step up from the last.' },
+    { id: 's4', t: 'Pachelbel\u2019s Canon: I \u2013 V \u2013 vi \u2013 iii \u2013 IV \u2013 I \u2013 IV \u2013 V', key: 0, romans: ['I', 'V', 'vi', 'iii', 'IV', 'I', 'IV', 'V'], songs: '\u201cBasket Case\u201d (Green Day, 1994) \u00b7 \u201cDon\u2019t Look Back in Anger\u201d (Oasis, 1996, with a change at the end) \u00b7 \u201cMemories\u201d (Maroon 5, 2019) \u00b7 \u201cStreets of London\u201d (Ralph McTell)', src: 'canon', why: 'Its bass walks down step by step under the chords.' },
+    { id: 's5', t: 'Royal road: IVmaj7 \u2013 V7 \u2013 iii7 \u2013 vi', key: 0, romans: ['IVmaj7', 'V7', 'iii7', 'vi'], songs: '\u201cYoru ni Kakeru\u201d and \u201cTabun\u201d (YOASOBI) \u00b7 \u201cMirai e\u201d (Kiroro) \u00b7 \u201cSotsugy\u014d Shashin\u201d (Yumi Matsutoya) \u00b7 \u201cTogether Forever\u201d (Rick Astley) \u00b7 \u201cLeave the Door Open\u201d (Silk Sonic)', src: 'royal', why: 'Lifts from IV to V, then turns to the minor chords instead of going home: bittersweet.' },
+    { id: 's6', t: '\u201cJust the Two of Us\u201d: IVmaj7 \u2013 III7 \u2013 vi7 \u2013 v7 I7', key: 8, romans: ['IVmaj7', 'III7', 'vi7', 'v7', 'I7'], songs: '\u201cJust the Two of Us\u201d (Grover Washington Jr. and Bill Withers; album 1980, single 1981, a US no. 2): D\u266dmaj7 \u2013 C7 \u2013 Fm7 \u2013 E\u266dm7 \u2013 A\u266d7, in F minor. In J-pop it is called \u4e38\u30b5\u9032\u884c, after Sheena Ringo\u2019s \u201cMarunouchi Sadistic\u201d.', src: 'jttou', why: 'Floats between major and minor: C7 turns the mood minor, E\u266dm7 \u2013 A\u266d7 turns it back.' },
+    { id: 's7', t: 'Andalusian cadence: i \u2013 \u266dVII \u2013 \u266dVI \u2013 V', key: 9, romans: ['i', '\u266dVII', '\u266dVI', 'V'], songs: '\u201cHit the Road Jack\u201d \u00b7 \u201cRunaway\u201d (Del Shannon) \u00b7 \u201cSultans of Swing\u201d (Dire Straits) \u00b7 \u201cSmooth Criminal\u201d (Michael Jackson, chorus) \u00b7 \u201cWalk, Don\u2019t Run\u201d (The Ventures)', src: 'andalusian', why: 'Steps down from the minor home to a dramatic major V, the flamenco sound.' },
+    { id: 's8', t: 'Aeolian shuttle: i \u2013 \u266dVII \u2013 \u266dVI \u2013 \u266dVII', key: 9, romans: ['i', '\u266dVII', '\u266dVI', '\u266dVII'], songs: '\u201cSomebody That I Used to Know\u201d (Gotye, 2011, chorus) \u00b7 its cadence \u266dVI \u2013 \u266dVII \u2013 I is the Super Mario level-end fanfare', src: 'omtmodal', why: 'Rocks inside the natural minor without ever using the major V.' },
+    { id: 's9', t: 'Dorian shuttle: i \u2013 IV', key: 2, romans: ['i7', 'IV7', 'i7', 'IV7'], songs: '\u201cDance, Dance, Dance\u201d (CHIC, 1977) \u00b7 \u201cGet Lucky\u201d (Daft Punk, 2013), whose loop Bm7 \u2013 D \u2013 F\u266fm7 \u2013 E puts the Dorian IV (E) at the end', src: 'omtmodal', why: 'A major IV under a minor home: the bright 6th of the Dorian mode.' },
+    { id: 's10', t: 'Mixolydian: \u266dVII \u2013 I and \u266dVII \u2013 IV \u2013 I', key: 7, romans: ['\u266dVII', 'I', '\u266dVII', 'IV'], songs: '\u201cTired of Waiting for You\u201d (The Kinks, 1965) \u00b7 \u266dVII\u2013IV\u2013I is called the double plagal', src: 'omtmodal', why: 'The borrowed \u266dVII replaces V: relaxed, classic-rock and anthem.' },
+    { id: 's11', t: '12-bar blues', key: 9, romans: ['I7', 'I7', 'I7', 'I7', 'IV7', 'IV7', 'I7', 'I7', 'V7', 'IV7', 'I7', 'V7'], songs: 'The form of countless blues and rock and roll songs. Quick change: IV in bar 2. Minor blues: i7 \u2013 iv7 \u2013 \u266dVI7 \u2013 V7.', src: 'blues12', why: 'Three chords in twelve bars; the last bar (the turnaround) leads back to the start.' },
+    { id: 's12', t: 'Thai pop: IVmaj7 \u2013 Imaj7', key: 0, romans: ['IVmaj7', 'Imaj7', 'IVmaj7', 'Imaj7'], songs: 'Thai sakon (Western-style) pop uses Western harmony with 7th colours, including these \u201cfrozen\u201d major 7th chords from soft rock; melodies often stay pentatonic for a Thai feel.', src: 'thai', why: 'Two soft major 7th chords rocking back and forth, with no V at all.' },
   ];
-  AI_SRC.canon = ['Pachelbel’s Canon (Wikipedia)', 'https://en.wikipedia.org/wiki/Pachelbel%27s_Canon'];
+  AI_SRC.canon = ['Pachelbel\u2019s Canon (Wikipedia)', 'https://en.wikipedia.org/wiki/Pachelbel%27s_Canon'];
   function ldSongSpec(S0) {
     const keep = IM.key;
     let chords = [];
     try { IM.key = S0.key; chords = S0.romans.map(aiRoman).filter(Boolean); } catch (e) { chords = []; }
     IM.key = keep;
     const notes = [];
-    chords.forEach((c, i) => { if (c.frets) notes.push(...LCH(i * 8, 8, c.frets, `${S0.romans[i]} · ${c.name}`)); });
-    return { bpm: 92, grid: 2, chords: [], notes, bars: chords.map((c, i) => `${c.name} (${S0.romans[i]})`), root: S0.key, title: chords.map((c) => c.name).join(' – ') };
+    chords.forEach((c, i) => { if (c.frets) notes.push(...LCH(i * 8, 8, c.frets, `${S0.romans[i]} \u00b7 ${c.name}`)); });
+    return { bpm: 92, grid: 2, chords: [], notes, bars: chords.map((c, i) => `${c.name} (${S0.romans[i]})`), root: S0.key, title: chords.map((c) => c.name).join(' \u2013 ') };
   }
   function renderLessonsMore() {
     const st = $('lsnStyles');
-    if (st) st.innerHTML = LT_STYLES.map((L) => `<details class="imles lsn" data-lsn="st-${L.id}"><summary>${esc(L.t)}</summary><div class="imlesb">${L.b}<p class="lsn-listen"><b>Listen for:</b> ${L.listen.map(esc).join(' · ')}</p>${ldDemoHtml('st-' + L.id)}<p class="lsn-src">Sources: ${(AI_STYLES[L.id] ? AI_STYLES[L.id].src : []).concat(L.extra || []).filter((k, i, a) => a.indexOf(k) === i).map(srcLink).join(' · ')}</p><div class="lsbtns"><button type="button" class="tapbtn key" data-lstyle="${L.id}">Improvise in this style in the Studio →</button></div></div></details>`).join('');
+    if (st) st.innerHTML = LT_STYLES.map((L) => `<details class="imles lsn" data-lsn="st-${L.id}"><summary>${esc(L.t)}</summary><div class="imlesb">${L.b}<p class="lsn-listen"><b>Listen for:</b> ${L.listen.map(esc).join(' \u00b7 ')}</p>${ldDemoHtml('st-' + L.id)}<p class="lsn-src">Sources: ${(AI_STYLES[L.id] ? AI_STYLES[L.id].src : []).concat(L.extra || []).filter((k, i, a) => a.indexOf(k) === i).map(srcLink).join(' \u00b7 ')}</p><div class="lsbtns"><button type="button" class="tapbtn key" data-lstyle="${L.id}">Improvise in this style in the Studio \u2192</button></div></div></details>`).join('');
     const sg = $('lsnSongs');
-    if (sg) sg.innerHTML = LT_SONGS.map((S0) => `<details class="imles lsn" data-lsn="${S0.id}"><summary>${esc(S0.t)}</summary><div class="imlesb"><p>${esc(S0.why)}</p><p><b>Heard in:</b> ${esc(S0.songs)}</p>${ldDemoHtml(S0.id)}<p class="lsn-src">Source: ${srcLink(S0.src)}</p><div class="lsbtns"><button type="button" class="tapbtn key" data-lsong="${S0.id}">Use these chords in the Studio →</button></div></div></details>`).join('');
+    if (sg) sg.innerHTML = LT_SONGS.map((S0) => `<details class="imles lsn" data-lsn="${S0.id}"><summary>${esc(S0.t)}</summary><div class="imlesb"><p>${esc(S0.why)}</p><p><b>Heard in:</b> ${esc(S0.songs)}</p>${ldDemoHtml(S0.id)}<p class="lsn-src">Source: ${srcLink(S0.src)}</p><div class="lsbtns"><button type="button" class="tapbtn key" data-lsong="${S0.id}">Use these chords in the Studio \u2192</button></div></div></details>`).join('');
   }
   function lessonMoreClick(t) {
     const ls = t.closest('[data-lstyle]');
@@ -6686,13 +6686,13 @@
       imSave();
       setTab('improv');
       renderImprov();
-      say('The Studio now plays ' + list.map((c) => c.name).join(' – ') + '. Draw a melody, or let the improviser write one.');
+      say('The Studio now plays ' + list.map((c) => c.name).join(' \u2013 ') + '. Draw a melody, or let the improviser write one.');
       focusIn('#imPanel');
       return true;
     }
     return false;
   }
-  const aiRomanBase = (r) => r.replace(/(maj7|7|ø|°)$/, '') + (/ø$/.test(r) ? 'ø' : '');
+  const aiRomanBase = (r) => r.replace(/(maj7|7|\u00f8|\u00b0)$/, '') + (/\u00f8$/.test(r) ? '\u00f8' : '');
   /* ----- the improviser, version 3: a catchy hook, many ways to build a phrase, a scale chosen from your words, and no two takes alike -----
      Hooks: Berklee Online ("How to write songs with killer hooks": repeat the hook, contrast it with what comes before, rhythm, place it
      first or last) and the Goldsmiths earworm study (Jakubowski et al., 2017: catchy tunes have common overall shapes, like rising then
@@ -6727,7 +6727,7 @@
     blues: { tag: 3, repeat: 2, dropfill: 2, neighbor: 2 }, latin: { arch: 2, sigh: 2, pendulum: 2 }, lukthung: { arch: 3, turn: 2, tag: 2 }, morlam: { echo: 3, repeat: 2, pendulum: 2 },
     sad: { sigh: 2, tag: 2, valley: 1.5 }, happy: { leapfill: 2, arch: 2, repeat: 2 }, dreamy: { leapfill: 2, arch: 2, sigh: 1.5 },
   };
-  // phrase forms: one letter per bar. A hook · V hook varied · S hook moved a step · F fragment · B contrast · R answer · E ending
+  // phrase forms: one letter per bar. A hook \u00b7 V hook varied \u00b7 S hook moved a step \u00b7 F fragment \u00b7 B contrast \u00b7 R answer \u00b7 E ending
   const AI_FORMS = {
     aaba: { d: 'AABA: the hook, the hook again, something different, then the hook to finish', bars: ['A', 'A', 'B', 'E'] },
     abac: { d: 'a question and its answer (a period): hook, answer, hook, ending', bars: ['A', 'R', 'A', 'E'], half: 1 },
@@ -6746,24 +6746,24 @@
     ionian: { n: 'major scale (Ionian)', iv: MAJ, q: 'major', why: 'bright and stable, the home of most happy tunes', studio: 'Major (Ionian)', progs: [['I', 'V', 'vi', 'IV'], ['I', 'IV', 'V', 'I'], ['I', 'vi', 'IV', 'V']] },
     majpent: { n: 'major pentatonic', iv: [0, 2, 4, 7, 9], q: 'major', why: 'five notes with no half steps, so nothing clashes: open, sunny and easy to sing', studio: 'Major pentatonic', progs: [['I', 'IV', 'I', 'V'], ['I', 'vi', 'IV', 'V'], ['I', 'V', 'vi', 'IV']] },
     lydian: { n: 'Lydian', iv: [0, 2, 4, 6, 7, 9, 11], q: 'major', ch: 6, why: 'a major scale with a raised 4th: dreamy, bright and floating, often used in film scores', studio: 'Lydian', progs: [['I', 'II', 'I', 'II'], ['Imaj7', 'II', 'vii', 'Imaj7'], ['I', 'II', 'iii', 'II']] },
-    mixolydian: { n: 'Mixolydian', iv: [0, 2, 4, 5, 7, 9, 10], q: 'major', ch: 10, why: 'a major scale with a flat 7th: a bluesy edge, heard in rock and Irish folk', studio: 'Mixolydian', progs: [['I', '♭VII', 'IV', 'I'], ['I', 'v', '♭VII', 'I'], ['I', '♭VII', 'I', 'IV']] },
-    aeolian: { n: 'natural minor (Aeolian)', iv: NMIN, q: 'minor', why: 'the plain minor scale: melancholic and sad', studio: 'Natural minor (Aeolian)', progs: [['i', '♭VI', '♭VII', 'i'], ['i', 'iv', '♭VII', '♭III'], ['i', '♭VII', '♭VI', '♭VII']] },
-    minpent: { n: 'minor pentatonic', iv: [0, 3, 5, 7, 10], q: 'minor', why: 'five notes, the guitarist’s home: strong and bluesy, with no clashing half steps', studio: 'Minor pentatonic', progs: [['i', 'iv', 'i', 'v'], ['i', '♭VII', 'iv', 'i']] },
-    dorian: { n: 'Dorian', iv: [0, 2, 3, 5, 7, 9, 10], q: 'minor', ch: 9, why: 'a minor scale with a bright 6th: brighter than natural minor, often called wistful', studio: 'Dorian', progs: [['i', 'IV', 'i', 'IV'], ['i7', 'IV7', 'i7', 'IV7'], ['i', 'ii', '♭III', 'IV']] },
-    phrygian: { n: 'Phrygian', iv: [0, 1, 3, 5, 7, 8, 10], q: 'minor', ch: 1, why: 'a minor scale with a flat 2nd: the darker minor, for tension and foreboding (and flamenco)', studio: 'Phrygian', progs: [['i', '♭II', 'i', '♭II'], ['i', '♭II', '♭III', '♭II'], ['i', '♭II', '♭vii', 'i'], ['i', '♭II', 'iv', 'i']] },
-    harmonic: { n: 'harmonic minor', iv: [0, 2, 3, 5, 7, 8, 11], q: 'minor', ch: 11, why: 'minor with a raised 7th: it pulls hard into home, and the wide step from the ♭6 to the 7 sounds old-world and mysterious', studio: 'Harmonic minor', progs: [['i', 'iv', 'V', 'i'], ['i', '♭VI', 'V', 'i'], ['i', 'iv', '♭VI', 'V']] },
+    mixolydian: { n: 'Mixolydian', iv: [0, 2, 4, 5, 7, 9, 10], q: 'major', ch: 10, why: 'a major scale with a flat 7th: a bluesy edge, heard in rock and Irish folk', studio: 'Mixolydian', progs: [['I', '\u266dVII', 'IV', 'I'], ['I', 'v', '\u266dVII', 'I'], ['I', '\u266dVII', 'I', 'IV']] },
+    aeolian: { n: 'natural minor (Aeolian)', iv: NMIN, q: 'minor', why: 'the plain minor scale: melancholic and sad', studio: 'Natural minor (Aeolian)', progs: [['i', '\u266dVI', '\u266dVII', 'i'], ['i', 'iv', '\u266dVII', '\u266dIII'], ['i', '\u266dVII', '\u266dVI', '\u266dVII']] },
+    minpent: { n: 'minor pentatonic', iv: [0, 3, 5, 7, 10], q: 'minor', why: 'five notes, the guitarist\u2019s home: strong and bluesy, with no clashing half steps', studio: 'Minor pentatonic', progs: [['i', 'iv', 'i', 'v'], ['i', '\u266dVII', 'iv', 'i']] },
+    dorian: { n: 'Dorian', iv: [0, 2, 3, 5, 7, 9, 10], q: 'minor', ch: 9, why: 'a minor scale with a bright 6th: brighter than natural minor, often called wistful', studio: 'Dorian', progs: [['i', 'IV', 'i', 'IV'], ['i7', 'IV7', 'i7', 'IV7'], ['i', 'ii', '\u266dIII', 'IV']] },
+    phrygian: { n: 'Phrygian', iv: [0, 1, 3, 5, 7, 8, 10], q: 'minor', ch: 1, why: 'a minor scale with a flat 2nd: the darker minor, for tension and foreboding (and flamenco)', studio: 'Phrygian', progs: [['i', '\u266dII', 'i', '\u266dII'], ['i', '\u266dII', '\u266dIII', '\u266dII'], ['i', '\u266dII', '\u266dvii', 'i'], ['i', '\u266dII', 'iv', 'i']] },
+    harmonic: { n: 'harmonic minor', iv: [0, 2, 3, 5, 7, 8, 11], q: 'minor', ch: 11, why: 'minor with a raised 7th: it pulls hard into home, and the wide step from the \u266d6 to the 7 sounds old-world and mysterious', studio: 'Harmonic minor', progs: [['i', 'iv', 'V', 'i'], ['i', '\u266dVI', 'V', 'i'], ['i', 'iv', '\u266dVI', 'V']] },
     melodic: { n: 'melodic minor', iv: [0, 2, 3, 5, 7, 9, 11], q: 'minor', why: 'minor with a raised 6th and 7th: smooth, jazzy and bittersweet', studio: 'Melodic minor', progs: [['i', 'IV', 'V', 'i'], ['i', 'ii', 'V', 'i']] },
-    phrygdom: { n: 'Phrygian dominant', iv: [0, 1, 4, 5, 7, 8, 10], q: 'major', ch: 1, why: 'a flat 2nd with a major 3rd: the Spanish and Middle Eastern sound, the fifth mode of harmonic minor', studio: 'Phrygian dominant', progs: [['I', '♭II', 'I', '♭II'], ['I', '♭II', '♭vii', 'I'], ['I', '♭II', 'iv', 'I']] },
-    dblharm: { n: 'double harmonic', iv: [0, 1, 4, 5, 7, 8, 11], q: 'major', ch: 1, why: 'two wide steps (♭2 to 3 and ♭6 to 7): the sound often called “Arabic”, and India’s raga Bhairav', studio: 'Phrygian dominant', progs: [['I', '♭II', 'I', '♭II'], ['I', '♭II', 'iv', 'I']] },
-    hirajoshi: { n: 'Hirajoshi', iv: [0, 2, 3, 7, 8], q: 'minor', why: 'a five-note scale from Japanese koto tuning: spare, still and haunting', studio: 'Natural minor (Aeolian)', progs: [['i', '♭VI', 'i', '♭VI'], ['i', 'i', '♭VI', 'i']] },
-    hungarian: { n: 'Hungarian minor', iv: [0, 2, 3, 6, 7, 8, 11], q: 'minor', ch: 6, why: 'minor with a raised 4th and 7th: dramatic, with two wide steps (also called “gypsy minor”)', studio: 'Harmonic minor', progs: [['i', 'V', 'i', 'V'], ['i', '♭VI', 'V', 'i']] },
-    blues: { n: 'blues scale', iv: [0, 3, 5, 6, 7, 10], q: 'minor', why: 'the minor pentatonic plus the blue ♭5', studio: 'Blues', progs: [['i7', 'iv7', 'i7', 'v7']] },
+    phrygdom: { n: 'Phrygian dominant', iv: [0, 1, 4, 5, 7, 8, 10], q: 'major', ch: 1, why: 'a flat 2nd with a major 3rd: the Spanish and Middle Eastern sound, the fifth mode of harmonic minor', studio: 'Phrygian dominant', progs: [['I', '\u266dII', 'I', '\u266dII'], ['I', '\u266dII', '\u266dvii', 'I'], ['I', '\u266dII', 'iv', 'I']] },
+    dblharm: { n: 'double harmonic', iv: [0, 1, 4, 5, 7, 8, 11], q: 'major', ch: 1, why: 'two wide steps (\u266d2 to 3 and \u266d6 to 7): the sound often called \u201cArabic\u201d, and India\u2019s raga Bhairav', studio: 'Phrygian dominant', progs: [['I', '\u266dII', 'I', '\u266dII'], ['I', '\u266dII', 'iv', 'I']] },
+    hirajoshi: { n: 'Hirajoshi', iv: [0, 2, 3, 7, 8], q: 'minor', why: 'a five-note scale from Japanese koto tuning: spare, still and haunting', studio: 'Natural minor (Aeolian)', progs: [['i', '\u266dVI', 'i', '\u266dVI'], ['i', 'i', '\u266dVI', 'i']] },
+    hungarian: { n: 'Hungarian minor', iv: [0, 2, 3, 6, 7, 8, 11], q: 'minor', ch: 6, why: 'minor with a raised 4th and 7th: dramatic, with two wide steps (also called \u201cgypsy minor\u201d)', studio: 'Harmonic minor', progs: [['i', 'V', 'i', 'V'], ['i', '\u266dVI', 'V', 'i']] },
+    blues: { n: 'blues scale', iv: [0, 3, 5, 6, 7, 10], q: 'minor', why: 'the minor pentatonic plus the blue \u266d5', studio: 'Blues', progs: [['i7', 'iv7', 'i7', 'v7']] },
   };
   const AI_SCALE_SRC = {
     modes: ['Native Instruments: the moods of the modes', 'https://blog.native-instruments.com/music-modes/'],
     phrygdom: ['Phrygian dominant scale (Wikipedia)', 'https://en.wikipedia.org/wiki/Phrygian_dominant_scale'],
     dblharm: ['Double harmonic scale (Wikipedia)', 'https://en.wikipedia.org/wiki/Double_harmonic_scale'],
-    hirajoshi: ['Hirajōshi scale (Wikipedia)', 'https://en.wikipedia.org/wiki/Hiraj%C5%8Dshi_scale'],
+    hirajoshi: ['Hiraj\u014dshi scale (Wikipedia)', 'https://en.wikipedia.org/wiki/Hiraj%C5%8Dshi_scale'],
     hungarian: ['Hungarian minor scale (Wikipedia)', 'https://en.wikipedia.org/wiki/Hungarian_minor_scale'],
     yamaha: ['Yamaha: major and minor pentatonic scales', 'https://hub.yamaha.com/guitars/g-how-to/a-guitarists-guide-to-major-and-minor-pentatonic-scales'],
     minor: ['Open Music Theory: minor scales', 'https://viva.pressbooks.pub/openmusictheory/chapter/minor-scales/'],
@@ -6771,7 +6771,7 @@
   const AI_SCALE_SRCOF = { ionian: 'modes', lydian: 'modes', mixolydian: 'modes', aeolian: 'modes', dorian: 'modes', phrygian: 'modes', majpent: 'yamaha', minpent: 'yamaha', blues: 'yamaha', harmonic: 'minor', melodic: 'minor', phrygdom: 'phrygdom', dblharm: 'dblharm', hirajoshi: 'hirajoshi', hungarian: 'hungarian' };
   // a scale named outright
   const AI_SCALE_NAMED = [
-    ['phrygdom', /phrygian dominant|freygish|hijaz/], ['dblharm', /double harmonic|byzantine/], ['hungarian', /hungarian minor|gypsy minor/], ['hirajoshi', /hirajoshi|hirajōshi/],
+    ['phrygdom', /phrygian dominant|freygish|hijaz/], ['dblharm', /double harmonic|byzantine/], ['hungarian', /hungarian minor|gypsy minor/], ['hirajoshi', /hirajoshi|hiraj\u014dshi/],
     ['melodic', /melodic minor/], ['harmonic', /harmonic minor/], ['phrygian', /phrygian/], ['mixolydian', /mixolydian/], ['lydian', /(?<!mixo)lydian/], ['dorian', /dorian/],
     ['blues', /blues scale/], ['majpent', /major pentatonic|pentatonic major/], ['minpent', /minor pentatonic|pentatonic minor/], ['aeolian', /aeolian|natural minor/], ['ionian', /ionian|major scale/],
   ];
@@ -6973,12 +6973,12 @@
       if (before !== null && (info[k].third === first % 12 || info[k].seventh === first % 12) && Math.abs(first - before) <= 2 && k && info[k - 1].b.name !== b.name) t += ` ${nm(first)} is a guide tone (the ${degOf(first, k)} of ${b.name}), ${first === before ? 'held over the change' : 'only a ' + (Math.abs(first - before) === 1 ? 'half' : 'whole') + ' step from the note before'}.`;
       if (pen !== null && pen2 !== null && pen2 > last && pen === last - 1 && pen2 - last <= 2) t += ` ${nm(pen2)} and ${nm(pen)} enclose ${nm(last)}: a note above, a half step below, then the target.`;
       else if (pen !== null && Math.abs(pen - last) === 1 && !info[k].allowed.has(pen % 12)) t += ` ${nm(pen)} is a chromatic approach note, a half step ${pen < last ? 'below' : 'above'} ${nm(last)}, sliding into it.`;
-      if (X.blues && own.some((n) => ((n.midi - key) % 12 + 12) % 12 === 6)) t += ' The blue note (♭5) slips in on the way down.';
+      if (X.blues && own.some((n) => ((n.midi - key) % 12 + 12) % 12 === 6)) t += ' The blue note (\u266d5) slips in on the way down.';
       if (m.arp && own.length >= 3 && own.every((n) => isT(n.midi))) t += ' It runs through the notes of ' + b.name + ' itself, an arpeggio.';
       if (m.pedal && own.filter((n) => n.midi === own[0].midi).length >= 3) t += ' It keeps coming back to one pedal note between the others.';
-      if (m.slide && own.some((n, j) => j && ((n.midi - info[k].root) % 12 + 12) % 12 === 4 && own[j - 1].midi === n.midi - 1)) t += ' The ♭3 slides into the 3rd, the country move.';
+      if (m.slide && own.some((n, j) => j && ((n.midi - info[k].root) % 12 + 12) % 12 === 4 && own[j - 1].midi === n.midi - 1)) t += ' The \u266d3 slides into the 3rd, the country move.';
       if (m.turn && own.length >= 3 && own[own.length - 1].midi === own[own.length - 3].midi && own[own.length - 2].midi > own[own.length - 1].midi) t += ' It ends with a little turn around the last note, like the khran ornament in Thai singing.';
-      if (partial && !info[k].fitsPick && k && info[k - 1].fitsPick) t += ` ${b.name} does not fit the ${pk.sc.n}, so this bar uses the key’s own scale.`;
+      if (partial && !info[k].fitsPick && k && info[k - 1].fitsPick) t += ` ${b.name} does not fit the ${pk.sc.n}, so this bar uses the key\u2019s own scale.`;
       if (usePick && info[k].borrowed.length && own.some((n) => info[k].borrowed.includes(n.midi % 12))) t += ` ${b.name} has ${info[k].borrowed.map((x) => nm(x)).join(' and ')}, which the ${pk.sc.n} lacks, so here the line takes ${info[k].borrowed.length > 1 ? 'those notes' : 'that note'} from the chord.`;
       if (m.cad === 'full' && last % 12 === key) t += ` Full cadence: ${pen !== null && Math.abs(pen - last) <= 2 ? nm(pen) + ' steps to ' : 'it lands on '}${nm(last)}, the key note, like the end of a sentence.`;
       else if (m.cad === 'full') t += ` It lands on ${nm(last)}${isT(last) ? ', the ' + degOf(last, k) + ' of ' + b.name : ''}.`;
@@ -6991,8 +6991,8 @@
     let scaleWhy = '';
     if (usePick) {
       if (pk.how === 'asked') scaleWhy = `you asked for it: ${pk.sc.why}`;
-      else if (pk.how === 'mood') scaleWhy = `for “${pk.word}”: ${pk.sc.why}` + (partial ? `. It is used over ${[...new Set(partBars)].join(' and ')}, where it fits; the other chords keep the ${imNames()[key]} ${IM.scale.replace(/ \(.*\)$/, '').toLowerCase()} scale` : '');
-      else if (pk.wanted && pk.word) scaleWhy = `it fits your chords. For “${pk.word}” I would use the ${pk.wanted.slice(0, 2).join(' or the ')}, but ${pk.wanted.length > 1 ? 'they clash' : 'it clashes'} with these chords, so the mood comes from the shape and the register instead. Choose “Make a progression for me” to hear the full ${pk.word} sound`;
+      else if (pk.how === 'mood') scaleWhy = `for \u201c${pk.word}\u201d: ${pk.sc.why}` + (partial ? `. It is used over ${[...new Set(partBars)].join(' and ')}, where it fits; the other chords keep the ${imNames()[key]} ${IM.scale.replace(/ \(.*\)$/, '').toLowerCase()} scale` : '');
+      else if (pk.wanted && pk.word) scaleWhy = `it fits your chords. For \u201c${pk.word}\u201d I would use the ${pk.wanted.slice(0, 2).join(' or the ')}, but ${pk.wanted.length > 1 ? 'they clash' : 'it clashes'} with these chords, so the mood comes from the shape and the register instead. Choose \u201cMake a progression for me\u201d to hear the full ${pk.word} sound`;
       else scaleWhy = `it fits your chords: ${pk.sc.why}`;
     }
     const out = {
@@ -7115,7 +7115,7 @@
         if (kind === 'ending' && steps.length >= 2) { steps[steps.length - 1] -= 2 * dir; what = 'the same start, a new ending'; }
         else if (kind === 'displace' && rh.every(([s]) => s + 1 < bar8)) { rh = rh.map(([s, l]) => [s + 1, l]); what = 'the hook half a beat later, so it lands somewhere new'; }
         else if (kind === 'turn' && steps.length >= 3) { const mi = Math.floor(steps.length / 2); steps[mi] += dir; what = 'an extra turn in the middle'; }
-        else { const other = pick(Object.keys(AI_SHAPES).filter((x) => x !== shape && !AI_SHAPES[x].arp)); steps = AI_SHAPES[other].f(rh.length, -dir, big ? 4 : 3); what = 'the hook’s rhythm with new notes'; }
+        else { const other = pick(Object.keys(AI_SHAPES).filter((x) => x !== shape && !AI_SHAPES[x].arp)); steps = AI_SHAPES[other].f(rh.length, -dir, big ? 4 : 3); what = 'the hook\u2019s rhythm with new notes'; }
       } else if (role === 'S') { const sh = (o.contour < 0 || k > climaxBar) ? -1 : 1; steps = steps.map((s) => s + sh); what = 'the hook moved one scale step ' + (sh > 0 ? 'higher' : 'lower'); }
       else if (role === 'F') {
         const fr = rh.slice(0, Math.max(2, Math.min(3, Math.ceil(rh.length / 2))));
@@ -7132,7 +7132,7 @@
         steps = AI_SHAPES[sh2].f(rh.length, -dir, 3);
         arp = false;
         what = (dens === 'sparse' ? 'more notes' : 'longer notes') + ' going the other way, so the hook stands out when it comes back';
-      } else if (role === 'R') { steps = steps.map((s) => -s); what = 'the hook’s rhythm with its shape turned upside down'; }
+      } else if (role === 'R') { steps = steps.map((s) => -s); what = 'the hook\u2019s rhythm with its shape turned upside down'; }
       else if (role === 'E') {
         const head = rh.slice(0, Math.max(1, Math.min(rh.length - 1, Math.ceil(rh.length / 2))));
         const endAt = head[head.length - 1][0] + head[head.length - 1][1];
@@ -7235,7 +7235,7 @@
         const resolves = nx && Math.abs(nx.midi - n.midi) <= 2 && inf.tones.includes(nx.midi % 12) && n.len <= ctx.g;
         if (!resolves) issues.push({ i, code: 'strong', msg: 'a strong beat or long note that is not a chord tone' });
       }
-      // avoid notes: a half step above a chord tone, held (the 4th over a major chord, the ♭9)
+      // avoid notes: a half step above a chord tone, held (the 4th over a major chord, the \u266d9)
       if (!inf.tones.includes(pc) && inf.tones.some((t) => (pc - t + 12) % 12 === 1) && n.len >= 2 * ctx.g && !isBlue(n.midi)) issues.push({ i, code: 'avoid', msg: 'an avoid note held' });
       // notes outside the chord-scale must be short and move by a half or whole step
       if (!inf.allowed.has(pc)) {
@@ -7346,8 +7346,8 @@
     if (o.mood > 0) tips.push('Bright melodies love the 3rd and the 6th of the key: try ending a bar on ' + imNames()[(IM.key + 4) % 12] + ' if the scale has it.');
     if (o.energy >= 1) tips.push('Fast lines need a landing: put a long note on beat 1 of the next bar so the ear can catch up.');
     if (o.energy < 0) tips.push('Slow melodies live on expression: on guitar, add a slide into the long notes or a little vibrato.');
-    if (!o.qa && !o.motif && !o.peak) tips.push('Try adding “question and answer”, “repeat the riff” or “build to a peak” to your description.');
-    tips.push('Press Play, then open Learn & practise → Lessons to learn the idea behind each bar.');
+    if (!o.qa && !o.motif && !o.peak) tips.push('Try adding \u201cquestion and answer\u201d, \u201crepeat the riff\u201d or \u201cbuild to a peak\u201d to your description.');
+    tips.push('Press Play, then open Learn & practise \u2192 Lessons to learn the idea behind each bar.');
     return tips.slice(0, 4);
   }
   // put it into a new track (or replace the last idea when you ask for another take)
@@ -7371,24 +7371,24 @@
     const box = $('imAi');
     if (!box) return;
     const r = AI.last;
-    const heard = r ? (r.o.heard.length ? r.o.heard.join(' · ') : 'no special words, so a question-and-answer idea') : '';
+    const heard = r ? (r.o.heard.length ? r.o.heard.join(' \u00b7 ') : 'no special words, so a question-and-answer idea') : '';
     box.innerHTML = `<p class="imai-desc">Describe an idea in your own words. The Studio writes it into a new track over your backing, then explains every bar so you can learn from it and change it.</p>`
       + `<div class="imai-row"><input type="text" id="imAiText" maxlength="160" value="${esc(AI.text).replace(/"/g, '&quot;')}" placeholder="e.g. a slow, sad melody that ends high" aria-label="Describe the idea" autocomplete="off"><button type="button" class="tapbtn strong" data-imai="go">Improvise</button>${r ? '<button type="button" class="tapbtn key" data-imai="again">Another take</button>' : ''}</div>`
-      + `<div class="imai-chords"><span class="imai-lbl">Chords</span><div class="seg" role="group" aria-label="Which chords to improvise over"><button type="button" data-aichords="backing" aria-pressed="${AI.chords !== 'own'}">The Studio’s backing</button><button type="button" data-aichords="own" aria-pressed="${AI.chords === 'own'}">Make a progression for me</button></div>`
-      + (AI.chords === 'own' ? `<label class="field"><span>Start on</span><select id="imAiStart">${aiChordOpts(AI.start)}</select></label><label class="field"><span>End on</span><select id="imAiEnd">${aiChordOpts(AI.end)}</select></label><label class="field"><span>Bars</span><select id="imAiBars">${[2, 4, 6, 8, 12].map((n) => `<option value="${n}"${n === AI.nBars ? ' selected' : ''}>${n}</option>`).join('')}</select></label><small class="imai-key">In ${esc(imNames()[IM.key] + ' ' + aiMode())}, the Studio’s key. You can also type it: “start on Am, end on C”, “in E minor”.</small>` : `<small class="imai-key">Now: ${esc(imBars().slice(0, 8).map((b) => b.name).join(' '))}${imBars().length > 8 ? ' …' : ''}</small>`)
+      + `<div class="imai-chords"><span class="imai-lbl">Chords</span><div class="seg" role="group" aria-label="Which chords to improvise over"><button type="button" data-aichords="backing" aria-pressed="${AI.chords !== 'own'}">The Studio\u2019s backing</button><button type="button" data-aichords="own" aria-pressed="${AI.chords === 'own'}">Make a progression for me</button></div>`
+      + (AI.chords === 'own' ? `<label class="field"><span>Start on</span><select id="imAiStart">${aiChordOpts(AI.start)}</select></label><label class="field"><span>End on</span><select id="imAiEnd">${aiChordOpts(AI.end)}</select></label><label class="field"><span>Bars</span><select id="imAiBars">${[2, 4, 6, 8, 12].map((n) => `<option value="${n}"${n === AI.nBars ? ' selected' : ''}>${n}</option>`).join('')}</select></label><small class="imai-key">In ${esc(imNames()[IM.key] + ' ' + aiMode())}, the Studio\u2019s key. You can also type it: \u201cstart on Am, end on C\u201d, \u201cin E minor\u201d.</small>` : `<small class="imai-key">Now: ${esc(imBars().slice(0, 8).map((b) => b.name).join(' '))}${imBars().length > 8 ? ' \u2026' : ''}</small>`)
       + `</div>`
       + `<div class="imai-ideas"><span>Try:</span>${AI_IDEAS.map((x) => `<button type="button" class="tapbtn lssmall" data-imaiidea="${esc(x)}">${esc(x)}</button>`).join('')}</div>`
-      + (r ? `<div class="imai-out"><p class="imai-heard"><b>I heard:</b> ${esc(heard)}.${AI.chordNote ? ` <b>Chords I made:</b> ${esc(AI.chordNote)}.` : ''} <b>I wrote:</b> ${r.count} ${r.count === 1 ? 'bar' : 'bars'} from bar ${r.from + 1}, in ${esc(r.scaleName || (r.style ? r.style.scale : imNames()[IM.key] + ' ' + IM.scale.toLowerCase()))}, as the track “${esc((IM.tracks.find((t) => t.id === AI.trackId) || { name: '' }).name)}”.</p>`
+      + (r ? `<div class="imai-out"><p class="imai-heard"><b>I heard:</b> ${esc(heard)}.${AI.chordNote ? ` <b>Chords I made:</b> ${esc(AI.chordNote)}.` : ''} <b>I wrote:</b> ${r.count} ${r.count === 1 ? 'bar' : 'bars'} from bar ${r.from + 1}, in ${esc(r.scaleName || (r.style ? r.style.scale : imNames()[IM.key] + ' ' + IM.scale.toLowerCase()))}, as the track \u201c${esc((IM.tracks.find((t) => t.id === AI.trackId) || { name: '' }).name)}\u201d.</p>`
         + `<div class="imai-acts"><button type="button" class="play" data-imai="play">${IMP.on ? ICON.stopf + ' Stop' : ICON.playf + ' Play it'}</button>${AI.trackId ? '<button type="button" class="tapbtn key" data-imai="keep" title="Keep this track; the next idea goes into a new one">Keep this idea</button>' : ''}<span>A new idea replaces this one (Undo brings it back) until you press Keep. Your other tracks play along; mute them on their tabs to hear it alone.</span></div>`
-        + (r.style ? `<p class="imai-prog"><b>Style: ${esc(r.style.name)}.</b> ${esc(r.style.desc.charAt(0).toUpperCase() + r.style.desc.slice(1))}. <span class="imai-srcs">From: ${r.style.src.map((k) => `<a href="${AI_SRC[k][1]}" target="_blank" rel="noopener">${esc(AI_SRC[k][0])}</a>`).join(' · ')}</span></p>` : '')
+        + (r.style ? `<p class="imai-prog"><b>Style: ${esc(r.style.name)}.</b> ${esc(r.style.desc.charAt(0).toUpperCase() + r.style.desc.slice(1))}. <span class="imai-srcs">From: ${r.style.src.map((k) => `<a href="${AI_SRC[k][1]}" target="_blank" rel="noopener">${esc(AI_SRC[k][0])}</a>`).join(' \u00b7 ')}</span></p>` : '')
         + (r.scaleName ? `<p class="imai-prog"><b>Scale: ${esc(r.scaleName)}.</b> Why: ${esc(r.scaleWhy)}.${r.scaleSrc ? ` <span class="imai-srcs">From: <a href="${r.scaleSrc[1]}" target="_blank" rel="noopener">${esc(r.scaleSrc[0])}</a></span>` : ''}</p>` : '')
         + (AI.scaleNote ? `<p class="imai-prog">${esc(AI.scaleNote)}</p>` : '')
         + (r.formName ? `<p class="imai-prog"><b>Shape of the idea:</b> ${esc(r.formName)}.${r.hookName ? ' <b>The hook:</b> ' + esc(r.hookName) + '.' : ''}</p>` : '')
         + (AI.chordExpl ? `<p class="imai-prog"><b>Why these chords:</b> ${esc(AI.chordExpl)}.</p>` : '')
-        + `<ol class="imai-bars">${r.expl.map((x) => `<li><span>Bar ${x.bar + 1} · ${esc(x.chord)}</span>${esc(x.text)}</li>`).join('')}</ol>`
+        + `<ol class="imai-bars">${r.expl.map((x) => `<li><span>Bar ${x.bar + 1} \u00b7 ${esc(x.chord)}</span>${esc(x.text)}</li>`).join('')}</ol>`
         + `<details class="imai-teach"><summary>Teach me the ideas behind it</summary><ul>${r.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p>Words you can use: slow, fast, sad, happy, high, low, dreamy, dark, mysterious, bittersweet, Spanish, Japanese, rising, falling, blues, jazz, rock, country, funk, pop, question and answer, repeat the riff, lots of space, approach notes, build to a peak, 2 bars, from bar 5, start on Am, end on C, in E minor. Name a scale to use it: Dorian, Phrygian, Lydian, Mixolydian, natural or harmonic or melodic minor, major or minor pentatonic, blues scale, Phrygian dominant, double harmonic, Hungarian minor, Hirajoshi.</p>`
-        + `<p class="imai-src"><b>How it makes it catchy.</b> Each idea starts from a short hook (a rhythm cell and a shape such as a repeated note, a leap that steps back, or a rise and fall) and builds a form around it: AABA, question and answer, a riff three times and an answer, call and response. The hook comes back note for note where the chords allow, because repetition is what makes a hook stick, and the parts between it contrast with it. It writes each idea several ways and keeps the catchiest one that is also unlike your last few takes, so “Another take” really is different. Sources: <a href="https://online.berklee.edu/takenote/how-to-write-songs-with-killer-hooks/" target="_blank" rel="noopener">Berklee Online: how to write songs with killer hooks</a> · <a href="https://www.gold.ac.uk/news/scientists-find-key-to-writing-catchy-pop-hits/" target="_blank" rel="noopener">Goldsmiths, University of London: the earworm study (Jakubowski et al., 2017)</a>.</p><p class="imai-src"><b>How it picks the scale.</b> A scale you name is used as it is. Otherwise words like dreamy, dark, bittersweet or Spanish choose a scale known for that sound (Lydian, Phrygian, Dorian, Phrygian dominant…), as long as it fits your chords; if it does not, it writes chords that fit the scale. With no such words, it picks a scale that fits your chords, and sometimes a different one on the next take. Sources: <a href="https://blog.native-instruments.com/music-modes/" target="_blank" rel="noopener">Native Instruments: the moods of the modes</a> · <a href="https://viva.pressbooks.pub/openmusictheory/chapter/modal-schemas/" target="_blank" rel="noopener">Open Music Theory: modal schemas</a>.</p><p class="imai-src"><b>How it decides.</b> Every idea follows rules taught by music schools, and a checker tests each one before you hear it: chord tones on the strong beats, no tritone or 7th leaps, a step back after a big leap, one high point, avoid notes never held, chromatic notes that resolve by a step, and an ending on a chord tone. Sources: <a href="https://online.berklee.edu/courses/basic-improvisation" target="_blank" rel="noopener">Berklee Online, Basic Improvisation</a> (motifs, call and response, anticipations, chord tones, chord scales, chromatic approach shapes) · <a href="https://viva.pressbooks.pub/openmusictheory/chapter/phrase-archetypes-unique-forms/" target="_blank" rel="noopener">Open Music Theory: sentences and periods</a> · <a href="https://viva.pressbooks.pub/openmusictheory/chapter/performing-harmonic-analysis-using-the-phrase-model/" target="_blank" rel="noopener">Open Music Theory: the phrase model</a> · <a href="https://viva.pressbooks.pub/openmusictheory/chapter/first-species-counterpoint/" target="_blank" rel="noopener">Open Music Theory: melodic rules</a> · <a href="https://antonjazz.com/approaches-enclosures" target="_blank" rel="noopener">AntonJazz: approaches and enclosures</a> · <a href="https://syos.co/en/blogs/news/motif-development" target="_blank" rel="noopener">Syos: motif development</a> · <a href="https://hub.yamaha.com/music-educators/prof-dev/teaching-tips/off-the-page-part-2" target="_blank" rel="noopener">Yamaha Music Educators</a> · <a href="https://www.music.mahidol.ac.th/academic/admission-bachelor-jazz/" target="_blank" rel="noopener">Mahidol College of Music: jazz requirements</a> (arpeggios of maj7, 7 and m7 chords, blues choruses).</p></details></div>` : '')
-      + `<p class="imai-note">The improviser runs inside the site from the words you type and the lessons’ rules; nothing you write is sent anywhere.</p>`;
+        + `<p class="imai-src"><b>How it makes it catchy.</b> Each idea starts from a short hook (a rhythm cell and a shape such as a repeated note, a leap that steps back, or a rise and fall) and builds a form around it: AABA, question and answer, a riff three times and an answer, call and response. The hook comes back note for note where the chords allow, because repetition is what makes a hook stick, and the parts between it contrast with it. It writes each idea several ways and keeps the catchiest one that is also unlike your last few takes, so \u201cAnother take\u201d really is different. Sources: <a href="https://online.berklee.edu/takenote/how-to-write-songs-with-killer-hooks/" target="_blank" rel="noopener">Berklee Online: how to write songs with killer hooks</a> \u00b7 <a href="https://www.gold.ac.uk/news/scientists-find-key-to-writing-catchy-pop-hits/" target="_blank" rel="noopener">Goldsmiths, University of London: the earworm study (Jakubowski et al., 2017)</a>.</p><p class="imai-src"><b>How it picks the scale.</b> A scale you name is used as it is. Otherwise words like dreamy, dark, bittersweet or Spanish choose a scale known for that sound (Lydian, Phrygian, Dorian, Phrygian dominant\u2026), as long as it fits your chords; if it does not, it writes chords that fit the scale. With no such words, it picks a scale that fits your chords, and sometimes a different one on the next take. Sources: <a href="https://blog.native-instruments.com/music-modes/" target="_blank" rel="noopener">Native Instruments: the moods of the modes</a> \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/modal-schemas/" target="_blank" rel="noopener">Open Music Theory: modal schemas</a>.</p><p class="imai-src"><b>How it decides.</b> Every idea follows rules taught by music schools, and a checker tests each one before you hear it: chord tones on the strong beats, no tritone or 7th leaps, a step back after a big leap, one high point, avoid notes never held, chromatic notes that resolve by a step, and an ending on a chord tone. Sources: <a href="https://online.berklee.edu/courses/basic-improvisation" target="_blank" rel="noopener">Berklee Online, Basic Improvisation</a> (motifs, call and response, anticipations, chord tones, chord scales, chromatic approach shapes) \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/phrase-archetypes-unique-forms/" target="_blank" rel="noopener">Open Music Theory: sentences and periods</a> \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/performing-harmonic-analysis-using-the-phrase-model/" target="_blank" rel="noopener">Open Music Theory: the phrase model</a> \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/first-species-counterpoint/" target="_blank" rel="noopener">Open Music Theory: melodic rules</a> \u00b7 <a href="https://antonjazz.com/approaches-enclosures" target="_blank" rel="noopener">AntonJazz: approaches and enclosures</a> \u00b7 <a href="https://syos.co/en/blogs/news/motif-development" target="_blank" rel="noopener">Syos: motif development</a> \u00b7 <a href="https://hub.yamaha.com/music-educators/prof-dev/teaching-tips/off-the-page-part-2" target="_blank" rel="noopener">Yamaha Music Educators</a> \u00b7 <a href="https://www.music.mahidol.ac.th/academic/admission-bachelor-jazz/" target="_blank" rel="noopener">Mahidol College of Music: jazz requirements</a> (arpeggios of maj7, 7 and m7 chords, blues choruses).</p></details></div>` : '')
+      + `<p class="imai-note">The improviser runs inside the site from the words you type and the lessons\u2019 rules; nothing you write is sent anywhere.</p>`;
   }
   function aiGo(again) {
     const inp = $('imAiText');
@@ -7400,7 +7400,7 @@
     const w = aiChordWords(AI.text), o0 = aiParse(AI.text);
     // a key named in the words becomes the Studio's key
     if (w.key) {
-      const pc = ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[w.key[0]] + (/[#♯]/.test(w.key) ? 1 : /[b♭]/.test(w.key.slice(1)) ? 11 : 0)) % 12;
+      const pc = ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[w.key[0]] + (/[#\u266f]/.test(w.key) ? 1 : /[b\u266d]/.test(w.key.slice(1)) ? 11 : 0)) % 12;
       if (pc >= 0) {
         IM.key = pc;
         if (w.minor === true && !IM_MINORISH.includes(IM.scale)) IM.scale = 'Natural minor (Aeolian)';
@@ -7414,7 +7414,7 @@
     AI.scaleNote = '';
     if (pk.needOwn && AI.chords !== 'own') {
       AI.chords = 'own';
-      AI.scaleNote = `The ${pk.sc.n} does not fit the Studio’s chords, so I wrote chords for it. To go back to yours, choose “The Studio’s backing” under Chords.`;
+      AI.scaleNote = `The ${pk.sc.n} does not fit the Studio\u2019s chords, so I wrote chords for it. To go back to yours, choose \u201cThe Studio\u2019s backing\u201d under Chords.`;
       pk = aiPickScale(AI.text, o0, IM.key, [], { hist: AI.hist, again: !!again, rnd: prng, own: true, minor: w.minor });
     }
     let chordNote = '';
@@ -7461,7 +7461,7 @@
       if (IM.style === 'mine') IM.style = 'strum';
       IM.cursor = 0;
       const K = AI_K || AI_KEYS[aiMode()];
-      chordNote = list.map((c) => c.name).join(' – ') + (list.every((c) => c.roman) ? ' (' + list.map((c) => c.roman).join(' – ') + ')' : '');
+      chordNote = list.map((c) => c.name).join(' \u2013 ') + (list.every((c) => c.roman) ? ' (' + list.map((c) => c.roman).join(' \u2013 ') + ')' : '');
       const roleOf = (c) => K.role[c.roman] || AI_ROLE2[aiRomanBase(c.roman)] || AI_ROLE2[c.roman.replace(/(maj7|7)$/, '')] || '';
       const seen = new Set();
       AI.chordExpl = (AI.tplNote ? 'a typical ' + AI.tplNote + ': ' : '') + list.filter((c) => { const k2 = c.name; if (seen.has(k2)) return false; seen.add(k2); return true; }).map((c, i) => (c.roman ? c.name + ' (' + c.roman + (roleOf(c) ? ', ' + roleOf(c) : '') + ')' : c.name + ' (outside the key: your pick)')).join('; ');
@@ -7475,7 +7475,7 @@
     AI.hist.unshift(r.sig); AI.hist = AI.hist.slice(0, 6);
     aiWrite(r);
     renderImprov();
-    say('Improvised ' + r.notes.length + ' notes into “' + imTrack().name + '”. Press Play it to hear them.');
+    say('Improvised ' + r.notes.length + ' notes into \u201c' + imTrack().name + '\u201d. Press Play it to hear them.');
   }
   const pickIdea = () => AI_IDEAS[Math.floor(Math.random() * AI_IDEAS.length)];
   // for the site's own tests (only when the page is opened from a file on a computer)
@@ -7491,7 +7491,7 @@
     if (a === 'go') aiGo(false);
     else if (a === 'again') aiGo(true);
     else if (a === 'play') { imPlay(); renderAi(); }
-    else if (a === 'keep') { const tr = IM.tracks.find((x) => x.id === AI.trackId); AI.trackId = null; renderAi(); say('Kept “' + (tr ? tr.name : 'the idea') + '”. Your next idea goes into a new track.'); }
+    else if (a === 'keep') { const tr = IM.tracks.find((x) => x.id === AI.trackId); AI.trackId = null; renderAi(); say('Kept \u201c' + (tr ? tr.name : 'the idea') + '\u201d. Your next idea goes into a new track.'); }
     return true;
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 'imAiText') { e.preventDefault(); aiGo(false); } });
@@ -7501,7 +7501,7 @@
     const box = $('imCtl');
     if (!box) return;
     const names = imNames();
-    const bk = [['mine', 'My progression' + (P.slots.length ? ' (' + P.slots.length + ' chords)' : ' (empty)')]].concat(IM.aiChords && IM.aiChords.length ? [['ai', 'Improviser’s chords: ' + IM.aiChords.slice(0, 6).map((c) => c.name).join(' ') + (IM.aiChords.length > 6 ? ' …' : '')]] : []).concat([['blues', '12-bar blues']]).concat(COMMON_PROGS.filter((d) => d.id !== 'blues').map((d) => [d.id, d.name + ' · ' + d.alt + (d.mode === 'minor' ? ' (minor)' : '')]));
+    const bk = [['mine', 'My progression' + (P.slots.length ? ' (' + P.slots.length + ' chords)' : ' (empty)')]].concat(IM.aiChords && IM.aiChords.length ? [['ai', 'Improviser\u2019s chords: ' + IM.aiChords.slice(0, 6).map((c) => c.name).join(' ') + (IM.aiChords.length > 6 ? ' \u2026' : '')]] : []).concat([['blues', '12-bar blues']]).concat(COMMON_PROGS.filter((d) => d.id !== 'blues').map((d) => [d.id, d.name + ' \u00b7 ' + d.alt + (d.mode === 'minor' ? ' (minor)' : '')]));
     $('imKey').innerHTML = options(IM_KEYNAMES.map((n, i) => [i, n]), IM.key);
     $('imScale').innerHTML = options(IM_SCALES.map((s) => [s[0], s[0]]), IM.scale);
     $('imBacking').innerHTML = options(bk, IM.backing);
@@ -7510,7 +7510,7 @@
     const mb = $('imMine');
     if (mb) { mb.hidden = !P.slots.length; mb.setAttribute('aria-pressed', String(IM.backing === 'mine')); }
     seg('imLen', 'imlen', [['1', IM.grid === 4 ? '1/16' : '1/8'], ['2', IM.grid === 4 ? '1/8' : '1/4'], ['4', IM.grid === 4 ? '1/4' : '1/2'], ['8', IM.grid === 4 ? '1/2' : 'Whole']], String(IM.len));
-    $('imTools').innerHTML = [['draw', '✎ Pencil'], ['select', '➚ Pointer'], ['erase', '⌫ Erase']].map(([v, l]) => `<button type="button" class="qbtn tool" data-imtool="${v}" aria-pressed="${IM.tool === v}">${l}</button>`).join('')
+    $('imTools').innerHTML = [['draw', '\u270e Pencil'], ['select', '\u279a Pointer'], ['erase', '\u232b Erase']].map(([v, l]) => `<button type="button" class="qbtn tool" data-imtool="${v}" aria-pressed="${IM.tool === v}">${l}</button>`).join('')
       + IM_MOTIFS.map((m) => `<button type="button" class="qbtn tool motif" data-imtool="${m.id}" aria-pressed="${IM.tool === m.id}" title="${esc(m.hint)}">${esc(m.name)}</button>`).join('');
     const mo = IM_MOTIFS.find((m) => m.id === IM.tool);
     $('imToolHint').textContent = mo ? mo.hint + ' Click the roll where it should start.'
@@ -7545,13 +7545,13 @@
       const filled = new Set(); IM.notes.forEach((n) => { for (let k = n.step; k < n.step + n.len; k++) filled.add(k); });
       const total = imTotal(bars) || 1;
       sum.innerHTML = IM.notes.length
-        ? `<b>${IM.notes.length}</b> notes · <b>${Math.round(100 * tones / IM.notes.length)}%</b> on chord tones · ${outs ? outs + ' outside the scale (passing or approach notes) · ' : ''}<b>${Math.round(100 * (1 - filled.size / total))}%</b> space (rests)`
+        ? `<b>${IM.notes.length}</b> notes \u00b7 <b>${Math.round(100 * tones / IM.notes.length)}%</b> on chord tones \u00b7 ${outs ? outs + ' outside the scale (passing or approach notes) \u00b7 ' : ''}<b>${Math.round(100 * (1 - filled.size / total))}%</b> space (rests)`
         : 'Empty. Draw notes, drop in an idea from the list, or press <b>Suggest a start</b>.';
     }
     renderImTransport();
     renderImSaved();
     renderIrec();
-    try { const ub = $('imUndo'); if (ub) ub.title = /Mac|iPhone|iPad/.test((navigator.platform || '') + ' ' + (navigator.userAgent || '')) ? 'Undo (⌘Z)' : 'Undo (Ctrl+Z)'; } catch (e) {}
+    try { const ub = $('imUndo'); if (ub) ub.title = /Mac|iPhone|iPad/.test((navigator.platform || '') + ' ' + (navigator.userAgent || '')) ? 'Undo (\u2318Z)' : 'Undo (Ctrl+Z)'; } catch (e) {}
     try { renderMap(); } catch (e) { console.error(e); }
   }
   function renderImSaved() {
@@ -7587,7 +7587,7 @@
      restriction and call-and-response games music teachers use, and guide tones for chord changes) ----- */
   const N8 = (bar, st, len, midi) => ({ step: bar * 8 + st, len, midi });
   const IM_LESSONS = [
-    { t: '1. Three notes are enough', b: '<p>Too many choices freeze beginners, so teachers start with a <b>restriction</b>: just a few notes. Over a 12-bar blues in A, the notes <b>A, C and E</b> (the root, the blue ♭3 and the 5th of the key) work over all three chords.</p><p>Play a short idea, stop, and play it again. That is already a melody.</p>',
+    { t: '1. Three notes are enough', b: '<p>Too many choices freeze beginners, so teachers start with a <b>restriction</b>: just a few notes. Over a 12-bar blues in A, the notes <b>A, C and E</b> (the root, the blue \u266d3 and the 5th of the key) work over all three chords.</p><p>Play a short idea, stop, and play it again. That is already a melody.</p>',
       task: 'Use only A, C and E (the only rows shown). Put a short idea in bar 1, leave bar 2 empty, and play the same idea in bar 3.',
       setup: () => ({ key: 9, scale: 'Minor pentatonic', backing: 'blues', reps: 1, limit: [9, 0, 4], notes: [], tool: 'draw' }) },
     { t: '2. Question and answer', b: '<p><b>Call and response</b> is how blues, jazz and folk musicians talk. A <b>question</b> rises or stops on an unsettled note; the <b>answer</b> comes back down and lands on the root.</p><p>Think in pairs of bars: bar 1 asks, bar 2 answers.</p>',
@@ -7597,12 +7597,12 @@
       task: 'Only the note A is shown. Make bars 2 to 4 with A alone, changing just the rhythm (short notes, long notes, off the beat). Then press Show all notes and play your favourite rhythm on other notes.',
       setup: () => ({ key: 9, scale: 'Minor pentatonic', backing: 'blues', reps: 1, limit: [9], notes: [N8(0, 0, 1, 69), N8(0, 1, 2, 69), N8(0, 3, 1, 69), N8(0, 4, 2, 69)], tool: 'draw' }) },
     { t: '4. Leave space', b: '<p>Beginners often play non-stop. <b>Rests</b> give the listener time to hear what you played and make the next idea land harder. A good start: play two bars, rest two bars.</p>',
-      task: 'Keep the space under your melody at 30–50% (shown under the roll). Play in bars 1–2, rest in 3–4, play in 5–6, rest in 7–8.',
+      task: 'Keep the space under your melody at 30\u201350% (shown under the roll). Play in bars 1\u20132, rest in 3\u20134, play in 5\u20136, rest in 7\u20138.',
       setup: () => ({ key: 9, scale: 'Blues', backing: 'blues', reps: 1, limit: null, notes: [], tool: 'up3' }) },
     { t: '5. Land on chord tones', b: '<p>The notes of the chord playing at that moment are the strongest notes to <b>land on</b>, especially on beat 1 of a bar. In the roll they are tinted, and the amber tint is the chord\'s root.</p><p>Scale notes between them are the road; chord tones are the stops.</p>',
-      task: 'Over I–V–vi–IV in C, start every bar on a tinted row, then wander through the scale and end the bar on another tinted row. Keep "Land on a chord tone" ticked when you drop in ideas.',
+      task: 'Over I\u2013V\u2013vi\u2013IV in C, start every bar on a tinted row, then wander through the scale and end the bar on another tinted row. Keep "Land on a chord tone" ticked when you drop in ideas.',
       setup: () => ({ key: 0, scale: 'Major pentatonic', backing: 'axis', reps: 2, limit: null, notes: [], tool: 'up3', snap: true }) },
-    { t: '6. Guide tones: 3rds and 7ths', b: '<p>When the chords change fast, the <b>3rd and 7th</b> of each chord (the <b>guide tones</b>) say the most: the 3rd says major or minor, the 7th says what kind of 7th chord. They often move by just a step from chord to chord.</p><p>In a 2–5–1 in C: F (3rd of Dm7) stays as the 7th of G7, then falls to E (3rd of Cmaj7).</p>',
+    { t: '6. Guide tones: 3rds and 7ths', b: '<p>When the chords change fast, the <b>3rd and 7th</b> of each chord (the <b>guide tones</b>) say the most: the 3rd says major or minor, the 7th says what kind of 7th chord. They often move by just a step from chord to chord.</p><p>In a 2\u20135\u20131 in C: F (3rd of Dm7) stays as the 7th of G7, then falls to E (3rd of Cmaj7).</p>',
       task: 'The long notes are guide tones: F, F, E. Add a few notes before each one that lead into it, so your line arrives on F, F, E on beat 1.',
       setup: () => ({ key: 0, scale: 'Major (Ionian)', backing: '251', reps: 2, limit: null, seventh: true, notes: [N8(0, 0, 8, 65), N8(1, 0, 8, 65), N8(2, 0, 8, 64), N8(3, 0, 8, 72), N8(4, 0, 8, 71), N8(5, 0, 8, 71)], tool: 'draw' }) },
     { t: '7. Approach notes', b: '<p>A note a <b>half step below</b> (or above) a chord tone, played just before it, slides into it with a little tension. It is how a melody starts to sound like jazz or soul, even with simple notes.</p>',
@@ -7612,12 +7612,12 @@
       task: 'Bar 1 has a motif. Copy it to bar 3 (repeat), one scale step higher in bar 5 (sequence), half a beat later in bar 7 (displace), and change its last note in bar 9.',
       setup: () => ({ key: 9, scale: 'Minor pentatonic', backing: 'blues', reps: 1, limit: null, notes: [N8(0, 0, 1, 69), N8(0, 1, 1, 72), N8(0, 2, 2, 74), N8(0, 4, 4, 72)], tool: 'draw' }) },
     { t: '9. Shape a whole melody', b: '<p>Like a story, a melody has a <b>shape</b>: start low and sparse, climb in pitch and get busier, reach a peak (often about two thirds of the way through), then come back home. Change <b>register</b>, <b>density</b> and <b>expression</b> (on guitar: bends, slides, vibrato) as you go.</p>',
-      task: 'Over the whole blues: bars 1–4 low and sparse, 5–8 higher, a peak around bars 9–10, and a calm ending on A in bar 11. Compare with the example melodies below.',
+      task: 'Over the whole blues: bars 1\u20134 low and sparse, 5\u20138 higher, a peak around bars 9\u201310, and a calm ending on A in bar 11. Compare with the example melodies below.',
       setup: () => ({ key: 9, scale: 'Blues', backing: 'blues', reps: 1, limit: null, notes: [], tool: 'draw' }) },
   ];
   /* ----- example melodies (written for this site), with what each bar does ----- */
   const IM_EXAMPLES = [
-    { id: 'blues', t: 'Minor-pentatonic blues in A', sub: '12-bar blues · A blues scale · 88 BPM',
+    { id: 'blues', t: 'Minor-pentatonic blues in A', sub: '12-bar blues \u00b7 A blues scale \u00b7 88 BPM',
       set: { key: 9, scale: 'Blues', backing: 'blues', reps: 1, bpm: 88, grid: 2, seventh: true },
       notes: [N8(0, 0, 1, 72), N8(0, 1, 1, 69), N8(0, 2, 2, 67), N8(0, 4, 4, 69),
         N8(1, 6, 1, 64), N8(1, 7, 1, 67),
@@ -7633,17 +7633,17 @@
         N8(11, 2, 1, 67), N8(11, 3, 1, 64), N8(11, 4, 2, 62), N8(11, 6, 2, 64)],
       bars: ['A7: the question. C over A7 is the "blue" minor 3rd against the chord\'s major 3rd (bend it a little on guitar); it settles on A, the root.',
         'Space. A two-note pickup leads into the next phrase.',
-        'Repeat the opening (repetition makes it memorable), then a new ending: down through E and D, then up to E♭, the blue note.',
-        'The answer: down to A, held. Question (bars 1–2) and answer (3–4).',
+        'Repeat the opening (repetition makes it memorable), then a new ending: down through E and D, then up to E\u266d, the blue note.',
+        'The answer: down to A, held. Question (bars 1\u20132) and answer (3\u20134).',
         'D7 arrives: C is the 7th of D7, a guide tone, and A is its 5th. The same notes as bar 1 in a new rhythm: the chord under them changed, so they sound different.',
         'Space, then a short climb from D (the root of D7).',
         'Back on A7: down to E, the 5th of A, held so the chord change is heard.',
         'Space and pickup again: breathing is part of the phrase.',
         'E7: the line falls to D, the 7th of E7 (a guide tone).',
-        'D7: C is the 7th of D7, so the guide tone steps D → C. The blue note E♭ leads up again.',
+        'D7: C is the 7th of D7, so the guide tone steps D \u2192 C. The blue note E\u266d leads up again.',
         'Home: E down to A, the root, held for the end of the phrase.',
         'Turnaround on E7: a little phrase that ends on E, the root of E7, pointing back to bar 1.'] },
-    { id: 'pop', t: 'Pop melody over I–V–vi–IV', sub: 'C major · major pentatonic plus B · 96 BPM, twice through',
+    { id: 'pop', t: 'Pop melody over I\u2013V\u2013vi\u2013IV', sub: 'C major \u00b7 major pentatonic plus B \u00b7 96 BPM, twice through',
       set: { key: 0, scale: 'Major pentatonic', backing: 'axis', reps: 2, bpm: 96, grid: 2, seventh: false },
       notes: [N8(0, 0, 2, 64), N8(0, 2, 2, 67), N8(0, 4, 1, 64), N8(0, 5, 1, 62), N8(0, 6, 2, 60),
         N8(1, 0, 3, 62), N8(1, 3, 1, 64), N8(1, 4, 2, 62),
@@ -7654,14 +7654,14 @@
         N8(6, 0, 1, 69), N8(6, 1, 1, 67), N8(6, 2, 2, 64), N8(6, 4, 2, 60), N8(6, 6, 2, 62),
         N8(7, 0, 2, 69), N8(7, 2, 2, 65), N8(7, 4, 1, 64), N8(7, 5, 1, 62), N8(7, 6, 2, 60)],
       bars: ['C: E and G, the 3rd and 5th of C, then down to the root. Every beat 1 in this melody is a chord tone.',
-        'G: D is the 5th of G. A small neighbour-note wiggle (D–E–D), then space.',
+        'G: D is the 5th of G. A small neighbour-note wiggle (D\u2013E\u2013D), then space.',
         'Am: C (the 3rd of Am) climbs to A, the root, high and held: the emotional peak of the first half.',
         'F: A is the 3rd of F; the line reaches C, the 5th, held so the loop can start again.',
         'C again, second time: G and E (the 5th and 3rd of C), then up to the high C, an octave above where bar 1 ended. The melody lifts for the second half.',
-        'G: D on top (5th of G), B (its 3rd, and the key’s leading note, which wants to rise to C) and G, the root. B is not in the pentatonic scale but it is in C major.',
+        'G: D on top (5th of G), B (its 3rd, and the key\u2019s leading note, which wants to rise to C) and G, the root. B is not in the pentatonic scale but it is in C major.',
         'Am: down the scale from A to C, then D: a long, falling phrase.',
-        'F: A and F (3rd and root of F), then down E–D–C to finish on C, the home note of the key.'] },
-    { id: 'jazz', t: 'Guide-tone line over a 2–5–1', sub: 'C major · Dm7 – G7 – Cmaj7, twice · 104 BPM',
+        'F: A and F (3rd and root of F), then down E\u2013D\u2013C to finish on C, the home note of the key.'] },
+    { id: 'jazz', t: 'Guide-tone line over a 2\u20135\u20131', sub: 'C major \u00b7 Dm7 \u2013 G7 \u2013 Cmaj7, twice \u00b7 104 BPM',
       set: { key: 0, scale: 'Major (Ionian)', backing: '251', reps: 2, bpm: 104, grid: 2, seventh: true, chromatic: true },
       notes: [N8(0, 0, 1, 62), N8(0, 1, 1, 65), N8(0, 2, 1, 69), N8(0, 3, 1, 72), N8(0, 4, 1, 69), N8(0, 5, 1, 67), N8(0, 6, 2, 65),
         N8(1, 0, 2, 65), N8(1, 2, 1, 67), N8(1, 3, 1, 69), N8(1, 4, 2, 71), N8(1, 6, 1, 74), N8(1, 7, 1, 75),
@@ -7670,20 +7670,20 @@
         N8(4, 0, 2, 65), N8(4, 2, 1, 64), N8(4, 3, 1, 62), N8(4, 4, 2, 59), N8(4, 6, 1, 62), N8(4, 7, 1, 63),
         N8(5, 0, 4, 64), N8(5, 4, 1, 67), N8(5, 5, 3, 71)],
       bars: ['Dm7: straight up the chord (D F A C), then down the scale to F, its 3rd.',
-        'G7: F stays (now the 7th of G7: a guide tone held over the change), climbs to B, the 3rd, then D and D♯, a chromatic approach.',
-        'Cmaj7: D♯ resolves up to E, the 3rd of C. Down to B, the major 7th, for that soft jazz colour.',
+        'G7: F stays (now the 7th of G7: a guide tone held over the change), climbs to B, the 3rd, then D and D\u266f, a chromatic approach.',
+        'Cmaj7: D\u266f resolves up to E, the 3rd of C. Down to B, the major 7th, for that soft jazz colour.',
         'Dm7 again: a rest first (space), then C (the 7th) down to F, the 3rd, held.',
-        'G7: F again on beat 1 (the guide tone), down to B (3rd of G7), then D–D♯ approaching E.',
-        'Cmaj7: E, the 3rd, held, then G and B. Guide tones in the whole line: F → F → E, twice.'] },
-    { id: 'jpop', t: 'J-pop melody over the royal road', sub: 'C major · IV – V – iii – vi (F G Em Am) · 100 BPM',
+        'G7: F again on beat 1 (the guide tone), down to B (3rd of G7), then D\u2013D\u266f approaching E.',
+        'Cmaj7: E, the 3rd, held, then G and B. Guide tones in the whole line: F \u2192 F \u2192 E, twice.'] },
+    { id: 'jpop', t: 'J-pop melody over the royal road', sub: 'C major \u00b7 IV \u2013 V \u2013 iii \u2013 vi (F G Em Am) \u00b7 100 BPM',
       set: { key: 0, scale: 'Major (Ionian)', backing: 'royal', reps: 1, bpm: 100, grid: 2, seventh: false, chromatic: true },
       notes: [N8(0, 0, 2, 69), N8(0, 2, 2, 72), N8(0, 4, 1, 69), N8(0, 5, 1, 67), N8(0, 6, 2, 65),
         N8(1, 0, 2, 67), N8(1, 2, 2, 71), N8(1, 4, 2, 74), N8(1, 6, 1, 72), N8(1, 7, 1, 71),
         N8(2, 0, 2, 71), N8(2, 2, 2, 67), N8(2, 4, 2, 64), N8(2, 6, 1, 67), N8(2, 7, 1, 68),
         N8(3, 0, 6, 69)],
       bars: ['F (IV): A and C, the 3rd and 5th of F, then down to F. Starting away from home gives J-pop its "lifting" feel.',
-        'G (V): G, B (the 3rd, the leading note) and D climb, then fall back to B, which wants to rise to C… but the progression does not go home.',
-        'Em (iii): B, G and E outline Em. G♯ at the end is a chromatic approach that pulls hard into A.',
+        'G (V): G, B (the 3rd, the leading note) and D climb, then fall back to B, which wants to rise to C\u2026 but the progression does not go home.',
+        'Em (iii): B, G and E outline Em. G\u266f at the end is a chromatic approach that pulls hard into A.',
         'Am (vi): A held, the root of the minor chord. Landing on vi instead of I gives the bittersweet, "not finished" sound of the royal road.'] },
   ];
   /* ==================== Lessons: music theory basics and improvising, every idea with an example you can hear and watch ==================== */
@@ -7704,64 +7704,64 @@
   }
   const LT_BLUES = () => ldChords('blues', 9, true, 4);
   const LT_THEORY = [
-    { id: 't1', t: '1. The twelve notes', b: '<p>Music uses just <b>12 notes</b>, then they repeat. On a guitar every fret is the next note. The letters A B C D E F G are the <b>natural</b> notes; between most of them sits one more note, called a <b>sharp</b> (♯, one fret up) or a <b>flat</b> (♭, one fret down). <b>B–C</b> and <b>E–F</b> have nothing in between.</p><p>Twelve frets up you reach the same note again, an <b>octave</b> higher: that is why the neck has the double dot at fret 12.</p>',
-      demo: () => ({ bpm: 120, title: 'Up the A string, fret by fret', notes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((f, i) => LN(i, f === 12 ? 4 : 1, 45 + f, f === 12 ? 'A again: an octave higher' : SHARP_NAMES[(9 + f) % 12].replace('#', '♯') + (f ? '' : ' (open string)'), 1, f)),
-        bars: ['Open A, then every fret is the next note: A, A♯, B, C, C♯, D, D♯, E…', '…F, F♯, G, G♯ and A again at fret 12, the octave.'] }),
+    { id: 't1', t: '1. The twelve notes', b: '<p>Music uses just <b>12 notes</b>, then they repeat. On a guitar every fret is the next note. The letters A B C D E F G are the <b>natural</b> notes; between most of them sits one more note, called a <b>sharp</b> (\u266f, one fret up) or a <b>flat</b> (\u266d, one fret down). <b>B\u2013C</b> and <b>E\u2013F</b> have nothing in between.</p><p>Twelve frets up you reach the same note again, an <b>octave</b> higher: that is why the neck has the double dot at fret 12.</p>',
+      demo: () => ({ bpm: 120, title: 'Up the A string, fret by fret', notes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((f, i) => LN(i, f === 12 ? 4 : 1, 45 + f, f === 12 ? 'A again: an octave higher' : SHARP_NAMES[(9 + f) % 12].replace('#', '\u266f') + (f ? '' : ' (open string)'), 1, f)),
+        bars: ['Open A, then every fret is the next note: A, A\u266f, B, C, C\u266f, D, D\u266f, E\u2026', '\u2026F, F\u266f, G, G\u266f and A again at fret 12, the octave.'] }),
       go: ['fretboard', 'e9', 'See all 12 notes on the neck'] },
     { id: 't2', t: '2. Half steps and whole steps', b: '<p>The distance between notes is counted in <b>steps</b>. One fret is a <b>half step</b> (a semitone), two frets are a <b>whole step</b> (a tone). Scales and chords are just patterns of half and whole steps, which is why the same shape works in every key.</p>',
-      demo: () => ({ bpm: 76, title: 'One fret, then two frets', notes: [LN(0, 2, 48, 'C', 1, 3), LN(2, 2, 49, 'C♯: one fret = a half step', 1, 4), LN(6, 2, 48, 'C', 1, 3), LN(8, 2, 50, 'D: two frets = a whole step', 1, 5), LN(12, 2, 52, 'E', 1, 7), LN(14, 2, 53, 'F: E to F is only a half step', 1, 8)],
-        bars: ['C to C♯: one fret, a half step.', 'C to D: two frets, a whole step. E to F: a half step, with no note between them.'] }),
+      demo: () => ({ bpm: 76, title: 'One fret, then two frets', notes: [LN(0, 2, 48, 'C', 1, 3), LN(2, 2, 49, 'C\u266f: one fret = a half step', 1, 4), LN(6, 2, 48, 'C', 1, 3), LN(8, 2, 50, 'D: two frets = a whole step', 1, 5), LN(12, 2, 52, 'E', 1, 7), LN(14, 2, 53, 'F: E to F is only a half step', 1, 8)],
+        bars: ['C to C\u266f: one fret, a half step.', 'C to D: two frets, a whole step. E to F: a half step, with no note between them.'] }),
       go: ['fretboard', 'e9', 'Open the chromatic scale'] },
-    { id: 't3', t: '3. The major scale', b: '<p>The major scale is the pattern <b>whole, whole, half, whole, whole, whole, half</b> (W W H W W W H). Start it on C and you get C D E F G A B C, the white keys of a piano. Start it on any note and you get that note’s major scale.</p><p>Each note has a number, its <b>degree</b>: C is 1, D is 2, E is 3… Chords and melodies are described with these numbers.</p>',
-      demo: () => ({ bpm: 92, title: 'C major, one octave up and back', notes: [[48, 1, 3, '1 · C'], [50, 1, 5, '2 · D: whole step'], [52, 2, 2, '3 · E: whole step'], [53, 2, 3, '4 · F: half step'], [55, 2, 5, '5 · G: whole step'], [57, 3, 2, '6 · A: whole step'], [59, 3, 4, '7 · B: whole step'], [60, 3, 5, '8 · C: half step, home']].map((x, i) => LN(i, i === 7 ? 4 : 1, x[0], x[3], x[1], x[2]))
-        .concat([[59, 3, 4, '7'], [57, 3, 2, '6'], [55, 2, 5, '5'], [53, 2, 3, '4'], [52, 2, 2, '3'], [50, 1, 5, '2'], [48, 1, 3, '1 · home']].map((x, i) => LN(12 + i, i === 6 ? 4 : 1, x[0], x[3], x[1], x[2]))),
+    { id: 't3', t: '3. The major scale', b: '<p>The major scale is the pattern <b>whole, whole, half, whole, whole, whole, half</b> (W W H W W W H). Start it on C and you get C D E F G A B C, the white keys of a piano. Start it on any note and you get that note\u2019s major scale.</p><p>Each note has a number, its <b>degree</b>: C is 1, D is 2, E is 3\u2026 Chords and melodies are described with these numbers.</p>',
+      demo: () => ({ bpm: 92, title: 'C major, one octave up and back', notes: [[48, 1, 3, '1 \u00b7 C'], [50, 1, 5, '2 \u00b7 D: whole step'], [52, 2, 2, '3 \u00b7 E: whole step'], [53, 2, 3, '4 \u00b7 F: half step'], [55, 2, 5, '5 \u00b7 G: whole step'], [57, 3, 2, '6 \u00b7 A: whole step'], [59, 3, 4, '7 \u00b7 B: whole step'], [60, 3, 5, '8 \u00b7 C: half step, home']].map((x, i) => LN(i, i === 7 ? 4 : 1, x[0], x[3], x[1], x[2]))
+        .concat([[59, 3, 4, '7'], [57, 3, 2, '6'], [55, 2, 5, '5'], [53, 2, 3, '4'], [52, 2, 2, '3'], [50, 1, 5, '2'], [48, 1, 3, '1 \u00b7 home']].map((x, i) => LN(12 + i, i === 6 ? 4 : 1, x[0], x[3], x[1], x[2]))),
         bars: ['Up: W W H W W W H.', 'Down again to C, the home note (1).'] }),
       go: ['fretboard', 'e0', 'Open the major scale'] },
     { id: 't4', t: '4. Chords: notes stacked in thirds', b: '<p>A <b>chord</b> is three or more notes played together. The basic chord, a <b>triad</b>, takes every other note of the scale: <b>1, 3 and 5</b>. In C that is C, E and G. Every C chord shape on the guitar is just those three notes, repeated on different strings.</p>',
-      demo: () => ({ bpm: 80, title: 'C, E and G, then all together', notes: [LN(0, 2, 48, '1 · C, the root', 1, 3), LN(2, 2, 52, '3 · E, the 3rd', 2, 2), LN(4, 2, 55, '5 · G, the 5th', 3, 0)].concat(LCH(8, 8, [-1, 3, 2, 0, 1, 0], 'Together: the C chord (C E G C E)')),
+      demo: () => ({ bpm: 80, title: 'C, E and G, then all together', notes: [LN(0, 2, 48, '1 \u00b7 C, the root', 1, 3), LN(2, 2, 52, '3 \u00b7 E, the 3rd', 2, 2), LN(4, 2, 55, '5 \u00b7 G, the 5th', 3, 0)].concat(LCH(8, 8, [-1, 3, 2, 0, 1, 0], 'Together: the C chord (C E G C E)')),
         bars: ['One by one: the root, the 3rd and the 5th.', 'All together: an open C chord is C, E, G, C and E.'] }),
       go: ['keys', null, 'See the chords of C'] },
-    { id: 't5', t: '5. Major or minor: one fret', b: '<p>Move the <b>3rd</b> of a chord down one fret and a <b>major</b> chord becomes <b>minor</b>. That single note decides whether a chord sounds bright or sad. C major is C E G; C minor is C E♭ G.</p>',
-      demo: () => ({ bpm: 80, title: 'C major, then C minor', notes: [LN(0, 1, 48, 'C', 1, 3), LN(1, 1, 52, 'E: the major 3rd', 2, 2), LN(2, 2, 55, 'G', 3, 0)].concat(LCH(4, 4, [-1, 3, 2, 0, 1, 0], 'C major: bright')).concat([LN(8, 1, 48, 'C', 1, 3), LN(9, 1, 51, 'E♭: the minor 3rd, one fret lower', 2, 1), LN(10, 2, 55, 'G', 3, 0)]).concat(LCH(12, 4, [-1, 3, 1, 0, 1, -1], 'C minor: darker')),
-        bars: ['C major: the 3rd is E.', 'C minor: the 3rd drops one fret to E♭.'] }),
+    { id: 't5', t: '5. Major or minor: one fret', b: '<p>Move the <b>3rd</b> of a chord down one fret and a <b>major</b> chord becomes <b>minor</b>. That single note decides whether a chord sounds bright or sad. C major is C E G; C minor is C E\u266d G.</p>',
+      demo: () => ({ bpm: 80, title: 'C major, then C minor', notes: [LN(0, 1, 48, 'C', 1, 3), LN(1, 1, 52, 'E: the major 3rd', 2, 2), LN(2, 2, 55, 'G', 3, 0)].concat(LCH(4, 4, [-1, 3, 2, 0, 1, 0], 'C major: bright')).concat([LN(8, 1, 48, 'C', 1, 3), LN(9, 1, 51, 'E\u266d: the minor 3rd, one fret lower', 2, 1), LN(10, 2, 55, 'G', 3, 0)]).concat(LCH(12, 4, [-1, 3, 1, 0, 1, -1], 'C minor: darker')),
+        bars: ['C major: the 3rd is E.', 'C minor: the 3rd drops one fret to E\u266d.'] }),
       go: ['keys', null, 'Compare major and minor keys'] },
-    { id: 't6', t: '6. Chords in a key: I, IV, V and vi', b: '<p>Build a triad on every note of the major scale and you get the <b>chords of the key</b>, numbered with Roman numerals: big for major (I, IV, V), small for minor (ii, iii, vi), and vii° for the one diminished chord (B° in C, which works like a softer V). In C, <b>I</b> is C (home), <b>IV</b> is F, <b>V</b> is G (it wants to go home) and <b>vi</b> is Am (the sad one). Thousands of songs use only these four.</p>',
-      demo: () => ({ bpm: 92, title: 'I – V – vi – IV in C', notes: LCH(0, 8, [-1, 3, 2, 0, 1, 0], 'I · C: home').concat(LCH(8, 8, [3, 2, 0, 0, 0, 3], 'V · G: tension, wants to go home')).concat(LCH(16, 8, [-1, 0, 2, 2, 1, 0], 'vi · Am: the sad relative')).concat(LCH(24, 8, [-1, -1, 3, 2, 1, 1], 'IV · F: open and hopeful')),
+    { id: 't6', t: '6. Chords in a key: I, IV, V and vi', b: '<p>Build a triad on every note of the major scale and you get the <b>chords of the key</b>, numbered with Roman numerals: big for major (I, IV, V), small for minor (ii, iii, vi), and vii\u00b0 for the one diminished chord (B\u00b0 in C, which works like a softer V). In C, <b>I</b> is C (home), <b>IV</b> is F, <b>V</b> is G (it wants to go home) and <b>vi</b> is Am (the sad one). Thousands of songs use only these four.</p>',
+      demo: () => ({ bpm: 92, title: 'I \u2013 V \u2013 vi \u2013 IV in C', notes: LCH(0, 8, [-1, 3, 2, 0, 1, 0], 'I \u00b7 C: home').concat(LCH(8, 8, [3, 2, 0, 0, 0, 3], 'V \u00b7 G: tension, wants to go home')).concat(LCH(16, 8, [-1, 0, 2, 2, 1, 0], 'vi \u00b7 Am: the sad relative')).concat(LCH(24, 8, [-1, -1, 3, 2, 1, 1], 'IV \u00b7 F: open and hopeful')),
         bars: ['I: C, home.', 'V: G, tension.', 'vi: Am, the minor chord of the key.', 'IV: F, and back to the start.'] }),
       go: ['progression', null, 'Build a progression'] },
-    { id: 't7', t: '7. The pentatonic box', b: '<p>The <b>pentatonic</b> scale has just 5 notes and no two of them are a half step apart, so nothing inside it rubs harshly. That is why most guitarists learn to improvise with it first. The <b>A minor pentatonic</b> is A C D E G; at the 5th fret it fits in one hand position, the famous “box”.</p>',
+    { id: 't7', t: '7. The pentatonic box', b: '<p>The <b>pentatonic</b> scale has just 5 notes and no two of them are a half step apart, so nothing inside it rubs harshly. That is why most guitarists learn to improvise with it first. The <b>A minor pentatonic</b> is A C D E G; at the 5th fret it fits in one hand position, the famous \u201cbox\u201d.</p>',
       demo: () => ({ bpm: 104, root: 9, title: 'A minor pentatonic, 5th position', chords: [0, 1, 2, 3].map(() => ({ name: 'Am', tones: [{ name: 'A', pc: 9, label: '1' }, { name: 'C', pc: 0, label: 'b3' }, { name: 'E', pc: 4, label: '5' }], beats: 4, frets: [5, 7, 7, 5, 5, 5] })),
-        notes: (() => { const up = [[0, 5, 'A · 1'], [0, 8, 'C · ♭3'], [1, 5, 'D · 4'], [1, 7, 'E · 5'], [2, 5, 'G · ♭7'], [2, 7, 'A · 1'], [3, 5, 'C · ♭3'], [3, 7, 'D · 4'], [4, 5, 'E · 5'], [4, 8, 'G · ♭7'], [5, 5, 'A · 1'], [5, 8, 'C · ♭3']]; const seq = up.concat(up.slice(0, -1).reverse()); return seq.map((x, i) => LN(i, i === seq.length - 1 ? 4 : 1, OPEN[x[0]] + x[1], x[2], x[0], x[1])); })(),
+        notes: (() => { const up = [[0, 5, 'A \u00b7 1'], [0, 8, 'C \u00b7 \u266d3'], [1, 5, 'D \u00b7 4'], [1, 7, 'E \u00b7 5'], [2, 5, 'G \u00b7 \u266d7'], [2, 7, 'A \u00b7 1'], [3, 5, 'C \u00b7 \u266d3'], [3, 7, 'D \u00b7 4'], [4, 5, 'E \u00b7 5'], [4, 8, 'G \u00b7 \u266d7'], [5, 5, 'A \u00b7 1'], [5, 8, 'C \u00b7 \u266d3']]; const seq = up.concat(up.slice(0, -1).reverse()); return seq.map((x, i) => LN(i, i === seq.length - 1 ? 4 : 1, OPEN[x[0]] + x[1], x[2], x[0], x[1])); })(),
         bars: ['Up the box: two notes on every string.', 'And back down to A, the root.', '', ''] }),
       go: ['fretboard', 'e5', 'Open the minor pentatonic'] },
-    { id: 't8', t: '8. Beats and rhythm', b: '<p>Music moves on a steady <b>beat</b>, usually counted <b>1 2 3 4</b> (one bar). Split each beat in two and you get <b>8th notes</b>, counted <b>1 & 2 & 3 & 4 &</b>. Notes that start on the “&” instead of the number feel <b>syncopated</b>: that is where the groove comes from.</p>',
+    { id: 't8', t: '8. Beats and rhythm', b: '<p>Music moves on a steady <b>beat</b>, usually counted <b>1 2 3 4</b> (one bar). Split each beat in two and you get <b>8th notes</b>, counted <b>1 & 2 & 3 & 4 &</b>. Notes that start on the \u201c&\u201d instead of the number feel <b>syncopated</b>: that is where the groove comes from.</p>',
       demo: () => ({ bpm: 90, click: true, title: 'Quarters, 8ths, then off the beat', notes: [0, 2, 4, 6].map((s, i) => LN(s, 2, 57, String(i + 1))).concat([0, 1, 2, 3, 4, 5, 6, 7].map((s) => LN(8 + s, 1, 57, s % 2 ? '&' : String(s / 2 + 1)))).concat([LN(16, 1, 57, '1'), LN(17, 2, 60, '& (off the beat)'), LN(19, 1, 57, '& again'), LN(20, 1, 62, '3'), LN(21, 3, 64, '& held over 4')]),
-        bars: ['Quarter notes: one note on every beat, 1 2 3 4.', '8th notes: two per beat, 1 & 2 & 3 & 4 &.', 'Syncopation: notes that start on the “&” push the groove forward.'] }),
+        bars: ['Quarter notes: one note on every beat, 1 2 3 4.', '8th notes: two per beat, 1 & 2 & 3 & 4 &.', 'Syncopation: notes that start on the \u201c&\u201d push the groove forward.'] }),
       go: ['progression', null, 'Try strumming patterns'] },
-    { id: 't9', t: '9. Intervals: the distance between two notes', b: '<p>An <b>interval</b> is the distance between two notes, counted in half steps (frets) and named by its size: a <b>major 3rd</b> is 4 frets, a <b>perfect 5th</b> 7 frets, an <b>octave</b> 12. Every chord and scale is a set of intervals measured from its root, which is where the numbers 1, ♭3, 5, ♭7 on this site come from.</p><p>On the guitar each interval is also a <b>shape</b> you can move anywhere: a 5th is one string up and two frets up (the power chord); an octave is two strings up and two frets up. Strings tuned E A D G B E sit a 4th apart, except G to B, a major 3rd, so any shape that crosses from the G string to the B string moves one fret higher.</p><p>Song openings help you hear them: a perfect 4th starts “Here Comes the Bride”, a perfect 5th starts “Twinkle, Twinkle”, an octave starts “Somewhere Over the Rainbow”.</p>',
-      demo: () => ({ bpm: 96, title: 'Every interval up from C', notes: [[49, 1, 4, 'minor 2nd · 1 fret'], [50, 1, 5, 'major 2nd · 2 frets'], [51, 1, 6, 'minor 3rd · 3 frets'], [52, 2, 2, 'major 3rd · 4 frets'], [53, 2, 3, 'perfect 4th · 5 frets'], [54, 2, 4, 'tritone · 6 frets'], [55, 2, 5, 'perfect 5th · 7 frets'], [56, 2, 6, 'minor 6th · 8 frets'], [57, 3, 2, 'major 6th · 9 frets'], [58, 3, 3, 'minor 7th · 10 frets'], [59, 3, 4, 'major 7th · 11 frets'], [60, 3, 5, 'octave · 12 frets']].reduce((a, x, i) => a.concat([LN(i * 4, 2, 48, i ? '' : 'C, the root', 1, 3), LN(i * 4 + 2, 2, x[0], x[3], x[1], x[2])]), []),
-        bars: ['C to D♭, then C to D: the 2nds.', 'C to E♭ and C to E: the minor and major 3rds that make a chord minor or major.', 'C to F, the perfect 4th, and C to F♯, the tritone (the most restless interval).', 'C to G, the perfect 5th (the power chord), and C to A♭.', 'C to A, then C to B♭: the ♭7 of a dominant chord.', 'C to B, the major 7th, and C to C, the octave.'] }),
+    { id: 't9', t: '9. Intervals: the distance between two notes', b: '<p>An <b>interval</b> is the distance between two notes, counted in half steps (frets) and named by its size: a <b>major 3rd</b> is 4 frets, a <b>perfect 5th</b> 7 frets, an <b>octave</b> 12. Every chord and scale is a set of intervals measured from its root, which is where the numbers 1, \u266d3, 5, \u266d7 on this site come from.</p><p>On the guitar each interval is also a <b>shape</b> you can move anywhere: a 5th is one string up and two frets up (the power chord); an octave is two strings up and two frets up. Strings tuned E A D G B E sit a 4th apart, except G to B, a major 3rd, so any shape that crosses from the G string to the B string moves one fret higher.</p><p>Song openings help you hear them: a perfect 4th starts \u201cHere Comes the Bride\u201d, a perfect 5th starts \u201cTwinkle, Twinkle\u201d, an octave starts \u201cSomewhere Over the Rainbow\u201d.</p>',
+      demo: () => ({ bpm: 96, title: 'Every interval up from C', notes: [[49, 1, 4, 'minor 2nd \u00b7 1 fret'], [50, 1, 5, 'major 2nd \u00b7 2 frets'], [51, 1, 6, 'minor 3rd \u00b7 3 frets'], [52, 2, 2, 'major 3rd \u00b7 4 frets'], [53, 2, 3, 'perfect 4th \u00b7 5 frets'], [54, 2, 4, 'tritone \u00b7 6 frets'], [55, 2, 5, 'perfect 5th \u00b7 7 frets'], [56, 2, 6, 'minor 6th \u00b7 8 frets'], [57, 3, 2, 'major 6th \u00b7 9 frets'], [58, 3, 3, 'minor 7th \u00b7 10 frets'], [59, 3, 4, 'major 7th \u00b7 11 frets'], [60, 3, 5, 'octave \u00b7 12 frets']].reduce((a, x, i) => a.concat([LN(i * 4, 2, 48, i ? '' : 'C, the root', 1, 3), LN(i * 4 + 2, 2, x[0], x[3], x[1], x[2])]), []),
+        bars: ['C to D\u266d, then C to D: the 2nds.', 'C to E\u266d and C to E: the minor and major 3rds that make a chord minor or major.', 'C to F, the perfect 4th, and C to F\u266f, the tritone (the most restless interval).', 'C to G, the perfect 5th (the power chord), and C to A\u266d.', 'C to A, then C to B\u266d: the \u266d7 of a dominant chord.', 'C to B, the major 7th, and C to C, the octave.'] }),
       go: ['ear', null, 'Train your ear on intervals'] },
-    { id: 't10', t: '10. Minor keys and the relative minor', b: '<p>Every major key has a <b>relative minor</b> that uses exactly the same notes, starting on its 6th note: C major and <b>A minor</b> share C D E F G A B. Only the home note changes, and with it the mood. The natural minor scale is <b>W H W W H W W</b>.</p><p>One problem: in natural minor the chord on the 5th note is <b>minor</b> (Em in A minor), and it pulls home only weakly, because G is a whole step below A. So songs in minor usually raise that note a half step (G becomes <b>G♯</b>), which makes the chord <b>E</b> or <b>E7</b>: a strong V that leads home. That raised 7th is the <b>harmonic minor</b> scale.</p><p>On the guitar the relative minor is three frets below the major: the A minor pentatonic box at fret 5 is also the C major pentatonic.</p>',
-      demo: () => ({ bpm: 84, title: 'A minor: Em, then E7, going home', notes: LCH(0, 8, [-1, 0, 2, 2, 1, 0], 'i · Am: home in A minor').concat(LCH(8, 8, [0, 2, 2, 0, 0, 0], 'v · Em: natural minor, a weak pull')).concat(LCH(16, 8, [-1, 0, 2, 2, 1, 0], 'Am')).concat(LCH(24, 8, [0, 2, 0, 1, 0, 0], 'V7 · E7: G♯ is a half step below A')).concat(LCH(32, 8, [-1, 0, 2, 2, 1, 0], 'Am: home, and this time it lands')),
-        bars: ['Am: the same notes as C major, but A is home.', 'Em: the 5th chord of natural minor. It barely pulls.', 'Back to Am.', 'E7: raise G to G♯ (harmonic minor) and the pull is strong.', 'Am: a real arrival.'] }),
+    { id: 't10', t: '10. Minor keys and the relative minor', b: '<p>Every major key has a <b>relative minor</b> that uses exactly the same notes, starting on its 6th note: C major and <b>A minor</b> share C D E F G A B. Only the home note changes, and with it the mood. The natural minor scale is <b>W H W W H W W</b>.</p><p>One problem: in natural minor the chord on the 5th note is <b>minor</b> (Em in A minor), and it pulls home only weakly, because G is a whole step below A. So songs in minor usually raise that note a half step (G becomes <b>G\u266f</b>), which makes the chord <b>E</b> or <b>E7</b>: a strong V that leads home. That raised 7th is the <b>harmonic minor</b> scale.</p><p>On the guitar the relative minor is three frets below the major: the A minor pentatonic box at fret 5 is also the C major pentatonic.</p>',
+      demo: () => ({ bpm: 84, title: 'A minor: Em, then E7, going home', notes: LCH(0, 8, [-1, 0, 2, 2, 1, 0], 'i \u00b7 Am: home in A minor').concat(LCH(8, 8, [0, 2, 2, 0, 0, 0], 'v \u00b7 Em: natural minor, a weak pull')).concat(LCH(16, 8, [-1, 0, 2, 2, 1, 0], 'Am')).concat(LCH(24, 8, [0, 2, 0, 1, 0, 0], 'V7 \u00b7 E7: G\u266f is a half step below A')).concat(LCH(32, 8, [-1, 0, 2, 2, 1, 0], 'Am: home, and this time it lands')),
+        bars: ['Am: the same notes as C major, but A is home.', 'Em: the 5th chord of natural minor. It barely pulls.', 'Back to Am.', 'E7: raise G to G\u266f (harmonic minor) and the pull is strong.', 'Am: a real arrival.'] }),
       go: ['fretboard', 'e2', 'Open the harmonic minor'] },
-    { id: 't11', t: '11. Seventh chords', b: '<p>Stack one more third on a triad and you get a <b>seventh chord</b>, with four notes: 1, 3, 5 and 7. Four kinds cover almost everything:</p><p><b>maj7</b> (1 3 5 7): soft and dreamy. <b>7</b>, the dominant 7th (1 3 5 ♭7): bluesy, and it wants to move on. <b>m7</b> (1 ♭3 5 ♭7): mellow minor. <b>m7♭5</b>, or half-diminished ø (1 ♭3 ♭5 ♭7): tense, and it leads to V in minor keys.</p><p>Build a 7th chord on every note of C major and you get <b>Cmaj7 Dm7 Em7 Fmaj7 G7 Am7 Bm7♭5</b>. Only one of them, the V, is a dominant 7th, which is why G7 points so clearly at C. The <b>ii–V–I</b> (Dm7 – G7 – Cmaj7) is the core move of jazz.</p>',
-      demo: () => ({ bpm: 80, title: 'Four kinds of 7th chord, then a ii–V–I', notes: LCH(0, 8, [-1, 3, 2, 0, 0, 0], 'Cmaj7: 1 3 5 7, soft').concat(LCH(8, 8, [-1, 3, 2, 3, 1, 0], 'C7: the ♭7 adds a bluesy pull')).concat(LCH(16, 8, [-1, 3, 1, 3, 1, -1], 'Cm7: minor 3rd and ♭7, mellow')).concat(LCH(24, 8, [-1, 2, 3, 2, 3, -1], 'Bm7♭5: tense, half-diminished')).concat(LCH(32, 8, [-1, -1, 0, 2, 1, 1], 'ii · Dm7')).concat(LCH(40, 8, [3, 2, 0, 0, 0, 1], 'V · G7')).concat(LCH(48, 16, [-1, 3, 2, 0, 0, 0], 'I · Cmaj7: home')),
-        bars: ['Cmaj7: a major 7th on top.', 'C7: the dominant 7th, with B♭.', 'Cm7: the minor 7th chord.', 'Bm7♭5: the half-diminished chord.', 'ii: Dm7.', 'V: G7, the only dominant 7th in the key.', 'I: Cmaj7, home.', ''] }),
+    { id: 't11', t: '11. Seventh chords', b: '<p>Stack one more third on a triad and you get a <b>seventh chord</b>, with four notes: 1, 3, 5 and 7. Four kinds cover almost everything:</p><p><b>maj7</b> (1 3 5 7): soft and dreamy. <b>7</b>, the dominant 7th (1 3 5 \u266d7): bluesy, and it wants to move on. <b>m7</b> (1 \u266d3 5 \u266d7): mellow minor. <b>m7\u266d5</b>, or half-diminished \u00f8 (1 \u266d3 \u266d5 \u266d7): tense, and it leads to V in minor keys.</p><p>Build a 7th chord on every note of C major and you get <b>Cmaj7 Dm7 Em7 Fmaj7 G7 Am7 Bm7\u266d5</b>. Only one of them, the V, is a dominant 7th, which is why G7 points so clearly at C. The <b>ii\u2013V\u2013I</b> (Dm7 \u2013 G7 \u2013 Cmaj7) is the core move of jazz.</p>',
+      demo: () => ({ bpm: 80, title: 'Four kinds of 7th chord, then a ii\u2013V\u2013I', notes: LCH(0, 8, [-1, 3, 2, 0, 0, 0], 'Cmaj7: 1 3 5 7, soft').concat(LCH(8, 8, [-1, 3, 2, 3, 1, 0], 'C7: the \u266d7 adds a bluesy pull')).concat(LCH(16, 8, [-1, 3, 1, 3, 1, -1], 'Cm7: minor 3rd and \u266d7, mellow')).concat(LCH(24, 8, [-1, 2, 3, 2, 3, -1], 'Bm7\u266d5: tense, half-diminished')).concat(LCH(32, 8, [-1, -1, 0, 2, 1, 1], 'ii \u00b7 Dm7')).concat(LCH(40, 8, [3, 2, 0, 0, 0, 1], 'V \u00b7 G7')).concat(LCH(48, 16, [-1, 3, 2, 0, 0, 0], 'I \u00b7 Cmaj7: home')),
+        bars: ['Cmaj7: a major 7th on top.', 'C7: the dominant 7th, with B\u266d.', 'Cm7: the minor 7th chord.', 'Bm7\u266d5: the half-diminished chord.', 'ii: Dm7.', 'V: G7, the only dominant 7th in the key.', 'I: Cmaj7, home.', ''] }),
       go: ['keys', null, 'See the 7th chords of any key'] },
-    { id: 't12', t: '12. The circle of fifths', b: '<p>Go up a <b>perfect 5th</b> from C and you reach G; keep going and you pass through every key once before you come back to C: <b>C G D A E B F♯ / G♭ D♭ A♭ E♭ B♭ F</b>. That loop is the <b>circle of fifths</b>.</p><p>It does three jobs. Each step clockwise <b>adds one sharp</b> (G has F♯, D adds C♯…) and each step the other way adds one flat. Keys next to each other share six of their seven notes, so they are the easiest to <b>change key</b> to. And the <b>I, IV and V</b> of a key sit side by side: F, C and G for C major.</p><p>Chords also love to move <b>down a fifth</b> (counter-clockwise): Am – Dm – G – C walks home around the circle, and so does the ii–V–I.</p>',
-      demo: () => ({ bpm: 88, title: 'Around the circle: Am – Dm – G7 – C', notes: LCH(0, 8, [-1, 0, 2, 2, 1, 0], 'vi · Am').concat(LCH(8, 8, [-1, -1, 0, 2, 3, 1], 'ii · Dm: a 5th down from A')).concat(LCH(16, 8, [3, 2, 0, 0, 0, 1], 'V · G7: a 5th down from D')).concat(LCH(24, 8, [-1, 3, 2, 0, 1, 0], 'I · C: a 5th down from G, home')),
+    { id: 't12', t: '12. The circle of fifths', b: '<p>Go up a <b>perfect 5th</b> from C and you reach G; keep going and you pass through every key once before you come back to C: <b>C G D A E B F\u266f / G\u266d D\u266d A\u266d E\u266d B\u266d F</b>. That loop is the <b>circle of fifths</b>.</p><p>It does three jobs. Each step clockwise <b>adds one sharp</b> (G has F\u266f, D adds C\u266f\u2026) and each step the other way adds one flat. Keys next to each other share six of their seven notes, so they are the easiest to <b>change key</b> to. And the <b>I, IV and V</b> of a key sit side by side: F, C and G for C major.</p><p>Chords also love to move <b>down a fifth</b> (counter-clockwise): Am \u2013 Dm \u2013 G \u2013 C walks home around the circle, and so does the ii\u2013V\u2013I.</p>',
+      demo: () => ({ bpm: 88, title: 'Around the circle: Am \u2013 Dm \u2013 G7 \u2013 C', notes: LCH(0, 8, [-1, 0, 2, 2, 1, 0], 'vi \u00b7 Am').concat(LCH(8, 8, [-1, -1, 0, 2, 3, 1], 'ii \u00b7 Dm: a 5th down from A')).concat(LCH(16, 8, [3, 2, 0, 0, 0, 1], 'V \u00b7 G7: a 5th down from D')).concat(LCH(24, 8, [-1, 3, 2, 0, 1, 0], 'I \u00b7 C: a 5th down from G, home')),
         bars: ['Am, the vi chord.', 'Down a 5th: Dm.', 'Down a 5th: G7.', 'Down a 5th: C, home.'] }),
       go: ['keys', null, 'Explore the keys'] },
-    { id: 't13', t: '13. Modes: one set of notes, a different home', b: '<p>Play the notes of C major but treat a different note as home and you get a <b>mode</b>. Each one has its own colour, and each is easiest to learn as the major or minor scale with one note changed:</p><p><b>Lydian</b>: major with a raised 4th (♯4), the brightest. <b>Ionian</b>: the major scale. <b>Mixolydian</b>: major with a ♭7, the sound of rock and of dominant 7th chords. <b>Dorian</b>: minor with a raised 6th, the sound of funk and soul vamps. <b>Aeolian</b>: the natural minor. <b>Phrygian</b>: minor with a ♭2, dark and Spanish-sounding. <b>Locrian</b>: minor with ♭2 and ♭5, the darkest and rarely used as a home.</p><p>To hear a mode, keep its home note sounding (a drone or one chord) and lean on its special note.</p>',
+    { id: 't13', t: '13. Modes: one set of notes, a different home', b: '<p>Play the notes of C major but treat a different note as home and you get a <b>mode</b>. Each one has its own colour, and each is easiest to learn as the major or minor scale with one note changed:</p><p><b>Lydian</b>: major with a raised 4th (\u266f4), the brightest. <b>Ionian</b>: the major scale. <b>Mixolydian</b>: major with a \u266d7, the sound of rock and of dominant 7th chords. <b>Dorian</b>: minor with a raised 6th, the sound of funk and soul vamps. <b>Aeolian</b>: the natural minor. <b>Phrygian</b>: minor with a \u266d2, dark and Spanish-sounding. <b>Locrian</b>: minor with \u266d2 and \u266d5, the darkest and rarely used as a home.</p><p>To hear a mode, keep its home note sounding (a drone or one chord) and lean on its special note.</p>',
       demo: () => { const C = { name: 'C', tones: [{ name: 'C', pc: 0, label: '1' }, { name: 'E', pc: 4, label: '3' }, { name: 'G', pc: 7, label: '5' }], beats: 4, frets: [-1, 3, 2, 0, 1, 0] };
         const run = (from, sev, lab) => [[48, 1, 3, '1'], [50, 1, 5, '2'], [52, 2, 2, '3'], [53, 2, 3, '4'], [55, 2, 5, '5'], [57, 3, 2, '6'], [sev[0], 3, sev[1], sev[2]], [60, 3, 5, '1']].map((x, i) => LN(from + i, i === 7 ? 1 : 1, x[0], i === 0 ? lab : x[3], x[1], x[2]));
-        return { bpm: 100, root: 0, title: 'C Ionian, then C Mixolydian', chords: [C, C, C, C], notes: run(0, [59, 4, '7'], 'C Ionian (major)').concat(run(8, [59, 4, '7'], '')).concat(run(16, [58, 3, '♭7: Mixolydian'], 'C Mixolydian')).concat(run(24, [58, 3, '♭7'], '')),
-          bars: ['C major (Ionian), over a C chord.', 'Again: B, the 7th, leads up to C.', 'C Mixolydian: the same, with B♭.', 'The ♭7 makes it rock instead of resolve.'] }; },
+        return { bpm: 100, root: 0, title: 'C Ionian, then C Mixolydian', chords: [C, C, C, C], notes: run(0, [59, 4, '7'], 'C Ionian (major)').concat(run(8, [59, 4, '7'], '')).concat(run(16, [58, 3, '\u266d7: Mixolydian'], 'C Mixolydian')).concat(run(24, [58, 3, '\u266d7'], '')),
+          bars: ['C major (Ionian), over a C chord.', 'Again: B, the 7th, leads up to C.', 'C Mixolydian: the same, with B\u266d.', 'The \u266d7 makes it rock instead of resolve.'] }; },
       go: ['fretboard', 'e14', 'Open the Mixolydian mode'] },
     { id: 't14', t: '14. The CAGED system: one chord all over the neck', b: '<p>The open chords <b>C, A, G, E and D</b> are also five moveable shapes. Slide each one up the neck and it becomes a different chord, and the five shapes of any one chord <b>link up end to end</b> in that order: C, A, G, E, D, then C again an octave higher.</p><p>For a C chord: the open <b>C shape</b>, the <b>A shape</b> barred at fret 3, the <b>G shape</b> around fret 5, the <b>E shape</b> barred at fret 8, the <b>D shape</b> at fret 10. Each shape has its root in a known place, so once you know where the roots are you can find any chord anywhere. The same five areas hold five scale patterns and arpeggios, which is how CAGED maps the whole neck.</p><p>It works only in standard tuning, and the G and D shapes are awkward as full chords: players usually use just part of them.</p>',
-      demo: () => ({ bpm: 76, title: 'One C chord in five places', notes: LCH(0, 8, [-1, 3, 2, 0, 1, 0], 'C shape · open').concat(LCH(8, 8, [-1, 3, 5, 5, 5, 3], 'A shape · fret 3')).concat(LCH(16, 8, [8, 7, 5, 5, 5, 8], 'G shape · fret 5')).concat(LCH(24, 8, [8, 10, 10, 9, 8, 8], 'E shape · fret 8')).concat(LCH(32, 8, [-1, -1, 10, 12, 13, 12], 'D shape · fret 10')),
+      demo: () => ({ bpm: 76, title: 'One C chord in five places', notes: LCH(0, 8, [-1, 3, 2, 0, 1, 0], 'C shape \u00b7 open').concat(LCH(8, 8, [-1, 3, 5, 5, 5, 3], 'A shape \u00b7 fret 3')).concat(LCH(16, 8, [8, 7, 5, 5, 5, 8], 'G shape \u00b7 fret 5')).concat(LCH(24, 8, [8, 10, 10, 9, 8, 8], 'E shape \u00b7 fret 8')).concat(LCH(32, 8, [-1, -1, 10, 12, 13, 12], 'D shape \u00b7 fret 10')),
         bars: ['The C shape: the open C chord.', 'The A shape: an A chord barred at fret 3 is C.', 'The G shape, around fret 5.', 'The E shape: an E chord barred at fret 8.', 'The D shape at fret 10. Next comes the C shape again at fret 12.'] }),
       go: ['progression', null, 'Try shapes on the chord page'] },
   ];
@@ -7779,16 +7779,16 @@
       bars: ['C: E (3rd) to G (5th).', 'G: G (root), through E, to D (5th).', 'Am: A (root) down to C (3rd).', 'F: A (3rd) up to C (5th).'] }),
     () => ({ bpm: 96, chords: ldChords('251', 0, true, 3), title: 'Guide tones: F, F, E', notes: [LB(0, 0, 1, 74), LB(0, 1, 1, 72), LB(0, 2, 1, 69), LB(0, 3, 1, 67), LB(0, 4, 4, 65, 'F: 3rd of Dm7'), LB(1, 0, 6, 65, 'F stays: now the 7th of G7'), LB(1, 6, 1, 67), LB(1, 7, 1, 66), LB(2, 0, 8, 64, 'E: 3rd of Cmaj7')],
       bars: ['Dm7: down to F, its 3rd.', 'G7: F holds over the change; it is now the 7th.', 'Cmaj7: F falls a half step to E, the 3rd.'] }),
-    () => ({ bpm: 96, chords: ldChords('axis', 0, false, 4), title: 'A half step into every chord', notes: [LB(0, 0, 1, 63, 'D♯ (not in the key)'), LB(0, 1, 3, 64, 'into E, 3rd of C'), LB(0, 4, 2, 67), LB(0, 6, 2, 64), LB(1, 0, 1, 70, 'A♯'), LB(1, 1, 3, 71, 'into B, 3rd of G'), LB(1, 4, 4, 67), LB(2, 0, 1, 68, 'G♯'), LB(2, 1, 3, 69, 'into A, root of Am'), LB(2, 4, 4, 72), LB(3, 0, 1, 66, 'F♯, from above'), LB(3, 1, 3, 65, 'into F, root of F'), LB(3, 4, 4, 69)],
-      bars: ['D♯ slides up into E.', 'A♯ slides up into B.', 'G♯ slides up into A.', 'F♯ slides down into F.'] }),
+    () => ({ bpm: 96, chords: ldChords('axis', 0, false, 4), title: 'A half step into every chord', notes: [LB(0, 0, 1, 63, 'D\u266f (not in the key)'), LB(0, 1, 3, 64, 'into E, 3rd of C'), LB(0, 4, 2, 67), LB(0, 6, 2, 64), LB(1, 0, 1, 70, 'A\u266f'), LB(1, 1, 3, 71, 'into B, 3rd of G'), LB(1, 4, 4, 67), LB(2, 0, 1, 68, 'G\u266f'), LB(2, 1, 3, 69, 'into A, root of Am'), LB(2, 4, 4, 72), LB(3, 0, 1, 66, 'F\u266f, from above'), LB(3, 1, 3, 65, 'into F, root of F'), LB(3, 4, 4, 69)],
+      bars: ['D\u266f slides up into E.', 'A\u266f slides up into B.', 'G\u266f slides up into A.', 'F\u266f slides down into F.'] }),
     () => ({ bpm: 88, chords: LT_BLUES(), title: 'One motif, four ways', notes: [LB(0, 0, 1, 69), LB(0, 1, 1, 72), LB(0, 2, 2, 74), LB(0, 4, 4, 72, 'the motif'), LB(1, 0, 1, 69), LB(1, 1, 1, 72), LB(1, 2, 2, 74), LB(1, 4, 4, 72, 'repeated'), LB(2, 0, 1, 72), LB(2, 1, 1, 74), LB(2, 2, 2, 76), LB(2, 4, 4, 74, 'one step higher'), LB(3, 1, 1, 69), LB(3, 2, 1, 72), LB(3, 3, 2, 74), LB(3, 5, 3, 69, 'later, with a new ending')],
       bars: ['The motif: A C D C.', 'Repeat it.', 'Sequence: the same shape one scale step higher.', 'Displace it (half a beat later) and change the ending.'] }),
-    () => ({ bpm: 92, chords: LT_BLUES(), title: 'Low and calm → busy and high → home', notes: [LB(0, 0, 2, 57, 'low'), LB(0, 4, 4, 60), LB(1, 0, 1, 64), LB(1, 1, 1, 67), LB(1, 2, 2, 69), LB(1, 4, 1, 67), LB(1, 5, 1, 64), LB(1, 6, 2, 67), LB(2, 0, 1, 72), LB(2, 1, 1, 74), LB(2, 2, 1, 76), LB(2, 3, 1, 79, 'the peak'), LB(2, 4, 1, 76), LB(2, 5, 1, 74), LB(2, 6, 2, 76), LB(3, 0, 2, 74), LB(3, 2, 2, 72), LB(3, 4, 4, 69, 'home on A')],
+    () => ({ bpm: 92, chords: LT_BLUES(), title: 'Low and calm \u2192 busy and high \u2192 home', notes: [LB(0, 0, 2, 57, 'low'), LB(0, 4, 4, 60), LB(1, 0, 1, 64), LB(1, 1, 1, 67), LB(1, 2, 2, 69), LB(1, 4, 1, 67), LB(1, 5, 1, 64), LB(1, 6, 2, 67), LB(2, 0, 1, 72), LB(2, 1, 1, 74), LB(2, 2, 1, 76), LB(2, 3, 1, 79, 'the peak'), LB(2, 4, 1, 76), LB(2, 5, 1, 74), LB(2, 6, 2, 76), LB(3, 0, 2, 74), LB(3, 2, 2, 72), LB(3, 4, 4, 69, 'home on A')],
       bars: ['Start low and sparse.', 'Climb and get busier.', 'The peak: highest and busiest.', 'Come back down and land on A.'] }),
   ];
   const LD = { id: null, timers: [], out: null, specs: {} };
-  // note names spelled from the example's home note: ♭3, ♭5, ♭6, ♭7 and ♭2 with flats, the rest with sharps
-  const ldName = (m, root) => { const r0 = ((root || 0) % 12 + 12) % 12, rel = ((m - r0) % 12 + 12) % 12; return ([5, 10, 3, 8, 1, 6].includes(r0) || [1, 3, 6, 8, 10].includes(rel) ? FLAT_NAMES : SHARP_NAMES)[((m % 12) + 12) % 12].replace('#', '♯'); };
+  // note names spelled from the example's home note: \u266d3, \u266d5, \u266d6, \u266d7 and \u266d2 with flats, the rest with sharps
+  const ldName = (m, root) => { const r0 = ((root || 0) % 12 + 12) % 12, rel = ((m - r0) % 12 + 12) % 12; return ([5, 10, 3, 8, 1, 6].includes(r0) || [1, 3, 6, 8, 10].includes(rel) ? FLAT_NAMES : SHARP_NAMES)[((m % 12) + 12) % 12].replace('#', '\u266f'); };
   // one hand position for a list of notes (notes that say where they are played keep their place)
   function ldPositions(notes) {
     let hand = 5, prev = null;
@@ -7859,29 +7859,29 @@
   // where a cadence first sets the key and then one note sounds (the order of Baylor's open ear-training course:
   // do, mi and sol first, then every degree). Questions you miss come back more often.
   const EAR_IV = { 1: ['m2', 'minor 2nd'], 2: ['M2', 'major 2nd'], 3: ['m3', 'minor 3rd'], 4: ['M3', 'major 3rd'], 5: ['P4', 'perfect 4th'], 6: ['TT', 'tritone'], 7: ['P5', 'perfect 5th'], 8: ['m6', 'minor 6th'], 9: ['M6', 'major 6th'], 10: ['m7', 'minor 7th'], 11: ['M7', 'major 7th'], 12: ['P8', 'octave'] };
-  const EAR_SONG = { 2: '“Happy Birthday” (first two notes)', 4: '“When the Saints Go Marching In”', 5: '“Here Comes the Bride”', 7: '“Twinkle, Twinkle, Little Star”', 9: '“My Bonnie Lies over the Ocean”', 12: '“Somewhere Over the Rainbow”' };
+  const EAR_SONG = { 2: '\u201cHappy Birthday\u201d (first two notes)', 4: '\u201cWhen the Saints Go Marching In\u201d', 5: '\u201cHere Comes the Bride\u201d', 7: '\u201cTwinkle, Twinkle, Little Star\u201d', 9: '\u201cMy Bonnie Lies over the Ocean\u201d', 12: '\u201cSomewhere Over the Rainbow\u201d' };
   const EAR_CH = {
     maj: { iv: [0, 4, 7], n: 'major', feel: 'bright and settled' }, min: { iv: [0, 3, 7], n: 'minor', feel: 'darker, still settled' },
     dim: { iv: [0, 3, 6], n: 'diminished', feel: 'tight and unstable: it wants to move' }, aug: { iv: [0, 4, 8], n: 'augmented', feel: 'stretched and unresolved, like a question' },
     maj7: { iv: [0, 4, 7, 11], n: 'maj7', feel: 'soft and dreamy: a major chord with a gentle rub on top' }, dom7: { iv: [0, 4, 7, 10], n: '7 (dominant)', feel: 'bluesy and restless: it wants to go somewhere' },
-    m7: { iv: [0, 3, 7, 10], n: 'm7', feel: 'mellow minor, relaxed' }, hd: { iv: [0, 3, 6, 10], n: 'm7♭5 (ø)', feel: 'dark and tense, a diminished chord with a softer top' },
+    m7: { iv: [0, 3, 7, 10], n: 'm7', feel: 'mellow minor, relaxed' }, hd: { iv: [0, 3, 6, 10], n: 'm7\u266d5 (\u00f8)', feel: 'dark and tense, a diminished chord with a softer top' },
   };
   const EAR_DG = { 0: ['1', 'do', 'home: completely at rest'], 2: ['2', 're', 'leans down to 1'], 4: ['3', 'mi', 'stable, part of the home chord'], 5: ['4', 'fa', 'leans down to 3'], 7: ['5', 'sol', 'stable, part of the home chord'], 9: ['6', 'la', 'leans down to 5'], 11: ['7', 'ti', 'the leading note: pulls hard up to 1'] };
   // progressions: the loops songs are built on (the Lessons' Part 5 has more songs for each)
   const EAR_PR = {
-    p145: { n: 'I – IV – V – I', ch: [[0, 'M'], [5, 'M'], [7, 'M'], [0, 'M']], ex: 'the basic way home: the three main chords of a key, then back to I' },
-    p1564: { n: 'I – V – vi – IV', ch: [[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']], ex: 'the four-chord loop of “Let It Be” and “With or Without You”' },
-    p1645: { n: 'I – vi – IV – V', ch: [[0, 'M'], [9, 'm'], [5, 'M'], [7, 'M']], ex: 'the 1950s loop of “Stand by Me”' },
-    p6415: { n: 'vi – IV – I – V', ch: [[9, 'm'], [5, 'M'], [0, 'M'], [7, 'M']], ex: 'the same four chords starting on the minor one, as in “Zombie”' },
-    p251: { n: 'ii – V – I', ch: [[2, 'm'], [7, 'M'], [0, 'M'], [0, 'M']], ex: 'the core move of jazz' },
-    mand: { n: 'i – ♭VII – ♭VI – V (minor)', minor: true, ch: [[0, 'm'], [10, 'M'], [8, 'M'], [7, 'M']], ex: 'the Andalusian cadence of “Hit the Road Jack”' },
-    m145: { n: 'i – iv – V – i (minor)', minor: true, ch: [[0, 'm'], [5, 'm'], [7, 'M'], [0, 'm']], ex: 'a minor key going home through a major V' },
+    p145: { n: 'I \u2013 IV \u2013 V \u2013 I', ch: [[0, 'M'], [5, 'M'], [7, 'M'], [0, 'M']], ex: 'the basic way home: the three main chords of a key, then back to I' },
+    p1564: { n: 'I \u2013 V \u2013 vi \u2013 IV', ch: [[0, 'M'], [7, 'M'], [9, 'm'], [5, 'M']], ex: 'the four-chord loop of \u201cLet It Be\u201d and \u201cWith or Without You\u201d' },
+    p1645: { n: 'I \u2013 vi \u2013 IV \u2013 V', ch: [[0, 'M'], [9, 'm'], [5, 'M'], [7, 'M']], ex: 'the 1950s loop of \u201cStand by Me\u201d' },
+    p6415: { n: 'vi \u2013 IV \u2013 I \u2013 V', ch: [[9, 'm'], [5, 'M'], [0, 'M'], [7, 'M']], ex: 'the same four chords starting on the minor one, as in \u201cZombie\u201d' },
+    p251: { n: 'ii \u2013 V \u2013 I', ch: [[2, 'm'], [7, 'M'], [0, 'M'], [0, 'M']], ex: 'the core move of jazz' },
+    mand: { n: 'i \u2013 \u266dVII \u2013 \u266dVI \u2013 V (minor)', minor: true, ch: [[0, 'm'], [10, 'M'], [8, 'M'], [7, 'M']], ex: 'the Andalusian cadence of \u201cHit the Road Jack\u201d' },
+    m145: { n: 'i \u2013 iv \u2013 V \u2013 i (minor)', minor: true, ch: [[0, 'm'], [5, 'm'], [7, 'M'], [0, 'm']], ex: 'a minor key going home through a major V' },
   };
   const EAR_SETS = {
     iv: [{ t: '4th, 5th, octave', items: [5, 7, 12] }, { t: '+ 2nds and 3rds', items: [2, 3, 4, 5, 7, 12] }, { t: '+ 6ths and 7ths', items: [2, 3, 4, 5, 7, 8, 9, 10, 11, 12] }, { t: 'All twelve', items: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }],
     ch: [{ t: 'Major or minor', items: ['maj', 'min'] }, { t: '+ diminished, augmented', items: ['maj', 'min', 'dim', 'aug'] }, { t: 'Seventh chords', items: ['maj7', 'dom7', 'm7', 'hd'] }, { t: 'All eight', items: ['maj', 'min', 'dim', 'aug', 'maj7', 'dom7', 'm7', 'hd'] }],
     dg: [{ t: '1, 3 and 5', items: [0, 4, 7] }, { t: '1 to 5', items: [0, 2, 4, 5, 7] }, { t: 'All seven', items: [0, 2, 4, 5, 7, 9, 11] }],
-    pr: [{ t: 'Three loops', items: ['p145', 'p1564', 'p1645'] }, { t: '+ vi–IV–I–V, ii–V–I', items: ['p145', 'p1564', 'p1645', 'p6415', 'p251'] }, { t: '+ two minor ones', items: ['p145', 'p1564', 'p1645', 'p6415', 'p251', 'mand', 'm145'] }],
+    pr: [{ t: 'Three loops', items: ['p145', 'p1564', 'p1645'] }, { t: '+ vi\u2013IV\u2013I\u2013V, ii\u2013V\u2013I', items: ['p145', 'p1564', 'p1645', 'p6415', 'p251'] }, { t: '+ two minor ones', items: ['p145', 'p1564', 'p1645', 'p6415', 'p251', 'mand', 'm145'] }],
     // melodies: write down a short tune that starts on 1, after the key is set (each level adds notes and length)
     me: [{ t: '3 notes: 1, 2, 3', items: [0, 2, 4], len: 3 }, { t: '4 notes: 1 to 5', items: [0, 2, 4, 5, 7], len: 4 }, { t: '4 notes: whole scale', items: [0, 2, 4, 5, 7, 9, 11], len: 4 }],
     // rhythms: which one-bar rhythm did you hear (8th notes, then 16ths)?
@@ -7890,7 +7890,7 @@
   const EAR = { mode: 'iv', lvl: { iv: 0, ch: 0, dg: 0, pr: 0, me: 0, rh: 0 }, dir: 'up', q: null, got: null, right: 0, total: 0, streak: 0, stats: {}, last: null };
   try { const sv = JSON.parse(localStorage.getItem('fretboard-ear') || 'null'); if (sv) { Object.assign(EAR.lvl, sv.lvl || {}); EAR.stats = sv.stats || {}; if (sv.dir) EAR.dir = sv.dir; if (EAR_SETS[sv.mode]) EAR.mode = sv.mode; } } catch (e) {}
   const earSave = () => { try { localStorage.setItem('fretboard-ear', JSON.stringify({ lvl: EAR.lvl, stats: EAR.stats, dir: EAR.dir, mode: EAR.mode })); } catch (e) {} try { progDirty(); } catch (e) {} };
-  const earLabel = (mode, it) => (mode === 'iv' ? EAR_IV[it][1] : mode === 'ch' ? EAR_CH[it].n : mode === 'pr' ? EAR_PR[it].n : mode === 'rh' ? 'rhythm ' + it : EAR_DG[it][0] + ' · ' + EAR_DG[it][1]);
+  const earLabel = (mode, it) => (mode === 'iv' ? EAR_IV[it][1] : mode === 'ch' ? EAR_CH[it].n : mode === 'pr' ? EAR_PR[it].n : mode === 'rh' ? 'rhythm ' + it : EAR_DG[it][0] + ' \u00b7 ' + EAR_DG[it][1]);
   const earShort = (mode, it) => (mode === 'iv' ? EAR_IV[it][0] : mode === 'ch' ? EAR_CH[it].n : mode === 'pr' ? EAR_PR[it].n : mode === 'rh' ? String.fromCharCode(64 + it) : EAR_DG[it][0]);
   // a rhythm as boxes, one per 8th (or 16th): filled where a note starts
   const earCells = (pat) => `<span class="earrh">${pat.map((v, i) => `<i class="${v ? 'on' : ''}${i % (pat.length / 4) === 0 ? ' beat' : ''}"></i>`).join('')}</span>`;
@@ -8019,7 +8019,7 @@
     const lvlBtns = sets.map((st, i) => `<button type="button" data-earlvl="${i}" aria-pressed="${EAR.lvl[EAR.mode] === i}">${esc(st.t)}</button>`).join('');
     const dirSeg = EAR.mode === 'iv' ? `<div class="seg" role="group" aria-label="How the two notes sound">${[['up', 'Up'], ['down', 'Down'], ['together', 'Together'], ['mix', 'Mixed']].map(([d, t]) => `<button type="button" data-eardir="${d}" aria-pressed="${EAR.dir === d}">${t}</button>`).join('')}</div>` : '';
     const ask = { iv: 'Which interval?', ch: 'Which kind of chord?', dg: 'Which note of the scale is the last one?', pr: 'Which progression?', me: 'Write down the rest of the tune, note by note (the first note, 1, is filled in).', rh: 'Which rhythm did you hear?' }[EAR.mode];
-    const intro = { iv: 'You will hear two notes. Name the distance between them.', ch: 'You will hear one chord. Is it major, minor, or another kind?', dg: 'You will hear four chords that set the key (I – IV – V – I), then one note. Name its scale degree.', pr: 'You will hear four chords, one per bar. Name the progression: listen for where it starts and for the minor chord.', me: 'You will hear the key (I – IV – V – I), then a short tune that starts on 1. Tap its notes in order.', rh: 'You will hear four clicks to count you in, then a one-bar rhythm on one note. Pick the boxes that match: a filled box is a note starting.' }[EAR.mode];
+    const intro = { iv: 'You will hear two notes. Name the distance between them.', ch: 'You will hear one chord. Is it major, minor, or another kind?', dg: 'You will hear four chords that set the key (I \u2013 IV \u2013 V \u2013 I), then one note. Name its scale degree.', pr: 'You will hear four chords, one per bar. Name the progression: listen for where it starts and for the minor chord.', me: 'You will hear the key (I \u2013 IV \u2013 V \u2013 I), then a short tune that starts on 1. Tap its notes in order.', rh: 'You will hear four clicks to count you in, then a one-bar rhythm on one note. Pick the boxes that match: a filled box is a note starting.' }[EAR.mode];
     const answered = q && EAR.got !== null, ok = answered && String(EAR.got) === String(q.it);
     const ans = items.map((it, i) => {
       let cls = 'tapbtn earans' + (EAR.mode === 'pr' || EAR.mode === 'rh' ? ' wide' : '');
@@ -8030,30 +8030,30 @@
       const small = EAR.mode === 'iv' ? EAR_IV[it][1] : EAR.mode === 'dg' || EAR.mode === 'me' ? EAR_DG[it][1] : '';
       return `<button type="button" class="${cls}" data-earans="${it}"${!q || answered ? ' aria-disabled="true"' : ''}${EAR.mode === 'rh' ? ` aria-label="Rhythm ${String.fromCharCode(64 + it)}"` : ''}><b>${big}</b>${small ? `<small>${esc(small)}</small>` : ''}${st && st.n >= 3 ? `<em class="earpct">${Math.round(100 * st.ok / st.n)}%</em>` : ''}${i < 9 ? `<kbd>${i + 1}</kbd>` : ''}</button>`;
     }).join('');
-    const KEYN = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+    const KEYN = ['C', 'D\u266d', 'D', 'E\u266d', 'E', 'F', 'G\u266d', 'G', 'A\u266d', 'A', 'B\u266d', 'B'];
     const IVL = { 1: 'b2', 2: '2', 3: 'b3', 4: '3', 5: '4', 6: 'b5', 7: '5', 8: 'b6', 9: '6', 10: 'b7', 11: '7', 12: '1' };
-    // the upper note spelled from the root (C to E♭ for a minor 3rd); a tritone is a ♯4 where ♭5 would need a double flat
-    const up = (r, lab) => { try { let n = spell(r, lab).name; if (/♭♭|♯♯/.test(n) && lab === 'b5') n = spell(r, '#4').name; return n; } catch (e) { return ''; } };
+    // the upper note spelled from the root (C to E\u266d for a minor 3rd); a tritone is a \u266f4 where \u266d5 would need a double flat
+    const up = (r, lab) => { try { let n = spell(r, lab).name; if (/\u266d\u266d|\u266f\u266f/.test(n) && lab === 'b5') n = spell(r, '#4').name; return n; } catch (e) { return ''; } };
     let picks = '';
-    if (q && q.mode === 'me') picks = `<p class="earpicks">Your tune: ${q.seq.map((g, i) => (q.picks[i] !== undefined ? `<b class="${answered ? (q.picks[i] === g ? 'ok' : 'no') : ''}">${EAR_DG[q.picks[i]][0]}</b>` : '<b>_</b>')).join(' – ')}${q.picks.length > 1 && !answered ? ' <button type="button" class="tapbtn" data-earundo="1">Undo</button>' : ''}</p>`;
+    if (q && q.mode === 'me') picks = `<p class="earpicks">Your tune: ${q.seq.map((g, i) => (q.picks[i] !== undefined ? `<b class="${answered ? (q.picks[i] === g ? 'ok' : 'no') : ''}">${EAR_DG[q.picks[i]][0]}</b>` : '<b>_</b>')).join(' \u2013 ')}${q.picks.length > 1 && !answered ? ' <button type="button" class="tapbtn" data-earundo="1">Undo</button>' : ''}</p>`;
     let fb = '';
     if (answered) {
       let more = '';
       if (q.mode === 'iv') more = `${esc(KEYN[q.root % 12])} to ${esc(up(KEYN[q.root % 12], IVL[q.it]))}. On the guitar: ${esc(earShape(q.it))}.${EAR_SONG[q.it] ? ' Rising, it starts ' + esc(EAR_SONG[q.it]) + '.' : ''}`;
       else if (q.mode === 'ch') more = `${esc(KEYN[q.root % 12])} ${esc(EAR_CH[q.it].n)}: ${esc(EAR_CH[q.it].feel)}.`;
       else if (q.mode === 'dg') more = `In ${esc(KEYN[q.tonic % 12])} major the note was ${esc(up(KEYN[q.tonic % 12], EAR_DG[q.it][0]))}, degree ${EAR_DG[q.it][0]} (${EAR_DG[q.it][1]}): ${esc(EAR_DG[q.it][2])}.`;
-      else if (q.mode === 'pr') { const pr = EAR_PR[q.it], kn = KEYN[q.tonic]; const DL = { 0: '1', 2: '2', 5: '4', 7: '5', 8: 'b6', 9: '6', 10: 'b7' }; more = `In ${esc(kn)}${pr.minor ? ' minor' : ''}: ${pr.ch.map(([d, qq]) => esc(up(kn, DL[d]) + (qq === 'm' ? 'm' : ''))).join(' – ')}. It is ${esc(pr.ex)}.`; }
-      else if (q.mode === 'me') more = `The tune was ${q.seq.map((g) => EAR_DG[g][0]).join(' – ')} (${q.seq.map((g) => EAR_DG[g][1]).join(' ')}), in ${esc(KEYN[q.tonic % 12])} major: ${q.seq.map((g) => esc(up(KEYN[q.tonic % 12], EAR_DG[g][0]))).join(' ')}.`;
-      else if (q.mode === 'rh') more = `Rhythm ${String.fromCharCode(64 + q.it)}: count it “${q.opts[q.it - 1].map((v, i) => { const n = q.opts[0].length, per = n / 4, k = i % per, b = Math.floor(i / per) + 1; const say = per === 2 ? [String(b), '&'][k] : [String(b), 'e', '&', 'a'][k]; return v ? say : '·'; }).join(' ')}”.`;
+      else if (q.mode === 'pr') { const pr = EAR_PR[q.it], kn = KEYN[q.tonic]; const DL = { 0: '1', 2: '2', 5: '4', 7: '5', 8: 'b6', 9: '6', 10: 'b7' }; more = `In ${esc(kn)}${pr.minor ? ' minor' : ''}: ${pr.ch.map(([d, qq]) => esc(up(kn, DL[d]) + (qq === 'm' ? 'm' : ''))).join(' \u2013 ')}. It is ${esc(pr.ex)}.`; }
+      else if (q.mode === 'me') more = `The tune was ${q.seq.map((g) => EAR_DG[g][0]).join(' \u2013 ')} (${q.seq.map((g) => EAR_DG[g][1]).join(' ')}), in ${esc(KEYN[q.tonic % 12])} major: ${q.seq.map((g) => esc(up(KEYN[q.tonic % 12], EAR_DG[g][0]))).join(' ')}.`;
+      else if (q.mode === 'rh') more = `Rhythm ${String.fromCharCode(64 + q.it)}: count it \u201c${q.opts[q.it - 1].map((v, i) => { const n = q.opts[0].length, per = n / 4, k = i % per, b = Math.floor(i / per) + 1; const say = per === 2 ? [String(b), '&'][k] : [String(b), 'e', '&', 'a'][k]; return v ? say : '\u00b7'; }).join(' ')}\u201d.`;
       const label = q.mode === 'me' ? '' : q.mode === 'rh' ? 'rhythm ' + String.fromCharCode(64 + q.it) : earLabel(q.mode, q.it);
       fb = `<div class="earfb ${ok ? 'ok' : 'no'}" role="status"><b>${ok ? 'Right!' : 'Not quite.' + (label ? ' The answer: ' + esc(label) + '.' : '')}</b> ${more}</div>`
-        + `<div class="earrow">${!ok && ['iv', 'ch', 'pr', 'rh'].includes(q.mode) ? `<button type="button" class="tapbtn" data-earcmp="${q.it}">Hear the answer</button><button type="button" class="tapbtn" data-earcmp="${EAR.got}">Hear yours</button>` : ''}<button type="button" class="tapbtn key" data-earnext="1">Next question →</button></div>`;
+        + `<div class="earrow">${!ok && ['iv', 'ch', 'pr', 'rh'].includes(q.mode) ? `<button type="button" class="tapbtn" data-earcmp="${q.it}">Hear the answer</button><button type="button" class="tapbtn" data-earcmp="${EAR.got}">Hear yours</button>` : ''}<button type="button" class="tapbtn key" data-earnext="1">Next question \u2192</button></div>`;
     }
     const weak = items.map((it) => ({ it, s: EAR.stats[EAR.mode + ':' + it] })).filter((x) => x.s && x.s.n >= 3 && EAR.mode !== 'rh' && EAR.mode !== 'me').sort((a, b) => a.s.ok / a.s.n - b.s.ok / b.s.n)[0];
     const lvSt = (EAR.mode === 'rh' || EAR.mode === 'me') && EAR.stats[EAR.mode + ':L' + EAR.lvl[EAR.mode]];
     el.innerHTML = `<div class="earbar"><div class="seg" role="group" aria-label="Drill">${modeBtn('iv', 'Intervals')}${modeBtn('ch', 'Chords')}${modeBtn('dg', 'Scale degrees')}${modeBtn('pr', 'Progressions')}${modeBtn('me', 'Melodies')}${modeBtn('rh', 'Rhythms')}</div>${dirSeg}</div>`
       + `<div class="earbar"><span class="hint" style="margin:0">Level</span><div class="seg earlvl" role="group" aria-label="Level">${lvlBtns}</div></div>`
-      + `<div class="earq"><div class="earrow">${q ? `<button type="button" class="play" data-earplay="all">${ICON.playf} Play again</button>${q.mode === 'dg' ? '<button type="button" class="tapbtn" data-earplay="note">Just the note</button>' : q.mode === 'me' ? '<button type="button" class="tapbtn" data-earplay="note">Just the tune</button>' : ''}` : `<button type="button" class="play" data-earstart="1">${ICON.playf} Start</button>`}<span class="earscore" aria-live="polite">${EAR.total ? `<b>${EAR.right}</b> of ${EAR.total} right${EAR.streak > 1 ? ` · ${EAR.streak} in a row` : ''}` : ''}</span></div>`
+      + `<div class="earq"><div class="earrow">${q ? `<button type="button" class="play" data-earplay="all">${ICON.playf} Play again</button>${q.mode === 'dg' ? '<button type="button" class="tapbtn" data-earplay="note">Just the note</button>' : q.mode === 'me' ? '<button type="button" class="tapbtn" data-earplay="note">Just the tune</button>' : ''}` : `<button type="button" class="play" data-earstart="1">${ICON.playf} Start</button>`}<span class="earscore" aria-live="polite">${EAR.total ? `<b>${EAR.right}</b> of ${EAR.total} right${EAR.streak > 1 ? ` \u00b7 ${EAR.streak} in a row` : ''}` : ''}</span></div>`
       + `<p class="earask">${q ? esc(ask) : esc(intro)}</p>${picks}`
       + `<div class="earans-grid${EAR.mode === 'pr' || EAR.mode === 'rh' ? ' wide' : ''}">${ans}</div>${fb}</div>`
       + (weak && weak.s.ok / weak.s.n < 0.8 ? `<p class="hint">Your hardest one at this level: <b>${esc(earLabel(EAR.mode, weak.it))}</b> (${Math.round(100 * weak.s.ok / weak.s.n)}% right). It comes up more often until it improves.</p>` : '')
@@ -8072,7 +8072,7 @@
     const a = t.closest('[data-earans]'); if (a) { if (a.getAttribute('aria-disabled') === 'true') return true; const v = a.getAttribute('data-earans'); earAnswer(EAR.mode === 'ch' || EAR.mode === 'pr' ? v : +v); return true; }
     return false;
   }
-  // keys: 1–9 answer, space plays again, Enter goes on
+  // keys: 1\u20139 answer, space plays again, Enter goes on
   function earKey(e) {
     if (PAGE !== 'ear' && LAYOUT === 'tabs') return false;
     // (a focused button handles its own Enter and Space)
@@ -8174,7 +8174,7 @@
       const sm = d.querySelector('summary');
       if (!sm) return;
       let tk = sm.querySelector('.lsdone');
-      if (DONE[id] && !tk) { tk = document.createElement('span'); tk.className = 'lsdone'; tk.textContent = '✓'; tk.title = 'You played this example to the end'; sm.appendChild(tk); }
+      if (DONE[id] && !tk) { tk = document.createElement('span'); tk.className = 'lsdone'; tk.textContent = '\u2713'; tk.title = 'You played this example to the end'; sm.appendChild(tk); }
       if (!DONE[id] && tk) tk.remove();
     });
     const c = $('lsnCount');
@@ -8184,7 +8184,7 @@
   function renderLessons() {
     lessonsDone = true;
     const th = $('lsnTheory');
-    if (th) th.innerHTML = LT_THEORY.map((l, i) => `<details class="imles lsn"${i === 0 ? ' open' : ''} data-lsn="${l.id}"><summary>${esc(l.t)}</summary><div class="imlesb">${l.b}${ldDemoHtml(l.id)}<div class="lsbtns"><button type="button" class="tapbtn key" data-lgo="${l.go[0]}${l.go[1] ? ':' + l.go[1] : ''}">${esc(l.go[2])} →</button></div></div></details>`).join('');
+    if (th) th.innerHTML = LT_THEORY.map((l, i) => `<details class="imles lsn"${i === 0 ? ' open' : ''} data-lsn="${l.id}"><summary>${esc(l.t)}</summary><div class="imlesb">${l.b}${ldDemoHtml(l.id)}<div class="lsbtns"><button type="button" class="tapbtn key" data-lgo="${l.go[0]}${l.go[1] ? ':' + l.go[1] : ''}">${esc(l.go[2])} \u2192</button></div></div></details>`).join('');
     renderImLearn();
     renderLessonsMore();
     // draw the necks of the lessons that are open; the others draw when they are opened
@@ -8330,7 +8330,7 @@
       const round0 = b;
       order.forEach((box, bi) => {
         const seq = pgPattern(pat, box.notes.length, per, stepBig);
-        seq.forEach((x) => { const n = box.notes[x.i]; PG.ev.push({ b, len: x.len, s: n.s, f: n.f, m: n.m, acc: x.acc, box, round, label: `${sc.name} · frets ${box.lo}–${box.hi} · ${PG_PAT[pat]}` }); b += x.len; });
+        seq.forEach((x) => { const n = box.notes[x.i]; PG.ev.push({ b, len: x.len, s: n.s, f: n.f, m: n.m, acc: x.acc, box, round, label: `${sc.name} \u00b7 frets ${box.lo}\u2013${box.hi} \u00b7 ${PG_PAT[pat]}` }); b += x.len; });
         void bi;
       });
       b = Math.ceil(b / 4 - 1e-6) * 4;
@@ -8363,11 +8363,11 @@
           // chord notes on the strong beats, and to finish
           if ((s8 % 4 === 0 || (barK === 1 && j === rh.length - 1)) && tones.length) i = near(tones, i);
           const n = notes[i];
-          PG.ev.push({ b: bar0 + barK * 4 + s8 / 2, len: l8 / 2, s: n.s, f: n.f, m: n.m, acc: s8 % 4 === 0, box, round, call: true, label: `${sc.name} · listen, then answer` });
+          PG.ev.push({ b: bar0 + barK * 4 + s8 / 2, len: l8 / 2, s: n.s, f: n.f, m: n.m, acc: s8 % 4 === 0, box, round, call: true, label: `${sc.name} \u00b7 listen, then answer` });
         });
         anchor = refl(anchor + st[st.length - 1]);
       });
-      PG.ev.push({ b: bar0 + 8, len: 8, rest: true, box, round, your: true, label: `${sc.name} · your turn: answer it` });
+      PG.ev.push({ b: bar0 + 8, len: 8, rest: true, box, round, your: true, label: `${sc.name} \u00b7 your turn: answer it` });
       b = bar0 + 16;
       PG.rounds.push({ round, b0: bar0, b1: b, name: `${sc.name}: call and response`, boxes: [box], answer: { b0: bar0 + 8, b1: bar0 + 16, chords: chords.slice(2) } });
     }
@@ -8607,14 +8607,14 @@
       }
       const nowT = $('pgNow'), nextT = $('pgNext');
       const strName = ['low E', 'A', 'D', 'G', 'B', 'high E'];
-      if (nowT) nowT.textContent = curEv && !curEv.rest ? `${(S.flats ? FLAT_NAMES : SHARP_NAMES)[curEv.m % 12]} · ${strName[curEv.s]} string, fret ${curEv.f}` : curEv && curEv.your ? 'Your turn: answer it' : bNow < 0 ? 'Get ready…' : '–';
+      if (nowT) nowT.textContent = curEv && !curEv.rest ? `${(S.flats ? FLAT_NAMES : SHARP_NAMES)[curEv.m % 12]} \u00b7 ${strName[curEv.s]} string, fret ${curEv.f}` : curEv && curEv.your ? 'Your turn: answer it' : bNow < 0 ? 'Get ready\u2026' : '\u2013';
       const nx = PG.ev.slice(cur + 1).find((e) => !e.rest);
       if (nextT) nextT.textContent = nx ? `${(S.flats ? FLAT_NAMES : SHARP_NAMES)[nx.m % 12]} (${strName[nx.s]}, fret ${nx.f})` : '';
       if (curEv) { const lab = $('pgLabel'); if (lab) lab.textContent = curEv.label; }
       const bar = PG.bars.filter((x) => x.b <= Math.max(0, bNow)).pop();
-      const ct = $('pgChord'); if (ct) ct.textContent = bar && bar.ch ? bar.ch.name : '–';
+      const ct = $('pgChord'); if (ct) ct.textContent = bar && bar.ch ? bar.ch.name : '\u2013';
       const sc = PG.score, st = $('pgScore');
-      if (st && sc) st.textContent = PG.listen ? `${sc.hit} hit · ${sc.miss} missed · streak ${sc.streak} (best ${sc.best})` : `Round ${Math.max(1, (round ? round.round : 0) + 1)}`;
+      if (st && sc) st.textContent = PG.listen ? `${sc.hit} hit \u00b7 ${sc.miss} missed \u00b7 streak ${sc.streak} (best ${sc.best})` : `Round ${Math.max(1, (round ? round.round : 0) + 1)}`;
     }
     pgTab(bNow);
   }
@@ -8664,7 +8664,7 @@
       + `</div>`
       + `<div class="pg-stage">`
       + `<div class="pg-top"><button type="button" class="tapbtn strong pg-go" data-pggo>${PG.on ? ICON.stopf + '<span>Stop</span>' : ICON.playf + '<span>Start</span>'}</button>`
-      + `<div class="pg-info"><b id="pgLabel">${esc(PG.on ? '' : sc ? sc.name + ' · ' + (PG.mode === 'drill' ? PG_PAT[L.pats[0]] : 'listen, then answer') : '')}</b><span>Now: <b id="pgNow">${PG.on ? '' : '–'}</b> · Next: <span id="pgNext"></span></span><span>Chord: <b id="pgChord">–</b> · <span id="pgScore"></span></span></div></div>`
+      + `<div class="pg-info"><b id="pgLabel">${esc(PG.on ? '' : sc ? sc.name + ' \u00b7 ' + (PG.mode === 'drill' ? PG_PAT[L.pats[0]] : 'listen, then answer') : '')}</b><span>Now: <b id="pgNow">${PG.on ? '' : '\u2013'}</b> \u00b7 Next: <span id="pgNext"></span></span><span>Chord: <b id="pgChord">\u2013</b> \u00b7 <span id="pgScore"></span></span></div></div>`
       + `<div class="pg-neckw"><div class="neck-scroll"><svg id="pgNeck" role="img" aria-label="Practice neck: the note to play now is the big one; the next ones are numbered"></svg></div><div class="pg-count" id="pgCount" hidden></div></div>`
       + `<div class="pg-tabw"><svg id="pgTab" viewBox="0 0 1000 120" preserveAspectRatio="xMinYMid slice" role="img" aria-label="The notes coming up, as tab"></svg></div>`
       + `<p class="pg-msg" id="pgMsg" role="status">${esc(PG.msg || (PG.mode === 'drill' ? (PG.on ? 'Play each note as it lights up; the numbered ones are coming next. The tab strip below shows the same notes as string and fret.' : 'Press Start: after a one-bar count-in, the notes light up in time. Play each one as it lights. The numbered ones are coming next.') : (PG.on ? 'Watch and listen to the two-bar idea, then answer it in the two empty bars. Aim for the ringed notes: they belong to the chord.' : 'Press Start: the site plays a two-bar idea (watch it light up), then leaves two bars for you to answer. Aim for the ringed notes: they belong to the chord.')))}</p>`
@@ -8714,7 +8714,7 @@
     else if (id === 'pgChordCk') { PG.chord = e.target.checked; pgSave(); }
     else if (id === 'pgRamp') { PG.ramp = e.target.checked; pgSave(); }
     else if (id === 'pgPhones') { PG.phones = e.target.checked; pgSave(); }
-    else if (id === 'pgListenCk') { PG.listen = e.target.checked; PG.msg = PG.listen ? (PG.phones ? 'Listening. Play along; the score counts each note you hit on time.' : 'Listening. The guide notes are muted so the microphone hears only you (tick “I use headphones” to keep them). The click and chords stay on.') : ''; if (PG.on) pgListen(PG.listen); renderPractice(); }
+    else if (id === 'pgListenCk') { PG.listen = e.target.checked; PG.msg = PG.listen ? (PG.phones ? 'Listening. Play along; the score counts each note you hit on time.' : 'Listening. The guide notes are muted so the microphone hears only you (tick \u201cI use headphones\u201d to keep them). The click and chords stay on.') : ''; if (PG.on) pgListen(PG.listen); renderPractice(); }
   });
   if (location.protocol === 'file:') window.__fbPg = { PG, judge: () => pgJudge(pgNow()), now: () => pgNow(), time: (b) => pgTime(b) };
   document.addEventListener('input', (e) => { if (e.target && e.target.id === 'pgBpmR') { const n = $('pgBpm'); if (n) n.value = e.target.value; } });
@@ -8770,7 +8770,7 @@
   async function anOpen(file) {
     if (!file) return;
     anStop();
-    if (file.size > 500 * 1024 * 1024) { AS.err = 'That file is very large (over 500 MB). Try a shorter clip, or the song’s audio on its own (MP3 or M4A).'; renderSong(); return; }
+    if (file.size > 500 * 1024 * 1024) { AS.err = 'That file is very large (over 500 MB). Try a shorter clip, or the song\u2019s audio on its own (MP3 or M4A).'; renderSong(); return; }
     if (AS.url) { try { URL.revokeObjectURL(AS.url); } catch (e) {} }
     AS.name = file.name || 'Your file';
     AS.kind = /^video\//.test(file.type || '') || /\.(mp4|m4v|mov|webm|mkv|avi)$/i.test(AS.name) ? 'video' : 'audio';
@@ -8788,7 +8788,7 @@
     } catch (e) {
       AS.busy = false;
       AS.err = AS.kind === 'video'
-        ? 'This browser could not read the sound in that video. Try an MP4 video, or save the song’s audio as an MP3, M4A or WAV file and open that.'
+        ? 'This browser could not read the sound in that video. Try an MP4 video, or save the song\u2019s audio as an MP3, M4A or WAV file and open that.'
         : 'This browser could not read that file. Try an MP3, M4A, WAV, OGG or FLAC file.';
       renderSong();
     }
@@ -8836,7 +8836,7 @@
   function anProgress() {
     const bar = $('anProg'), tx = $('anStage');
     if (bar) bar.style.width = Math.round(AS.prog * 100) + '%';
-    if (tx) tx.textContent = AS.stage + '…';
+    if (tx) tx.textContent = AS.stage + '\u2026';
     const pb = document.querySelector && document.querySelector('.an-progress');
     if (pb && pb.setAttribute) pb.setAttribute('aria-valuenow', String(Math.round(AS.prog * 100)));
   }
@@ -8892,7 +8892,7 @@
     AS.res.chords.forEach((c, i) => { if (c.none) return; const mid = (c.start + c.end) / 2; const b = before.find((x) => mid >= x.start && mid < x.end); if (!b || b.name !== c.name) AS.changed.push(i); });
     const n = AS.changed.length;
     AS.note = how === 'deep'
-      ? (n ? `The closer look (drums set aside, a finer grid) changed ${n} chord${n === 1 ? '' : 's'}: they are marked. Listen with “Both” to compare, or go back to the first reading.` : 'The closer look agrees with the first reading. If a chord still sounds wrong, tap it and pick another or type the right one.')
+      ? (n ? `The closer look (drums set aside, a finer grid) changed ${n} chord${n === 1 ? '' : 's'}: they are marked. Listen with \u201cBoth\u201d to compare, or go back to the first reading.` : 'The closer look agrees with the first reading. If a chord still sounds wrong, tap it and pick another or type the right one.')
       : `Done: ${anSummaryLine()}.${n ? ' ' + n + ' chord' + (n === 1 ? '' : 's') + ' changed (marked).' : ''}`;
     renderSong();
   }
@@ -8953,7 +8953,7 @@
     }
     // how each chord moves to the next
     const moves = new Map();
-    for (let i = 0; i + 1 < list.length; i++) { const k = list[i].name + '→' + list[i + 1].name; moves.set(k, (moves.get(k) || 0) + 1); }
+    for (let i = 0; i + 1 < list.length; i++) { const k = list[i].name + '\u2192' + list[i + 1].name; moves.set(k, (moves.get(k) || 0) + 1); }
     // the melody against the chords
     let chordTones = 0;
     const melInfo = r.melody.map((m) => { const c = list.find((x) => m.start + 0.02 >= x.start && m.start + 0.02 < x.end); const tone = c ? c.pcs.includes(m.midi % 12) : false; if (tone) chordTones++; return { tone, chord: c ? c.name : '' }; });
@@ -8972,7 +8972,7 @@
     const c0 = r.chords[ci];
     if (!c0) return false;
     const ch = (() => { try { return chordSearch(String(text || '').trim(), !!r.flats)[0]; } catch (e) { return null; } })();
-    if (!ch) { say('I could not read “' + text + '” as a chord. Try names like Am, F♯m7, B♭maj7, Dsus4 or C/E.'); return false; }
+    if (!ch) { say('I could not read \u201c' + text + '\u201d as a chord. Try names like Am, F\u266fm7, B\u266dmaj7, Dsus4 or C/E.'); return false; }
     const sym = (ARP_ENTRIES[ch.q] || ARP_ENTRIES[0]).sym;
     const apply = (c) => { c.none = false; c.root = ch.root; c.sym = sym; c.bass = Number.isInteger(ch.bass) && ch.bass !== ch.root ? ch.bass : undefined; c.name = ch.name; c.pcs = ch.tones.map((t) => t.pc); c.locked = true; c.conf = 1; c.beats = c.b1 - c.b0 + 1; };
     const old = c0.none ? null : c0.name;
@@ -8998,7 +8998,7 @@
       const names = b.split(/\s+/).filter(Boolean);
       const list = names.map((n) => { try { return chordSearch(n, !!r.flats)[0] || null; } catch (e) { return null; } });
       const bad = names.find((n, i) => !list[i]);
-      if (bad) { say('I could not read “' + bad + '” as a chord.'); return false; }
+      if (bad) { say('I could not read \u201c' + bad + '\u201d as a chord.'); return false; }
       parsed.push(list);
     }
     const out = [];
@@ -9170,7 +9170,7 @@
       qsa(document, '[data-anchord]').forEach((el) => el.classList.toggle('now', +el.getAttribute('data-anchord') === ci && AP.on));
       const nowEl = $('anNowChord');
       const c = AS.res.chords[ci];
-      if (nowEl) nowEl.textContent = c && !c.none ? c.name : '–';
+      if (nowEl) nowEl.textContent = c && !c.none ? c.name : '\u2013';
     }
   }
   function anPaintPlay() {
@@ -9213,7 +9213,7 @@
   }
   // the circle of fifths: keys and chords, the song's key shaded, its chords filled, and its most common moves as arrows
   const AN_C5 = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
-  const AN_C5_MAJ = ['C', 'G', 'D', 'A', 'E', 'B', 'F♯', 'D♭', 'A♭', 'E♭', 'B♭', 'F'], AN_C5_MIN = ['Am', 'Em', 'Bm', 'F♯m', 'C♯m', 'G♯m', 'E♭m', 'B♭m', 'Fm', 'Cm', 'Gm', 'Dm'];
+  const AN_C5_MAJ = ['C', 'G', 'D', 'A', 'E', 'B', 'F\u266f', 'D\u266d', 'A\u266d', 'E\u266d', 'B\u266d', 'F'], AN_C5_MIN = ['Am', 'Em', 'Bm', 'F\u266fm', 'C\u266fm', 'G\u266fm', 'E\u266dm', 'B\u266dm', 'Fm', 'Cm', 'Gm', 'Dm'];
   function anCircle5() {
     const D = AD, names = D.names, key = D.key, list = anChords();
     const cx = 170, cy = 170, R1 = 160, R2 = 112, R3 = 70;
@@ -9245,7 +9245,7 @@
     const top = [...D.moves.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7);
     const mm = top.length ? top[0][1] : 1;
     top.forEach(([k, n]) => {
-      const [a, b] = k.split('→'), p = posOf(a), q = posOf(b);
+      const [a, b] = k.split('\u2192'), p = posOf(a), q = posOf(b);
       if (!p || !q || (Math.abs(p.x - q.x) < 1 && Math.abs(p.y - q.y) < 1)) return;
       const mx2 = (p.x + q.x) / 2, my2 = (p.y + q.y) / 2, k2 = 0.35;
       const c1x = mx2 + (cx - mx2) * k2, c1y = my2 + (cy - my2) * k2;
@@ -9255,10 +9255,10 @@
     g += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--fg)">${esc(names[key.tonic] + (key.mode === 'minor' ? 'm' : ''))}</text><text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10" fill="var(--muted)">the key</text>`;
     return g + '</svg>';
   }
-  // the key's own chords in fifths order (I IV vii° iii vi ii V): moving clockwise is "down a 5th", the strongest move
+  // the key's own chords in fifths order (I IV vii\u00b0 iii vi ii V): moving clockwise is "down a 5th", the strongest move
   function anMoveCircle() {
     const D = AD, key = D.key, names = D.names, list = anChords();
-    const order = key.mode === 'major' ? [[0, 'I'], [5, 'IV'], [11, 'vii°'], [4, 'iii'], [9, 'vi'], [2, 'ii'], [7, 'V']] : [[0, 'i'], [5, 'iv'], [10, '♭VII'], [3, '♭III'], [8, '♭VI'], [2, 'ii°'], [7, 'V']];
+    const order = key.mode === 'major' ? [[0, 'I'], [5, 'IV'], [11, 'vii\u00b0'], [4, 'iii'], [9, 'vi'], [2, 'ii'], [7, 'V']] : [[0, 'i'], [5, 'iv'], [10, '\u266dVII'], [3, '\u266dIII'], [8, '\u266dVI'], [2, 'ii\u00b0'], [7, 'V']];
     const cx = 160, cy = 160, R = 118;
     const pos = order.map((o, i) => { const a = (i * 360 / 7 - 90) * Math.PI / 180; return { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a), rel: o[0], rn: o[1] }; });
     const idxOf = (c) => { const rel = ((c.root - key.tonic) % 12 + 12) % 12; return order.findIndex((o) => o[0] === rel); };
@@ -9282,10 +9282,10 @@
     pos.forEach((p, i) => {
       const u = used.get(i) || 0;
       const root = (key.tonic + p.rel) % 12;
-      const q = /°/.test(p.rn) ? '°' : p.rn === p.rn.toLowerCase() ? 'm' : '';
+      const q = /\u00b0/.test(p.rn) ? '\u00b0' : p.rn === p.rn.toLowerCase() ? 'm' : '';
       const big = u >= umx * 0.3, ink = big ? 'var(--an-fill-ink)' : 'var(--fg)';
-      g += `<g data-ancirc="${root}:${q === '°' ? 'dim' : q}" class="an-c5w"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="21" fill="${u ? (big ? 'var(--an-fill)' : 'var(--an-fill2)') : 'var(--panel)'}" stroke="${i === 0 ? 'var(--root-dot)' : 'var(--line)'}" stroke-width="${i === 0 ? 3 : 1}"/>`
-        + `<text x="${p.x.toFixed(1)}" y="${(p.y - 2).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">${esc(p.rn)}</text><text x="${p.x.toFixed(1)}" y="${(p.y + 10).toFixed(1)}" text-anchor="middle" font-size="9" fill="${u ? ink : 'var(--muted)'}">${esc(names[root] + (q === '°' ? '°' : q))}</text></g>`;
+      g += `<g data-ancirc="${root}:${q === '\u00b0' ? 'dim' : q}" class="an-c5w"><circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="21" fill="${u ? (big ? 'var(--an-fill)' : 'var(--an-fill2)') : 'var(--panel)'}" stroke="${i === 0 ? 'var(--root-dot)' : 'var(--line)'}" stroke-width="${i === 0 ? 3 : 1}"/>`
+        + `<text x="${p.x.toFixed(1)}" y="${(p.y - 2).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${ink}">${esc(p.rn)}</text><text x="${p.x.toFixed(1)}" y="${(p.y + 10).toFixed(1)}" text-anchor="middle" font-size="9" fill="${u ? ink : 'var(--muted)'}">${esc(names[root] + (q === '\u00b0' ? '\u00b0' : q))}</text></g>`;
     });
     g += `<text x="${cx}" y="${cy - 6}" text-anchor="middle" font-size="10" fill="var(--muted)">clockwise =</text><text x="${cx}" y="${cy + 8}" text-anchor="middle" font-size="10" fill="var(--muted)">down a 5th</text>`;
     return { svg: g + '</svg>', outside: [...outside.entries()] };
@@ -9357,7 +9357,7 @@
   }
   function anChartText() {
     const r = AS.res, D = AD;
-    const lines = [`${AS.name || 'Song'} · key ${D.names[D.key.tonic]} ${D.key.mode} · ${Math.round(r.bpm)} BPM · ${r.meter}/4`];
+    const lines = [`${AS.name || 'Song'} \u00b7 key ${D.names[D.key.tonic]} ${D.key.mode} \u00b7 ${Math.round(r.bpm)} BPM \u00b7 ${r.meter}/4`];
     for (let b0 = 0; b0 < D.bars.length; b0 += 4) lines.push('| ' + D.bars.slice(b0, b0 + 4).map((b) => (b.chords.filter(({ c }) => !c.none).map(({ c }) => c.name).join(' ') || '-').padEnd(10)).join(' | ') + ' |');
     return lines.join('\n');
   }
@@ -9370,10 +9370,10 @@
     p1 += D.fit >= 90 ? ', so almost everything comes from its seven notes.' : D.fit >= 60 ? '; the others borrow notes from outside it, for colour.' : '; many chords come from outside it, so treat the key as a home base rather than a rule.';
     if (key.blues) p1 += ' All three main chords are dominant 7ths (I7, IV7 and V7): that is the sound of the blues, where the 7th chords do not need to resolve.';
     const cents = Math.round((r.tune || 0) * 100);
-    if (Math.abs(cents) >= 12) p1 += ` The recording is tuned about ${Math.abs(cents)} cents ${cents > 0 ? 'sharp' : 'flat'} of standard (A = 440)${Math.abs(cents) > 35 ? ', over a third of a half step: older records, a tape slowed down, or a band tuned to itself' : ''}. To play along, tune ${cents > 0 ? 'up' : 'down'} by that much, or the site’s notes will rub a little.`;
+    if (Math.abs(cents) >= 12) p1 += ` The recording is tuned about ${Math.abs(cents)} cents ${cents > 0 ? 'sharp' : 'flat'} of standard (A = 440)${Math.abs(cents) > 35 ? ', over a third of a half step: older records, a tape slowed down, or a band tuned to itself' : ''}. To play along, tune ${cents > 0 ? 'up' : 'down'} by that much, or the site\u2019s notes will rub a little.`;
     P.push(p1 + '</p>');
     if (D.loop) {
-      const lp = D.loop.sig.map((s) => s || '–').join(' | ');
+      const lp = D.loop.sig.map((s) => s || '\u2013').join(' | ');
       const rn = D.loop.sig.map((s) => s.split(' ').map((nm) => { const i = list.findIndex((c) => c.name === nm); return i >= 0 ? D.info[i].label : '?'; }).join(' ')).join(' | ');
       P.push(`<p><b>The loop.</b> Most of the song repeats ${D.loop.p === 1 ? 'one bar' : D.loop.p + ' bars'}: <b>${esc(lp)}</b> (${esc(rn)}), about ${Math.round(D.loop.share * 100)}% of the time. Learn these first and you can play along with most of it.</p>`);
     }
@@ -9381,14 +9381,14 @@
     const byFn = { T: new Set(), PD: new Set(), D: new Set() };
     list.forEach((c, i) => { const f = D.info[i].fn; if (byFn[f]) byFn[f].add(c.name + ' (' + D.info[i].label + ')'); });
     const fnTxt = Object.keys(byFn).filter((f) => byFn[f].size).map((f) => `<b>${[...byFn[f]].slice(0, 6).map(esc).join(', ')}</b> ${fnNames[f]}`).join('; ');
-    if (fnTxt) P.push(`<p><b>Each chord’s job.</b> ${fnTxt}. Songs move between these: home, away, tension, home again.</p>`);
+    if (fnTxt) P.push(`<p><b>Each chord\u2019s job.</b> ${fnTxt}. Songs move between these: home, away, tension, home again.</p>`);
     if (D.ana && D.ana.matches && D.ana.matches.length) P.push(`<p><b>Familiar progressions.</b> ${D.ana.matches.slice(0, 3).map((m) => `It uses the <b>${esc(m.name)}</b>${m.alt ? ' (' + esc(m.alt) + ')' : ''}${m.hint ? ': ' + esc(m.hint) : ''}`).join(' ')}</p>`);
     const notes = (D.ana && D.ana.notes || []).filter((x) => !/^half|^home/.test(x.kind)).slice(0, 5);
     if (notes.length) P.push(`<p><b>Cadences and colour.</b> ${notes.map((x) => esc(x.text)).join(' ')}</p>`);
     const out = list.map((c, i) => ({ c, inf: D.info[i] })).filter((x) => x.inf.kind !== 'diatonic');
     if (out.length) {
       const seen = new Set();
-      const t = out.filter((x) => !seen.has(x.c.name) && seen.add(x.c.name)).slice(0, 5).map(({ c, inf }) => inf.kind === 'secondary' ? `<b>${esc(c.name)}</b> is a secondary dominant (${esc(inf.label)}): it acts as the V of the chord a 5th below it and pulls toward it.` : inf.kind === 'tritone' ? `<b>${esc(c.name)}</b> is a tritone substitute (${esc(inf.label)}): it stands in for a V7 and slides down a half step.` : inf.kind === 'neapolitan' ? `<b>${esc(c.name)}</b> is the Neapolitan (♭II), a predominant that leads to V.` : inf.kind === 'modal' ? `<b>${esc(c.name)}</b> (${esc(inf.label)}) is a major IV in a minor key, from the Dorian mode.` : inf.kind === 'borrowed' ? `<b>${esc(c.name)}</b> (${esc(inf.roman)}) is borrowed from ${esc(n[key.tonic])} ${key.mode === 'major' ? 'minor' : 'major'}: a ${key.mode === 'major' ? 'darker, bittersweet' : 'brighter'} colour.` : `<b>${esc(c.name)}</b> (${esc(inf.roman)}) is outside the key: a bold colour. Watch which notes you play over it.`).join(' ');
+      const t = out.filter((x) => !seen.has(x.c.name) && seen.add(x.c.name)).slice(0, 5).map(({ c, inf }) => inf.kind === 'secondary' ? `<b>${esc(c.name)}</b> is a secondary dominant (${esc(inf.label)}): it acts as the V of the chord a 5th below it and pulls toward it.` : inf.kind === 'tritone' ? `<b>${esc(c.name)}</b> is a tritone substitute (${esc(inf.label)}): it stands in for a V7 and slides down a half step.` : inf.kind === 'neapolitan' ? `<b>${esc(c.name)}</b> is the Neapolitan (\u266dII), a predominant that leads to V.` : inf.kind === 'modal' ? `<b>${esc(c.name)}</b> (${esc(inf.label)}) is a major IV in a minor key, from the Dorian mode.` : inf.kind === 'borrowed' ? `<b>${esc(c.name)}</b> (${esc(inf.roman)}) is borrowed from ${esc(n[key.tonic])} ${key.mode === 'major' ? 'minor' : 'major'}: a ${key.mode === 'major' ? 'darker, bittersweet' : 'brighter'} colour.` : `<b>${esc(c.name)}</b> (${esc(inf.roman)}) is outside the key: a bold colour. Watch which notes you play over it.`).join(' ');
       P.push(`<p><b>Chords from outside the key.</b> ${t}</p>`);
     }
     if (r.melody.length) {
@@ -9399,7 +9399,7 @@
       P.push(`<p><b>The melody.</b> ${r.melody.length} notes from ${nm(lo)} to ${nm(hi)} (${hi - lo} half steps, ${hi - lo <= 12 ? 'within an octave: easy to sing' : 'more than an octave: a wide tune'}). ${share}% of its notes are notes of the chord playing under them (shown in colour on the timeline); the rest are passing notes that lead from one chord note to the next.${ms ? ` Its notes fit the <b>${esc(n[ms.root] + ' ' + ms.name.toLowerCase())}</b> scale best (${Math.round(ms.cov * 100)}% of the time).` : ''}</p>`);
     }
     const ps = D.progScales.slice(0, 3);
-    if (ps.length) P.push(`<p><b>To play along or improvise.</b> ${ps.map((s, i) => `${i ? '' : 'Start with '}<b>${esc(n[s.root] + ' ' + s.name.toLowerCase())}</b> (it fits ${s.full} of the ${s.n} chord${s.n === 1 ? '' : 's'} with no clashes)`).join('; ')}. Aim for the chord’s own notes on the strong beats, and land on ${esc(n[key.tonic])} at the end of phrases.</p>`);
+    if (ps.length) P.push(`<p><b>To play along or improvise.</b> ${ps.map((s, i) => `${i ? '' : 'Start with '}<b>${esc(n[s.root] + ' ' + s.name.toLowerCase())}</b> (it fits ${s.full} of the ${s.n} chord${s.n === 1 ? '' : 's'} with no clashes)`).join('; ')}. Aim for the chord\u2019s own notes on the strong beats, and land on ${esc(n[key.tonic])} at the end of phrases.</p>`);
     P.push(`<p class="an-honest"><b>How sure is this?</b> It is worked out automatically from the sound, so it is a strong first draft, not the final word: busy mixes, distorted guitars, loud drums and singing can hide a chord or a note. Press <b>Play</b> with <b>Both</b> to hear the original with the transcription on top; where they clash, tap the chord to pick another reading, type the right one, or press <b>Recheck</b> to take a closer look.</p>`);
     return P.join('');
   }
@@ -9414,7 +9414,7 @@
       + `<p class="hint">MP3, M4A, WAV, OGG, FLAC, or a video (MP4, MOV, WebM). Or drop a file here. It is read on your device: nothing is uploaded.</p></div>`;
     let body = '';
     if (AS.busy) {
-      body = `<div class="an-busy"><p id="anStage" class="an-stage" role="status">${esc(AS.stage)}…</p><div class="an-progress" role="progressbar" aria-label="Analysis progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(AS.prog * 100)}"><i id="anProg" style="width:${Math.round(AS.prog * 100)}%"></i></div><p class="hint">${esc(AS.name || '')}${AS.x ? ' · ' + anFmt(AS.x.length / AS.sr) : ''}. A long song takes a little while on a phone.</p><button type="button" class="tapbtn" data-an="cancel">Cancel</button></div>`;
+      body = `<div class="an-busy"><p id="anStage" class="an-stage" role="status">${esc(AS.stage)}\u2026</p><div class="an-progress" role="progressbar" aria-label="Analysis progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(AS.prog * 100)}"><i id="anProg" style="width:${Math.round(AS.prog * 100)}%"></i></div><p class="hint">${esc(AS.name || '')}${AS.x ? ' \u00b7 ' + anFmt(AS.x.length / AS.sr) : ''}. A long song takes a little while on a phone.</p><button type="button" class="tapbtn" data-an="cancel">Cancel</button></div>`;
     } else if (AS.err) body = `<p class="an-err" role="alert">${esc(AS.err)}</p>`;
     if (!r || AS.busy) { box.innerHTML = head + body + (AS.busy ? '' : anIntro()); anBindDrop(); return; }
     const D = AD || (anDerive(), AD);
@@ -9424,25 +9424,25 @@
     const summary = `<div class="an-sum">`
       + `<div class="an-card"><small>Song</small><b title="${esc(AS.name)}">${esc(AS.name || 'Your song')}</b><span>${anFmt(r.dur)}</span></div>`
       + `<div class="an-card"><small>Key</small><b>${esc(n[key.tonic] + ' ' + key.mode)}</b><button type="button" class="an-link" data-an="keyopen">Explore this key</button></div>`
-      + `<div class="an-card"><small>Tempo</small><b>${Math.round(r.bpm)} BPM</b><span class="an-mini"><button type="button" class="tapbtn" data-an="tempo.5" title="Half as fast (if every chord seems to last twice as long as it should)">½×</button><button type="button" class="tapbtn" data-an="tempo2" title="Twice as fast">2×</button></span></div>`
+      + `<div class="an-card"><small>Tempo</small><b>${Math.round(r.bpm)} BPM</b><span class="an-mini"><button type="button" class="tapbtn" data-an="tempo.5" title="Half as fast (if every chord seems to last twice as long as it should)">\u00bd\u00d7</button><button type="button" class="tapbtn" data-an="tempo2" title="Twice as fast">2\u00d7</button></span></div>`
       + `<div class="an-card"><small>Time</small><b>${r.meter}/4</b><span class="an-mini"><button type="button" class="tapbtn" data-an="meter">${r.meter === 3 ? 'Make it 4/4' : 'Make it 3/4'}</button></span></div>`
       + `<div class="an-card"><small>Bar 1 starts</small><b>beat ${r.down + 1}</b><span class="an-mini"><button type="button" class="tapbtn" data-an="down-" aria-label="Bar lines one beat earlier">${ICON.earlier}</button><button type="button" class="tapbtn" data-an="down+" aria-label="Bar lines one beat later">${ICON.later}</button></span></div>`
-      + `<div class="an-card"><small>Tuning</small><b>${Math.abs(cents) < 6 ? 'Standard' : (cents > 0 ? '+' : '−') + Math.abs(cents) + ' cents'}</b><span>${Math.abs(cents) < 6 ? 'A = 440' : 'from A = 440'}</span></div>`
+      + `<div class="an-card"><small>Tuning</small><b>${Math.abs(cents) < 6 ? 'Standard' : (cents > 0 ? '+' : '\u2212') + Math.abs(cents) + ' cents'}</b><span>${Math.abs(cents) < 6 ? 'A = 440' : 'from A = 440'}</span></div>`
       + `</div>`;
     const player = `<div class="an-player">${media}`
-      + `<div class="an-prow"><button type="button" class="tapbtn strong" id="anPlayBtn" data-an="play" aria-pressed="false">${ICON.playf}<span>Play</span></button><button type="button" class="tapbtn" data-an="stop" aria-label="Back to the start">${ICON.stopf}</button><span class="an-time" id="anTime">${anFmt(AP.pos)} / ${anFmt(r.dur)}</span><span class="an-nowc" aria-live="off">Now: <b id="anNowChord">–</b></span></div>`
+      + `<div class="an-prow"><button type="button" class="tapbtn strong" id="anPlayBtn" data-an="play" aria-pressed="false">${ICON.playf}<span>Play</span></button><button type="button" class="tapbtn" data-an="stop" aria-label="Back to the start">${ICON.stopf}</button><span class="an-time" id="anTime">${anFmt(AP.pos)} / ${anFmt(r.dur)}</span><span class="an-nowc" aria-live="off">Now: <b id="anNowChord">\u2013</b></span></div>`
       + `<div class="an-prow"><span class="an-lbl">Hear</span><div class="seg" role="group" aria-label="What to hear">${[['orig', 'Original'], ['both', 'Both'], ['trans', 'Transcription']].map(([v, l]) => `<button type="button" data-anmode="${v}" aria-pressed="${AS.mode === v}"${v !== 'trans' && !AS.url ? ' disabled title="Open the file again to hear the original"' : ''}>${l}</button>`).join('')}</div>`
       + `<span class="an-lbl">Speed</span><div class="seg" role="group" aria-label="Speed">${[1, 0.75, 0.5].map((v) => `<button type="button" data-anrate="${v}" aria-pressed="${AS.rate === v}">${v * 100}%</button>`).join('')}</div></div>`
       + `<div class="an-prow an-vols"><label class="an-vol"><span>Original</span><input type="range" id="anVolO" min="0" max="1" step="0.05" value="${AS.volO}"${AS.url ? '' : ' disabled'}></label><label class="an-vol"><span>Transcription</span><input type="range" id="anVolT" min="0" max="1.5" step="0.05" value="${AS.volT}"></label></div>`
       + `<div class="an-tlscroll" id="anTlScroll">${anTimeline()}</div>`
-      + `<p class="hint an-legend"><i style="background:var(--an-t)"></i> home chords <i style="background:var(--an-pd)"></i> away <i style="background:var(--an-d)"></i> tension · melody: <i style="background:var(--accent)"></i> chord notes <i style="background:var(--muted)"></i> passing notes. Tap the timeline to play from there.</p>`
+      + `<p class="hint an-legend"><i style="background:var(--an-t)"></i> home chords <i style="background:var(--an-pd)"></i> away <i style="background:var(--an-d)"></i> tension \u00b7 melody: <i style="background:var(--accent)"></i> chord notes <i style="background:var(--muted)"></i> passing notes. Tap the timeline to play from there.</p>`
       + `</div>`;
     const tools = `<div class="an-tools"><button type="button" class="tapbtn key" data-an="deep"${AS.x ? '' : ' disabled title="Open the file again first"'}>Recheck (take a closer look)</button>`
       + `<button type="button" class="tapbtn" data-an="type">Type the chords myself</button>`
       + (AS.prev ? `<button type="button" class="tapbtn" data-an="undo">Back to the reading before</button>` : '')
       + (AS.first && anChords().some((c) => c.locked) ? `<button type="button" class="tapbtn" data-an="reset">Undo all my changes</button>` : '')
       + `</div>`
-      + (AS.typing ? `<div class="an-type"><label class="field"><span>Chords, bar by bar (separate bars with | or new lines; two chords in a bar: “Am F”)</span><textarea id="anTypeIn" rows="3" placeholder="Am | F | C | G">${esc(D.loop ? D.loop.sig.join(' | ') : '')}</textarea></label><div class="row"><label class="field"><span>Starting at bar</span><input type="number" id="anTypeFrom" min="1" max="${D.bars.length}" value="1"></label><label class="an-ck"><input type="checkbox" id="anTypeRep" checked> Repeat to the end</label><button type="button" class="tapbtn strong" data-an="typeok">Use these chords</button><button type="button" class="tapbtn" data-an="typeno">Cancel</button></div></div>` : '');
+      + (AS.typing ? `<div class="an-type"><label class="field"><span>Chords, bar by bar (separate bars with | or new lines; two chords in a bar: \u201cAm F\u201d)</span><textarea id="anTypeIn" rows="3" placeholder="Am | F | C | G">${esc(D.loop ? D.loop.sig.join(' | ') : '')}</textarea></label><div class="row"><label class="field"><span>Starting at bar</span><input type="number" id="anTypeFrom" min="1" max="${D.bars.length}" value="1"></label><label class="an-ck"><input type="checkbox" id="anTypeRep" checked> Repeat to the end</label><button type="button" class="tapbtn strong" data-an="typeok">Use these chords</button><button type="button" class="tapbtn" data-an="typeno">Cancel</button></div></div>` : '');
     const note = AS.note ? `<p class="an-note" role="status">${esc(AS.note)}</p>` : '';
     const views = [['chords', 'Chords'], ['melody', 'Melody and tab'], ['scales', 'Scales'], ['theory', 'Theory circles'], ['explain', 'Explanation']];
     const nav = `<div class="seg an-views" role="tablist" aria-label="What to show">${views.map(([v, l]) => `<button type="button" role="tab" data-anview="${v}" aria-selected="${AS.view === v}">${l}</button>`).join('')}</div>`;
@@ -9464,12 +9464,12 @@
       const bars = D.bars.map((b) => {
         const tot = Math.max(0.01, b.end - b.start);
         const cells = b.chords.map(({ c, ci }) => {
-          if (c.none) return `<span class="an-bc none" style="flex:${Math.max(0.1, (Math.min(c.end, b.end) - Math.max(c.start, b.start)) / tot)}">–</span>`;
+          if (c.none) return `<span class="an-bc none" style="flex:${Math.max(0.1, (Math.min(c.end, b.end) - Math.max(c.start, b.start)) / tot)}">\u2013</span>`;
           const li = list.indexOf(c), inf = D.info[li] || {};
           const cont = c.start < b.start - 0.05;
           return `<button type="button" class="an-bc k-${inf.kind || 'x'}${cont ? ' cont' : ''}${c.locked ? ' locked' : ''}${AS.changed.includes(ci) ? ' changed' : ''}${AS.sel === ci ? ' sel' : ''}" data-anchord="${ci}" data-ansel="${ci}" style="flex:${Math.max(0.15, (Math.min(c.end, b.end) - Math.max(c.start, b.start)) / tot).toFixed(2)}" aria-label="Bar ${b.i + 1}: ${esc(c.name)}, ${esc(inf.label || '')}${c.locked ? ', set by you' : ''}. Tap to change it."><b>${esc(c.name)}</b><small>${esc(inf.label || '')}</small></button>`;
         }).join('');
-        return `<div class="an-bar${b.pickup ? ' pickup' : ''}"><small class="an-bn">${b.pickup ? 'pickup' : b.i + 1}</small><div class="an-bcs">${cells || '<span class="an-bc none">–</span>'}</div></div>`;
+        return `<div class="an-bar${b.pickup ? ' pickup' : ''}"><small class="an-bn">${b.pickup ? 'pickup' : b.i + 1}</small><div class="an-bcs">${cells || '<span class="an-bc none">\u2013</span>'}</div></div>`;
       }).join('');
       const uniq = [];
       list.forEach((c) => { if (!uniq.includes(c.name)) uniq.push(c.name); });
@@ -9483,7 +9483,7 @@
       const nm = (m) => n[m % 12] + (Math.floor(m / 12) - 1);
       const first = r.melody.slice(0, 24).map((m) => nm(m.midi)).join(' ');
       return `<p class="hint">The strongest pitch moment by moment: usually the voice or the lead instrument. ${r.melody.length} notes. Play it with <b>Transcription</b> to hear it on its own. Melody transcription is harder than chords, so trust your ear over the page where they differ.</p>`
-        + `<p class="an-notes"><b>First notes:</b> ${esc(first)}${r.melody.length > 24 ? ' …' : ''}</p>`
+        + `<p class="an-notes"><b>First notes:</b> ${esc(first)}${r.melody.length > 24 ? ' \u2026' : ''}</p>`
         + `<h3 class="an-h3">Melody as guitar tab</h3><p class="hint">Bar numbers and chords on top; each dash is a 16th note. Frets are chosen to keep your hand in one place.</p><pre class="an-tab">${esc(tab)}</pre>`;
     }
     if (AS.view === 'scales') {
@@ -9505,13 +9505,13 @@
     }
     if (AS.view === 'theory') {
       const mc = anMoveCircle();
-      const top = [...D.moves.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${esc(k.replace('→', ' → '))} (${v}×)`).join(', ');
-      return `<div class="an-circles"><figure><div class="an-svg">${anCircle5()}</div><figcaption><b>Circle of fifths.</b> Keys next to each other share all but one note. The song’s key and its neighbours are shaded; its chords are filled (solid for the main ones); arrows show its most common moves${top ? ': ' + top : ''}. Tap a chord to hear it.</figcaption></figure>`
-        + `<figure><div class="an-svg">${mc.svg}</div><figcaption><b>How the chords move in the key.</b> The key’s seven chords in fifths order. An orange arrow clockwise is a move down a 5th (like V → I or ii → V), the strongest move in tonal music; a blue one goes the other way; grey ones skip across.${mc.outside.length ? ' From outside the key: ' + mc.outside.map(([nm, lb]) => esc(nm + ' (' + lb + ')')).join(', ') + '.' : ''}</figcaption></figure>`
-        + `<figure><div class="an-svg">${anNoteClock()}</div><figcaption><b>The twelve notes.</b> How much each note sounds in the song (melody and chords), starting from the key note at the top. The dashed shape is the ${esc(n[D.key.tonic] + ' ' + D.key.mode)} scale: notes outside it are the song’s colour notes.</figcaption></figure></div>`
+      const top = [...D.moves.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, v]) => `${esc(k.replace('\u2192', ' \u2192 '))} (${v}\u00d7)`).join(', ');
+      return `<div class="an-circles"><figure><div class="an-svg">${anCircle5()}</div><figcaption><b>Circle of fifths.</b> Keys next to each other share all but one note. The song\u2019s key and its neighbours are shaded; its chords are filled (solid for the main ones); arrows show its most common moves${top ? ': ' + top : ''}. Tap a chord to hear it.</figcaption></figure>`
+        + `<figure><div class="an-svg">${mc.svg}</div><figcaption><b>How the chords move in the key.</b> The key\u2019s seven chords in fifths order. An orange arrow clockwise is a move down a 5th (like V \u2192 I or ii \u2192 V), the strongest move in tonal music; a blue one goes the other way; grey ones skip across.${mc.outside.length ? ' From outside the key: ' + mc.outside.map(([nm, lb]) => esc(nm + ' (' + lb + ')')).join(', ') + '.' : ''}</figcaption></figure>`
+        + `<figure><div class="an-svg">${anNoteClock()}</div><figcaption><b>The twelve notes.</b> How much each note sounds in the song (melody and chords), starting from the key note at the top. The dashed shape is the ${esc(n[D.key.tonic] + ' ' + D.key.mode)} scale: notes outside it are the song\u2019s colour notes.</figcaption></figure></div>`
         + `<div class="row"><button type="button" class="tapbtn key" data-an="keyopen">Open ${esc(n[D.key.tonic] + ' ' + D.key.mode)} in Keys and chords</button></div>`;
     }
-    return `<div class="an-explain">${anExplain()}</div><p class="hint">Theory sources: Open Music Theory (harmonic functions, cadences, modal mixture, applied chords); key finding after Krumhansl and Kessler’s key profiles; chord and beat finding with standard music-information-retrieval methods.</p>`;
+    return `<div class="an-explain">${anExplain()}</div><p class="hint">Theory sources: Open Music Theory (harmonic functions, cadences, modal mixture, applied chords); key finding after Krumhansl and Kessler\u2019s key profiles; chord and beat finding with standard music-information-retrieval methods.</p>`;
   }
   function anEditorHtml() {
     const r = AS.res, ci = AS.sel, c = r.chords[ci];
@@ -9527,10 +9527,10 @@
     ['', 'm', '7', 'maj7', 'm7', 'sus4', 'sus2'].forEach((q) => { const x = nm0 + q; if (x !== c.name && !alts.includes(x) && alts.length < 8) alts.push(x); });
     const first = AS.first ? AS.first.chords.find((x) => !x.none && (c.start + c.end) / 2 >= x.start && (c.start + c.end) / 2 < x.end) : null;
     return `<div class="an-edit" role="region" aria-label="Change ${esc(c.name)}">`
-      + `<div class="an-edtop"><b class="an-edname">${esc(c.name)}</b><span>${esc(inf.label || '')}${fnTxt ? ' · ' + fnTxt : ''}${kindTxt ? ' · ' + kindTxt : ''} · ${anFmt(c.start)}–${anFmt(c.end)} · ${c.beats} beat${c.beats === 1 ? '' : 's'}${c.locked ? ' · set by you' : c.conf ? ' · ' + (c.conf > 0.6 ? 'clear' : c.conf > 0.3 ? 'fairly sure' : 'unsure') : ''}</span><button type="button" class="ib" data-an="edclose" aria-label="Close">${ICON.x}</button></div>`
+      + `<div class="an-edtop"><b class="an-edname">${esc(c.name)}</b><span>${esc(inf.label || '')}${fnTxt ? ' \u00b7 ' + fnTxt : ''}${kindTxt ? ' \u00b7 ' + kindTxt : ''} \u00b7 ${anFmt(c.start)}\u2013${anFmt(c.end)} \u00b7 ${c.beats} beat${c.beats === 1 ? '' : 's'}${c.locked ? ' \u00b7 set by you' : c.conf ? ' \u00b7 ' + (c.conf > 0.6 ? 'clear' : c.conf > 0.3 ? 'fairly sure' : 'unsure') : ''}</span><button type="button" class="ib" data-an="edclose" aria-label="Close">${ICON.x}</button></div>`
       + `<div class="an-edrow"><button type="button" class="an-shape" data-anhear="${esc(c.name)}" aria-label="Hear ${esc(c.name)}">${sh && ch ? shapeSvg(sh, ch.tones, c.name) : ''}<small>${sh ? esc(tabText(sh)) : ''}</small></button>`
       + `<div class="an-edside"><p class="an-lbl">Other readings (tap to hear and use)</p><div class="an-alts">${alts.map((x) => `<button type="button" class="tapbtn" data-anpick="${esc(x)}">${esc(x)}</button>`).join('')}</div>`
-      + `<div class="row"><label class="field"><span>Or type the chord</span><input type="text" id="anChordIn" value="${esc(c.name)}" autocomplete="off" spellcheck="false" placeholder="Am7, F♯m, C/E…"></label><button type="button" class="tapbtn strong" data-an="setchord">Use it</button></div>`
+      + `<div class="row"><label class="field"><span>Or type the chord</span><input type="text" id="anChordIn" value="${esc(c.name)}" autocomplete="off" spellcheck="false" placeholder="Am7, F\u266fm, C/E\u2026"></label><button type="button" class="tapbtn strong" data-an="setchord">Use it</button></div>`
       + `<label class="an-ck"><input type="checkbox" id="anAll"${AS.all ? ' checked' : ''}> Change every ${esc(c.name)} in the song</label>`
       + `<div class="row"><button type="button" class="tapbtn" data-an="playhere">${ICON.playf}<span>Play from here</span></button>${c.locked && first ? `<button type="button" class="tapbtn" data-anpick="${esc(first.name)}">Back to ${esc(first.name)} (the first reading)</button>` : ''}</div></div></div></div>`;
   }
@@ -9581,7 +9581,7 @@
       IM.scale = AD.key.mode === 'minor' ? 'Natural minor (Aeolian)' : 'Major (Ionian)';
       imApply({ notes, grid: 4, backing: 'mine', key: AD.key.tonic, scale: IM.scale, name: (AS.name || 'Song').replace(/\.[a-z0-9]+$/i, '').slice(0, 40) });
     } catch (e) {}
-    say(`Opened ${notes.length} melody notes in the Studio, over the song’s chords.`);
+    say(`Opened ${notes.length} melody notes in the Studio, over the song\u2019s chords.`);
     setTab('improv');
   }
   function anClick(t) {
@@ -9629,7 +9629,7 @@
     const hr = t.closest('[data-anhear]');
     if (hr) { anHearChord(hr.getAttribute('data-anhear')); return true; }
     const cc = t.closest('[data-ancirc]');
-    if (cc) { const [root, q] = cc.getAttribute('data-ancirc').split(':'); const nm = AD.names[+root] + (q === 'dim' ? '°' : q); anHearChord(nm); return true; }
+    if (cc) { const [root, q] = cc.getAttribute('data-ancirc').split(':'); const nm = AD.names[+root] + (q === 'dim' ? '\u00b0' : q); anHearChord(nm); return true; }
     const tl = t.closest('#anTl');
     if (tl) return true;   // handled by the pointer (seek)
     return false;
@@ -9727,7 +9727,7 @@
       list = list.filter((s) => s.name !== name);
       list.push({ name, key: IM.key, scale: IM.scale, backing: IM.backing, seventh: IM.seventh, style: IM.style, grid: IM.grid, bpm: IM.bpm, reps: IM.reps, chromatic: IM.chromatic, notes: IM.notes, tracks: imTracksOut() });
       try { localStorage.setItem('fretboard-solos', JSON.stringify(list.slice(-30))); } catch (err) {} try { progDirty(); } catch (err) {}
-      IM.name = name; renderImSaved(); flash('Saved “' + name + '”');
+      IM.name = name; renderImSaved(); flash('Saved \u201c' + name + '\u201d');
       return true;
     }
     const ld = t.closest('[data-imload]');
@@ -9872,9 +9872,9 @@
         .filter((c, k, arr) => !k || c.midi !== arr[k - 1].midi);
       const tones = p.bar.tones.map((t) => t.pc);
       blocks.push({ id: 'all', name: 'Whole position', cells });
-      blocks.push({ id: 'low', name: 'Low strings (6–4)', cells: cells.filter((c) => c.s <= 2) });
-      blocks.push({ id: 'high', name: 'High strings (3–1)', cells: cells.filter((c) => c.s >= 3) });
-      for (let a = 0; a < 5; a++) blocks.push({ id: 'p' + a, name: 'Strings ' + (6 - a) + '–' + (5 - a), cells: cells.filter((c) => c.s === a || c.s === a + 1) });
+      blocks.push({ id: 'low', name: 'Low strings (6\u20134)', cells: cells.filter((c) => c.s <= 2) });
+      blocks.push({ id: 'high', name: 'High strings (3\u20131)', cells: cells.filter((c) => c.s >= 3) });
+      for (let a = 0; a < 5; a++) blocks.push({ id: 'p' + a, name: 'Strings ' + (6 - a) + '\u2013' + (5 - a), cells: cells.filter((c) => c.s === a || c.s === a + 1) });
       blocks.push({ id: 'arp', name: 'Only chord notes', cells: cells.filter((c) => tones.includes(c.pc)) });
       blocks.push({ id: 'top', name: 'Top 4 notes', cells: cells.slice(-4) });
     }
@@ -9954,13 +9954,13 @@
     const others = [];
     [p.bar.tones[0].pc, IM.key].forEach((r) => MAP_LIST.forEach((n) => { if (!recs.some((c) => c.name === n && c.root === r) && !others.some((o) => o[0] === n + '|' + r)) others.push([n + '|' + r, names[r] + ' ' + n]); }));
     $('mapScales').innerHTML = `<div class="maprecs">${recs.map((c) => `<button type="button" class="maprec t-${c.tag}${c.name === p.choice.name && c.root === p.choice.root ? ' on' : ''}" data-map="scale:${esc(c.name)}|${c.root}" aria-pressed="${c.name === p.choice.name && c.root === p.choice.root}"><span class="maptag">${esc(MAP_TAG[c.tag] || '')}</span>${esc(mapFull(c))}</button>`).join('')}</div>`
-      + `<div class="mapmore"><label class="field"><span>Any other scale</span><select id="imMapOther"><option value="">Choose…</option>${options(others, '')}</select></label>`
+      + `<div class="mapmore"><label class="field"><span>Any other scale</span><select id="imMapOther"><option value="">Choose\u2026</option>${options(others, '')}</select></label>`
       + `<button type="button" class="tapbtn" data-map="same">Use for every ${esc(p.bar.name)}</button><button type="button" class="tapbtn" data-map="hear">Hear the scale</button></div>`;
     const chosen = p.choice;
     const inChord = chosen.pcs.filter((pc) => p.bar.tones.some((t) => t.pc === pc));
     $('mapWhy').innerHTML = `<b>${esc(mapFull(chosen))}</b> over <b>${esc(p.bar.name)}</b> (bar ${i + 1}). ${esc(chosen.why || '')} <span class="mapnotes">Notes: ${chosen.pcs.map((pc) => `<i class="${inChord.includes(pc) ? 'ct' : ''}">${esc(names[pc])}</i>`).join(' ')}</span>${chosen.src ? ` <small class="mapsrc">Source: ${mapSrc(chosen.src)}</small>` : chosen.tag !== 'mine' ? ' <small class="mapsrc">Worked out from the notes themselves.</small>' : ''}`;
     // positions
-    $('mapPos').innerHTML = `<span class="maplab">Position</span>` + p.wins.map((w) => `<button type="button" class="mappos${!IM.mapAll && p.win === w ? ' on' : ''}" data-map="pos:${w.min}:${w.k}" aria-pressed="${!IM.mapAll && p.win === w}" title="${esc(w.label)}">${w.min === 0 ? 'Open' : 'Fret ' + w.min}<small>${w.min}–${w.max}</small></button>`).join('')
+    $('mapPos').innerHTML = `<span class="maplab">Position</span>` + p.wins.map((w) => `<button type="button" class="mappos${!IM.mapAll && p.win === w ? ' on' : ''}" data-map="pos:${w.min}:${w.k}" aria-pressed="${!IM.mapAll && p.win === w}" title="${esc(w.label)}">${w.min === 0 ? 'Open' : 'Fret ' + w.min}<small>${w.min}\u2013${w.max}</small></button>`).join('')
       + `<button type="button" class="mappos${IM.mapAll ? ' on' : ''}" data-map="all" aria-pressed="${!!IM.mapAll}" title="Every note of the scale, with no hand position picked">All positions</button>`
       + `<span class="mapview"><span class="maplab">View</span><span class="seg"><button type="button" data-map="view:close" aria-pressed="${IM.mapView !== 'whole'}">Close-up</button><button type="button" data-map="view:whole" aria-pressed="${IM.mapView === 'whole'}">Whole fretboard</button></span></span>`
       + `<span class="maplabs"><button type="button" class="tapbtn lssmall" data-map="labels" aria-pressed="${IM.mapLabels === 'deg'}">${IM.mapLabels === 'deg' ? 'Labels: degrees (R 3 5)' : 'Labels: note names'}</button></span>`;
@@ -9975,7 +9975,7 @@
     const cur = imBars().find((b) => (IM.cursor || 0) >= b.start && (IM.cursor || 0) < b.start + b.steps);
     const beat = cur ? Math.floor(((IM.cursor || 0) - cur.start) / IM.grid) + 1 : 1;
     $('mapBlocks').innerHTML = `<div class="mapblist">${blocks.map((b) => `<button type="button" class="mapblk${b.id === IM.mapBlock ? ' on' : ''}" data-map="blk:${b.id}" aria-pressed="${b.id === IM.mapBlock}">${esc(b.name)}<small>${b.id === 'mine' && !b.cells.length ? 'tap dots' : b.cells.length + ' notes'}</small></button>`).join('')}</div>`
-      + `<div class="mapbctl"><div class="seg" id="mapDir">${[['up', '↑ Up'], ['down', '↓ Down'], ['updown', '↑↓ Up and back']].concat(IM.mapBlock === 'mine' ? [['tap', 'As tapped']] : []).map(([v, l]) => `<button type="button" data-map="dir:${v}" aria-pressed="${v === dir}">${l}</button>`).join('')}</div>`
+      + `<div class="mapbctl"><div class="seg" id="mapDir">${[['up', '\u2191 Up'], ['down', '\u2193 Down'], ['updown', '\u2191\u2193 Up and back']].concat(IM.mapBlock === 'mine' ? [['tap', 'As tapped']] : []).map(([v, l]) => `<button type="button" data-map="dir:${v}" aria-pressed="${v === dir}">${l}</button>`).join('')}</div>`
       + `<button type="button" class="shapeadd" data-map="add"${blk && blk.cells.length ? '' : ' disabled'}>Add to melody at bar ${i + 1}, beat ${beat}</button>`
       + `<button type="button" class="tapbtn" data-map="audition"${blk && blk.cells.length ? '' : ' disabled'}>Hear block</button>`
       + (IM.mapBlock === 'mine' && blk && blk.cells.length ? `<button type="button" class="tapbtn" data-map="clearmine">Clear my block</button>` : '') + `</div>`
@@ -9984,14 +9984,14 @@
     const q = plan[(i + 1) % plan.length];
     const tr = chordTransition(mapChord(p.bar), mapChord(q.bar), p.choice.pcs, q.choice.pcs);
     const nm = (pc) => names[pc];
-    const moves = tr.moves.map((m) => `<li><b>${esc(nm(m.from))}</b> (${esc(m.fromRole)} of ${esc(p.bar.name)}) ${m.d === 0 ? `stays: it is the <b>${esc(m.toRole)}</b> of ${esc(q.bar.name)}` : `→ <b>${esc(nm(m.to))}</b> (${esc(m.toRole)} of ${esc(q.bar.name)}), ${Math.abs(m.d) === 1 ? 'a half step' : Math.abs(m.d) === 2 ? 'a whole step' : Math.abs(m.d) + ' half steps'} ${m.d < 0 ? 'down' : 'up'}`}</li>`).join('');
+    const moves = tr.moves.map((m) => `<li><b>${esc(nm(m.from))}</b> (${esc(m.fromRole)} of ${esc(p.bar.name)}) ${m.d === 0 ? `stays: it is the <b>${esc(m.toRole)}</b> of ${esc(q.bar.name)}` : `\u2192 <b>${esc(nm(m.to))}</b> (${esc(m.toRole)} of ${esc(q.bar.name)}), ${Math.abs(m.d) === 1 ? 'a half step' : Math.abs(m.d) === 2 ? 'a whole step' : Math.abs(m.d) + ' half steps'} ${m.d < 0 ? 'down' : 'up'}`}</li>`).join('');
     const same = tr.change.length === 0;
-    const chg = tr.change.map((c) => c.from !== null && c.to !== null ? `${esc(nm(c.from))} → ${esc(nm(c.to))}` : c.from !== null ? `drop ${esc(nm(c.from))}` : `add ${esc(nm(c.to))}`).join(', ');
+    const chg = tr.change.map((c) => c.from !== null && c.to !== null ? `${esc(nm(c.from))} \u2192 ${esc(nm(c.to))}` : c.from !== null ? `drop ${esc(nm(c.from))}` : `add ${esc(nm(c.to))}`).join(', ');
     const last = i === plan.length - 1;
-    $('mapMove').innerHTML = `<h3>${last ? 'Back to the start' : 'Into the next chord'}: ${esc(p.bar.name)} → ${esc(q.bar.name)}</h3><ul class="mapmv">`
-      + `<li>${tr.common.length ? `<b>${tr.common.map(nm).map(esc).join(', ')}</b> ${tr.common.length > 1 ? 'are' : 'is'} in both chords: hold or repeat ${tr.common.length > 1 ? 'one' : 'it'} across the change and it sounds right on both.` : 'The two chords share no notes: move by a step into one of the new chord’s notes.'}</li>`
+    $('mapMove').innerHTML = `<h3>${last ? 'Back to the start' : 'Into the next chord'}: ${esc(p.bar.name)} \u2192 ${esc(q.bar.name)}</h3><ul class="mapmv">`
+      + `<li>${tr.common.length ? `<b>${tr.common.map(nm).map(esc).join(', ')}</b> ${tr.common.length > 1 ? 'are' : 'is'} in both chords: hold or repeat ${tr.common.length > 1 ? 'one' : 'it'} across the change and it sounds right on both.` : 'The two chords share no notes: move by a step into one of the new chord\u2019s notes.'}</li>`
       + moves
-      + `<li>${same ? `Same scale notes on both chords (${esc(mapLabel(p.choice))} → ${esc(mapLabel(q.choice))}): keep playing, just aim for ${esc(q.bar.name)}’s notes on the change.` : `Scale change (${esc(mapLabel(p.choice))} → ${esc(mapLabel(q.choice))}): ${chg}. Every other note stays.`}</li>`
+      + `<li>${same ? `Same scale notes on both chords (${esc(mapLabel(p.choice))} \u2192 ${esc(mapLabel(q.choice))}): keep playing, just aim for ${esc(q.bar.name)}\u2019s notes on the change.` : `Scale change (${esc(mapLabel(p.choice))} \u2192 ${esc(mapLabel(q.choice))}): ${chg}. Every other note stays.`}</li>`
       + `<li>Land on a note of ${esc(q.bar.name)} right on beat 1: the green rings on the neck. A note a half step below or above it slides in nicely.</li></ul>`
       + `<div class="lsbtns"><button type="button" class="tapbtn strong" data-map="bridge">Add a run into ${esc(q.bar.name)}</button></div>`
       + `<p class="mapsrc">The 3rd and 7th of a chord (its guide tones) usually move by a half or whole step, or stay, into the next chord. Source: ${mapSrc('guide')}.</p>`;
@@ -10002,19 +10002,19 @@
     const pairs = [
       [`In a blues: ${nm(T)} minor pentatonic + ${nm(T)} major pentatonic`, 'Same root, minor and major, over dominant 7th chords: players use minor pentatonic away from the I chord and major pentatonic when the I chord comes back. Try a minor phrase answered by a major one.', 'pg'],
       [`${nm(minorKey ? T : rel)} minor pentatonic = ${nm(minorKey ? rel : T)} major pentatonic`, 'Relative pair: the very same five notes and shapes, only the home note changes. Learn one shape, get both.', 'yamaha'],
-      [`Minor pentatonic + ♭5 = blues scale`, 'Add one passing “blue” note between the 4th and 5th.', 'yamaha'],
-      [`Minor pentatonic + 2nd and 6th = Dorian`, 'Dorian is minor pentatonic with two notes filled in (the 6th is major). With a ♭6th instead you get natural minor.', ''],
-      [`Major pentatonic + 4th and ♭7th = Mixolydian`, 'Mixolydian is major pentatonic plus the 4th and ♭7th, the sound of a dominant 7th. With a major 7th instead you get the major scale.', ''],
-      [`${nm(minorKey ? T : (T + 9) % 12)} natural minor → harmonic minor over ${nm(((minorKey ? T : (T + 9) % 12) + 7) % 12)}7`, `${nm(((minorKey ? T : (T + 9) % 12) + 7) % 12)}7 is the V7 of ${nm(minorKey ? T : (T + 9) % 12)} minor. Raise one note, the 7th (${nm(((minorKey ? T : (T + 9) % 12) + 10) % 12)} → ${nm(((minorKey ? T : (T + 9) % 12) + 11) % 12)}), while it plays; go back afterwards.`, 'hmin'],
-    ].concat(minorKey ? [] : [[`${nm(T)} major → ${nm(T)} minor over borrowed chords`, `Over chords borrowed from the parallel minor (iv, ♭VI, ♭VII in a major key, such as ${nm((T + 5) % 12)}m, ${nm((T + 8) % 12)} or ${nm((T + 10) % 12)}), swap to ${nm(T)} minor’s notes: the 3rd, 6th and 7th flatten.`, 'mix']]);
+      [`Minor pentatonic + \u266d5 = blues scale`, 'Add one passing \u201cblue\u201d note between the 4th and 5th.', 'yamaha'],
+      [`Minor pentatonic + 2nd and 6th = Dorian`, 'Dorian is minor pentatonic with two notes filled in (the 6th is major). With a \u266d6th instead you get natural minor.', ''],
+      [`Major pentatonic + 4th and \u266d7th = Mixolydian`, 'Mixolydian is major pentatonic plus the 4th and \u266d7th, the sound of a dominant 7th. With a major 7th instead you get the major scale.', ''],
+      [`${nm(minorKey ? T : (T + 9) % 12)} natural minor \u2192 harmonic minor over ${nm(((minorKey ? T : (T + 9) % 12) + 7) % 12)}7`, `${nm(((minorKey ? T : (T + 9) % 12) + 7) % 12)}7 is the V7 of ${nm(minorKey ? T : (T + 9) % 12)} minor. Raise one note, the 7th (${nm(((minorKey ? T : (T + 9) % 12) + 10) % 12)} \u2192 ${nm(((minorKey ? T : (T + 9) % 12) + 11) % 12)}), while it plays; go back afterwards.`, 'hmin'],
+    ].concat(minorKey ? [] : [[`${nm(T)} major \u2192 ${nm(T)} minor over borrowed chords`, `Over chords borrowed from the parallel minor (iv, \u266dVI, \u266dVII in a major key, such as ${nm((T + 5) % 12)}m, ${nm((T + 8) % 12)} or ${nm((T + 10) % 12)}), swap to ${nm(T)} minor\u2019s notes: the 3rd, 6th and 7th flatten.`, 'mix']]);
     const whole = progressionScales(plan.map((x) => mapChord(x.bar)), kmode).slice(0, 3);
-    $('mapTogether').innerHTML = `<h3>Over the whole progression</h3><ul class="mapwhole">${whole.map((w) => `<li><b>${esc(mapFull(w))}</b><span>holds every note of ${w.full} of ${w.n} chords · no half-step rub over ${w.calm} of ${w.n}</span><button type="button" class="tapbtn lssmall" data-map="every:${esc(w.name)}|${w.root}">Use on every bar</button></li>`).join('')}</ul>`
-      + `<p class="mapsrc">A “rub” is a scale note a half step above a note of the chord (and not in it): it sounds tense if you stop on it. Pentatonic scales have no half steps, which is why they rub least.</p>`
+    $('mapTogether').innerHTML = `<h3>Over the whole progression</h3><ul class="mapwhole">${whole.map((w) => `<li><b>${esc(mapFull(w))}</b><span>holds every note of ${w.full} of ${w.n} chords \u00b7 no half-step rub over ${w.calm} of ${w.n}</span><button type="button" class="tapbtn lssmall" data-map="every:${esc(w.name)}|${w.root}">Use on every bar</button></li>`).join('')}</ul>`
+      + `<p class="mapsrc">A \u201crub\u201d is a scale note a half step above a note of the chord (and not in it): it sounds tense if you stop on it. Pentatonic scales have no half steps, which is why they rub least.</p>`
       + `<h3>Scales that go together</h3><ul class="mappairs">${pairs.map(([t, d, s]) => `<li><b>${esc(t)}</b><span>${esc(d)}</span><small>${s ? 'Source: ' + mapSrc(s) : 'Worked out from the notes.'}</small></li>`).join('')}</ul>`;
   }
   // The neck: big amber = notes of the chord playing (land on these), a square = its root, small blue = other scale notes
   // (pass through them), a green ring = a note of the next chord, a white dot at the corner = a finger of your chord shape.
-  const MAP_DEG = { root: 'R', '3rd': '3', '♭3rd': '♭3', '5th': '5', '♭5th': '♭5', '♯5th': '♯5', '7th': '7', '♭7th': '♭7', '9th': '9', '♭9': '♭9', '4th': '4', '6th': '6' };
+  const MAP_DEG = { root: 'R', '3rd': '3', '\u266d3rd': '\u266d3', '5th': '5', '\u266d5th': '\u266d5', '\u266f5th': '\u266f5', '7th': '7', '\u266d7th': '\u266d7', '9th': '9', '\u266d9': '\u266d9', '4th': '4', '6th': '6' };
   function renderMapNeck(plan, i) {
     const svg = $('mapNeck');
     if (!svg) return;
@@ -10035,7 +10035,7 @@
     if (win) {
       const x0 = win.min === 0 ? nutX - 50 : fx(win.min - 1) + 2, x1 = fx(win.max) - 2;
       g += `<rect class="mapwin" x="${x0.toFixed(1)}" y="${top - 18}" width="${(x1 - x0).toFixed(1)}" height="${5 * gap + 36}" rx="8"/>`;
-      g += `<text class="mapwinlab" x="${((x0 + x1) / 2).toFixed(1)}" y="${top - 24}" text-anchor="middle">Your hand here: frets ${win.min}–${win.max}</text>`;
+      g += `<text class="mapwinlab" x="${((x0 + x1) / 2).toFixed(1)}" y="${top - 24}" text-anchor="middle">Your hand here: frets ${win.min}\u2013${win.max}</text>`;
     }
     const nm = p.bar.name, qn = q ? q.bar.name : '';
     for (let s = 0; s < 6; s++) {
@@ -10148,7 +10148,7 @@
       ? `<button type="button" class="mapleg${on ? '' : ' off'}" data-map="${act}" aria-pressed="${on}">${sw(svgIn)}<span><b>${title}</b><small>${sub}</small></span><i class="maplegsw">${on ? 'On' : 'Off'}</i></button>`
       : `<div class="mapleg">${sw(svgIn)}<span><b>${title}</b><small>${sub}</small></span></div>`;
     const nm = esc(p.bar.name), qn = esc(q && q !== p && q.bar.name !== p.bar.name ? q.bar.name : '');
-    box.innerHTML = item(`<rect class="lg-root" x="5" y="5" width="26" height="26" rx="5"/><text x="18" y="22.5" class="lg-t">R</text>`, 'Root of ' + nm, 'the chord’s home note')
+    box.innerHTML = item(`<rect class="lg-root" x="5" y="5" width="26" height="26" rx="5"/><text x="18" y="22.5" class="lg-t">R</text>`, 'Root of ' + nm, 'the chord\u2019s home note')
       + item(`<circle class="lg-tone" cx="18" cy="18" r="13"/><text x="18" y="22.5" class="lg-t">3</text>`, 'Notes of ' + nm, 'big amber: safe to land on')
       + item(`<circle class="lg-pass" cx="18" cy="18" r="9.5"/>`, 'Other scale notes', 'small blue: pass through them')
       + (qn ? item(`<circle class="lg-pass" cx="18" cy="18" r="9"/><circle class="lg-next" cx="18" cy="18" r="13.5"/>`, 'Next chord: ' + qn, 'green ring: aim here at the change', 'show:next', show.next) : '')
@@ -10268,7 +10268,7 @@
     if (!bars.length) { irSay('Pick a backing first.'); return; }
     const c = audio();
     if (!c) return;
-    irSay('Asking to use the microphone…');
+    irSay('Asking to use the microphone\u2026');
     let stream;
     try { stream = await micStream(); } catch (e) { irBlocked(e); return; }
     const mc = micTake();
@@ -10364,7 +10364,7 @@
     IREC.take = irNotes();
     renderImRoll();
     const sec = Math.max(0, (IREC.mcAt + IREC.n / IREC.sr) - IREC.songMc);
-    if (sec > 0) irSay(`Recording… ${IREC.take.length} note${IREC.take.length === 1 ? '' : 's'} so far. Press Stop when you are done.`);
+    if (sec > 0) irSay(`Recording\u2026 ${IREC.take.length} note${IREC.take.length === 1 ? '' : 's'} so far. Press Stop when you are done.`);
   }
   function irNotes() {
     const raw = notesFromPitch(IREC.frames, { a4: 440 });
@@ -10425,7 +10425,7 @@
     const neck = $('neck');
     if (neck && neck.querySelectorAll) qsa(neck, '.dot').forEach((el) => el.classList.toggle('picked', NP.on && NP.picks.some((p) => String(p.s) === el.getAttribute('data-s') && String(p.f) === el.getAttribute('data-f'))));
     const btn = $('pickBtn');
-    if (btn) { btn.setAttribute('aria-pressed', String(NP.on)); btn.textContent = NP.on ? 'Picking notes…' : 'Pick notes'; }
+    if (btn) { btn.setAttribute('aria-pressed', String(NP.on)); btn.textContent = NP.on ? 'Picking notes\u2026' : 'Pick notes'; }
     const bar = $('pickBar');
     if (!bar) return;
     bar.hidden = !NP.on;
@@ -10436,7 +10436,7 @@
     const sorted = NP.picks.slice().sort((a, b) => a.midi - b.midi);
     bar.innerHTML = `<div class="pkhead">${ch ? `<b>${esc(ch.name)}</b><span>${esc(ch.inKey ? ch.roman + ' in ' + homeName() : 'not in ' + homeName())}</span>` : '<b>Pick notes</b>'}`
       + `<span>${NP.picks.length ? 'Tap more notes on the neck, or tap a picked one again to drop it.' : 'Tap notes on the neck to pick them. Pick two or more to make a chord.'}</span></div>`
-      + (sorted.length ? `<div class="pknotes">${sorted.map((p) => `<button type="button" class="pknote" data-pk="drop:${p.s}:${p.f}" title="Remove this note">${esc(names[p.pc])}<small>${esc(STRING_NAMES[p.s])} string, ${p.f === 0 ? 'open' : 'fret ' + p.f} ×</small></button>`).join('')}</div>` : '')
+      + (sorted.length ? `<div class="pknotes">${sorted.map((p) => `<button type="button" class="pknote" data-pk="drop:${p.s}:${p.f}" title="Remove this note">${esc(names[p.pc])}<small>${esc(STRING_NAMES[p.s])} string, ${p.f === 0 ? 'open' : 'fret ' + p.f} \u00d7</small></button>`).join('')}</div>` : '')
       + `<div class="lsbtns"><button type="button" class="tapbtn" data-pk="hear"${NP.picks.length ? '' : ' disabled'}>Hear them</button>`
       + `<button type="button" class="shapeadd" data-pk="send"${NP.picks.length ? '' : ' disabled'}>Open in chord creator</button>`
       + `<button type="button" class="tapbtn" data-pk="add"${ch ? '' : ' disabled'}>+ Add to progression</button>`
@@ -10534,7 +10534,7 @@
       + `</div><div class="field"><span>Type${r && r.custom ? ' (now: custom notes)' : ''}</span><div class="leqbtns" role="group" aria-label="Chord type">${ARP_ENTRIES.map((e, i) => `<button type="button" class="qbtn" data-leq="${i}" aria-pressed="${i === qi}" title="${esc(e.name)}">${esc(QUAL[e.sym].short)}</button>`).join('')}</div></div>`
       + `<div class="lenotes" role="group" aria-label="Notes in the chord">${names.map((n, pc) => { const on = LE.pcs.indexOf(pc) >= 0; const root = on && pc === (r ? r.root : LE.root); return `<button type="button" class="lenote${on ? ' on' : ''}${root ? ' root' : ''}" data-le="note:${pc}" aria-pressed="${on}"><b>${esc(n)}</b><small>${on ? (root ? 'root' : INT_LABELS[(pc - (r ? r.root : LE.root) + 12) % 12]) : ''}</small></button>`; }).join('')}</div>`
       + leBoard(ch)
-      + `<p class="leout">${ch ? `<b>${esc(ch.name)}</b> <span>${esc(ch.tones.map((t) => t.name).join(' '))} · ${ch.inKey ? '<b>' + esc(ch.roman) + '</b> in ' + esc(homeName()) : 'not in ' + esc(homeName())}</span>` : '<span>Tap at least one note.</span>'}</p>`
+      + `<p class="leout">${ch ? `<b>${esc(ch.name)}</b> <span>${esc(ch.tones.map((t) => t.name).join(' '))} \u00b7 ${ch.inKey ? '<b>' + esc(ch.roman) + '</b> in ' + esc(homeName()) : 'not in ' + esc(homeName())}</span>` : '<span>Tap at least one note.</span>'}</p>`
       + `<div class="lsbtns"><button type="button" class="tapbtn" data-le="hear"${ch ? '' : ' disabled'}>Hear it</button>`
       + (LE.target ? `<button type="button" class="tapbtn strong" data-le="apply"${ch ? '' : ' disabled'}>Use this chord</button>` : '')
       + `<button type="button" class="shapeadd" data-le="add"${ch ? '' : ' disabled'}>+ Add to progression</button>`
@@ -10602,7 +10602,7 @@
     for (let s = 0; s < 6; s++) {
       const f = fr[s];
       g += `<g class="leopen" data-leopen="${s}"><rect x="${X(s) - 15}" y="2" width="30" height="${top - 8}" fill="transparent"/>`
-        + (f === 0 ? `<circle cx="${X(s)}" cy="${top - 18}" r="8" class="lo-open${(OPEN[s] % 12) === rootPc ? ' root' : ''}"/>` : f < 0 ? `<text x="${X(s)}" y="${top - 13}" text-anchor="middle" class="lo-mute">×</text>` : '')
+        + (f === 0 ? `<circle cx="${X(s)}" cy="${top - 18}" r="8" class="lo-open${(OPEN[s] % 12) === rootPc ? ' root' : ''}"/>` : f < 0 ? `<text x="${X(s)}" y="${top - 13}" text-anchor="middle" class="lo-mute">\u00d7</text>` : '')
         + (LE.ghost && f !== 0 ? `<text x="${X(s)}" y="${top - 30}" text-anchor="middle" class="lghost">${esc(names[OPEN[s] % 12])}</text>` : '')
         + `</g>`;
     }
@@ -10625,13 +10625,13 @@
     g += `</svg>`;
     const tab = fr.map((f) => (f < 0 ? 'x' : f)).join(' ');
     return `<div class="leboard"><div class="lefretwrap"><div class="lesvgbox">${g}</div>`
-      + `<div class="leslide" title="Slide the whole chord up or down the neck"><button type="button" class="ib" data-le="pos:-1" aria-label="Move the chord one fret toward the nut"${leBase() <= 0 ? ' disabled' : ''}>▲</button>`
+      + `<div class="leslide" title="Slide the whole chord up or down the neck"><button type="button" class="ib" data-le="pos:-1" aria-label="Move the chord one fret toward the nut"${leBase() <= 0 ? ' disabled' : ''}>\u25b2</button>`
       + `<input type="range" id="lePos" min="0" max="${MAX_FRET - leSpan()}" value="${Math.max(0, leBase())}" aria-label="Fret the chord starts on"${leBase() < 0 ? ' disabled' : ''}>`
-      + `<button type="button" class="ib" data-le="pos:1" aria-label="Move the chord one fret up the neck"${leBase() < 0 || leBase() >= MAX_FRET - leSpan() ? ' disabled' : ''}>▼</button></div></div>`
+      + `<button type="button" class="ib" data-le="pos:1" aria-label="Move the chord one fret up the neck"${leBase() < 0 || leBase() >= MAX_FRET - leSpan() ? ' disabled' : ''}>\u25bc</button></div></div>`
       + `<div class="leside"><label class="field"><span>Chord starts on</span><select id="leFret"${leBase() < 0 ? ' disabled' : ''}>${Array.from({ length: MAX_FRET - leSpan() + 1 }, (_, f) => `<option value="${f}"${f === leBase() ? ' selected' : ''}>${f === 0 ? 'Open position (fret 0)' : 'Fret ' + f}</option>`).join('')}</select></label><p class="letab">Tab: <b>${esc(tab)}</b></p>`
       + `<label class="check"><input type="checkbox" id="leGhost"${LE.ghost ? ' checked' : ''}> Show note names</label>`
-      + `<div class="lsbtns"><button type="button" class="tapbtn lssmall" data-le="shp:-1">◀ Other shape</button><button type="button" class="tapbtn lssmall" data-le="shp:1">Other shape ▶</button><button type="button" class="tapbtn lssmall" data-le="clearb">Clear board</button></div>`
-      + `<p class="hint">Tap a fret to put a finger there (one note per string), tap it again to lift it. Tap above the nut for an open string ○ or a muted one ×.</p></div></div>`;
+      + `<div class="lsbtns"><button type="button" class="tapbtn lssmall" data-le="shp:-1">\u25c0 Other shape</button><button type="button" class="tapbtn lssmall" data-le="shp:1">Other shape \u25b6</button><button type="button" class="tapbtn lssmall" data-le="clearb">Clear board</button></div>`
+      + `<p class="hint">Tap a fret to put a finger there (one note per string), tap it again to lift it. Tap above the nut for an open string \u25cb or a muted one \u00d7.</p></div></div>`;
   }
   function leHear(ch) {
     if (LE.open && LE.frets && LE.frets.some((f) => f >= 0)) { strumShape({ frets: LE.frets.slice() }, ch.tones); return; }
@@ -10762,7 +10762,7 @@
     const fs = host.querySelector('#leFret');
     if (fs) fs.value = String(leBase());
     const out = host.querySelector('.leout');
-    if (out && ch) out.innerHTML = `<b>${esc(ch.name)}</b> <span>${esc(ch.tones.map((t) => t.name).join(' '))} · ${ch.inKey ? '<b>' + esc(ch.roman) + '</b> in ' + esc(homeName()) : 'not in ' + esc(homeName())}</span>`;
+    if (out && ch) out.innerHTML = `<b>${esc(ch.name)}</b> <span>${esc(ch.tones.map((t) => t.name).join(' '))} \u00b7 ${ch.inKey ? '<b>' + esc(ch.roman) + '</b> in ' + esc(homeName()) : 'not in ' + esc(homeName())}</span>`;
   }
   function leChange(id, v) {
     if (id === 'lePos' || id === 'leFret') { leShift(+v, true); renderLsEdit(); return true; }
@@ -11030,7 +11030,7 @@
     renderPicker(false);
   }
   function renderPicker(sound) {
-    // spelled with the fewest accidentals (F♯m7, not G♭m7), unless the search asked for a spelling
+    // spelled with the fewest accidentals (F\u266fm7, not G\u266dm7), unless the search asked for a spelling
     let ch = pickerChord(PK.q, PK.root, S.flats, PK.forced);
     if (PK.bass >= 0 && PK.bass !== PK.root) ch = withBass(ch, PK.bass);
     const res = chordShapes(ch.tones, 4, ch.bass);
@@ -11039,7 +11039,7 @@
     qsa($('pcQual'), '[data-pq]').forEach( (b) => b.setAttribute('aria-pressed', String(+b.getAttribute('data-pq') === PK.q)));
     if ($('pcRoot').value !== undefined) $('pcRoot').value = String(PK.root);
     if ($('pcBass') && $('pcBass').value !== undefined) $('pcBass').value = String(PK.bass);
-    $('pcTitle').textContent = ch.name + ' (' + ARP_ENTRIES[PK.q].name + (ch.bass !== undefined ? ', ' + ch.bassName + ' in the bass' : '') + ') · ' + (ch.bass !== undefined ? ch.bassName + ' + ' : '') + ch.tones.map((t) => t.name).join(' ');
+    $('pcTitle').textContent = ch.name + ' (' + ARP_ENTRIES[PK.q].name + (ch.bass !== undefined ? ', ' + ch.bassName + ' in the bass' : '') + ') \u00b7 ' + (ch.bass !== undefined ? ch.bassName + ' + ' : '') + ch.tones.map((t) => t.name).join(' ');
     $('pcShapes').innerHTML = shapeCards(ch, res.list, 'picker');
     if (sound) strumShape(res.best, ch.tones);
   }
@@ -11111,7 +11111,7 @@
     renderLib();
     try {
       if (!window.supabase || !window.supabase.createClient) await loadScript(SUPABASE_JS);
-      // implicit flow: links in account emails (and Google) come back with the sign-in in the address (#access_token=…),
+      // implicit flow: links in account emails (and Google) come back with the sign-in in the address (#access_token=\u2026),
       // so they work in any browser or device, not only the one that asked; the page then tidies the address
       CLOUD.sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { flowType: 'implicit', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
     } catch (e) {
@@ -11257,7 +11257,7 @@
     const email = inp ? String(inp.value || '').trim() : '';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { acctSay('Type your email address first.'); if (inp && inp.focus) inp.focus(); return; }
     CLOUD.busy = true;
-    acctSay('Sending…');
+    acctSay('Sending\u2026');
     try {
       const r = await CLOUD.sb.auth.signInWithOtp({ email, options: { emailRedirectTo: back } });
       if (r && r.error) throw r.error;
@@ -11297,7 +11297,7 @@
     if (!CLOUD.cfg) { if (panel) panel.hidden = true; return; }
     const signedIn = LIB.mode === 'cloud' && !!CLOUD.user;
     const who = signedIn ? userName(CLOUD.user) : '';
-    if (lbl) lbl.textContent = signedIn ? (who.length > 14 ? who.slice(0, 13) + '…' : who) : 'Sign in';
+    if (lbl) lbl.textContent = signedIn ? (who.length > 14 ? who.slice(0, 13) + '\u2026' : who) : 'Sign in';
     if (btn.classList) btn.classList.toggle('in', signedIn);
     btn.title = signedIn ? 'Signed in as ' + (CLOUD.user.email || '') : 'Sign in to keep your progressions, ear-training scores, finished lessons and melodies on every device';
     if (!panel || panel.hidden) return;
@@ -11316,7 +11316,7 @@
   // Supabase's messages, said plainly
   function authErr(e) {
     const m = String((e && (e.message || e.error_description)) || e || '');
-    if (/invalid login credentials/i.test(m)) return 'That email and password don’t match. Check them, or use “Forgot password?”.';
+    if (/invalid login credentials/i.test(m)) return 'That email and password don\u2019t match. Check them, or use \u201cForgot password?\u201d.';
     if (/email not confirmed/i.test(m)) return 'Your account is waiting for you to confirm your email. Open the link we sent you (look in spam too).';
     if (/already registered|already exists/i.test(m)) return 'There is already an account with this email. Sign in instead.';
     if (/rate limit|too many|security purposes/i.test(m)) return 'Too many tries in a short time. Wait a minute and try again.';
@@ -11357,7 +11357,7 @@
       : `<input id="${id}" type="${type}" autocomplete="${ac}" ${extra || ''}>`}</label>`;
     const gBtn = google ? `<button type="button" class="auth-google" data-auth="google">${G_LOGO}Continue with Google</button><div class="auth-or">or</div>` : '';
     const msg = `<p class="auth-msg ${AUTH.kind}" id="authMsg" role="alert"${AUTH.msg ? '' : ' hidden'}>${esc(AUTH.msg)}</p>`;
-    const head = (t, lead) => `<button type="button" class="auth-x" data-auth="close" aria-label="Close">×</button><div class="auth-brand"><i aria-hidden="true">♪</i>Fretboard Theory Library</div><h2 id="authTitle">${t}</h2>${lead ? `<p class="auth-lead">${lead}</p>` : ''}`;
+    const head = (t, lead) => `<button type="button" class="auth-x" data-auth="close" aria-label="Close">\u00d7</button><div class="auth-brand"><i aria-hidden="true">\u266a</i>Fretboard Theory Library</div><h2 id="authTitle">${t}</h2>${lead ? `<p class="auth-lead">${lead}</p>` : ''}`;
     const tabs = `<div class="auth-tabs" role="tablist"><button type="button" role="tab" data-auth="tab:signin" aria-selected="${v === 'signin'}">Sign in</button><button type="button" role="tab" data-auth="tab:signup" aria-selected="${v === 'signup'}">Create account</button></div>`;
     const busy = AUTH.busy ? ' disabled' : '';
     let h = '';
@@ -11365,29 +11365,29 @@
       h = head('Welcome back', 'Sign in to open your saved chord progressions on any device.') + tabs + gBtn
         + `<form class="auth-form" data-authform="signin" novalidate>${field('authEmail', 'Email', 'email', 'email', `value="${esc(AUTH.email)}" required`)}${field('authPw', 'Password', 'password', 'current-password', 'required')}`
         + `<div class="auth-row"><span></span><button type="button" class="auth-link" data-auth="view:forgot">Forgot password?</button></div>${msg}`
-        + `<button type="submit" class="auth-submit"${busy}>${AUTH.busy ? 'Signing in…' : 'Sign in'}</button></form>`
+        + `<button type="submit" class="auth-submit"${busy}>${AUTH.busy ? 'Signing in\u2026' : 'Sign in'}</button></form>`
         + `<p class="auth-foot">New here? <button type="button" class="auth-link" data-auth="tab:signup">Create a free account</button></p>`
         + `<p class="auth-foot"><button type="button" class="auth-link" data-auth="view:magic">Email me a sign-in link instead</button></p>`;
     } else if (v === 'signup') {
       h = head('Create your Fretboard account', 'Free. Save your chord progressions and open them on your phone, laptop or any device.') + tabs + gBtn
         + `<form class="auth-form" data-authform="signup" novalidate>${field('authName', 'Name', 'text', 'name', `value="${esc(AUTH.name)}" maxlength="60" placeholder="What should we call you?"`)}${field('authEmail', 'Email', 'email', 'email', `value="${esc(AUTH.email)}" required`)}${field('authPw', 'Password', 'password', 'new-password', 'required minlength="8"')}`
         + `<p class="auth-hint">At least 8 characters. A short sentence you will remember works well.</p>${msg}`
-        + `<button type="submit" class="auth-submit"${busy}>${AUTH.busy ? 'Creating your account…' : 'Create account'}</button></form>`
+        + `<button type="submit" class="auth-submit"${busy}>${AUTH.busy ? 'Creating your account\u2026' : 'Create account'}</button></form>`
         + `<p class="auth-hint" style="text-align:center">We only use your email to sign you in and keep your saved progressions. Nothing is shared.</p>`
         + `<p class="auth-foot">Already have an account? <button type="button" class="auth-link" data-auth="tab:signin">Sign in</button></p>`;
     } else if (v === 'forgot') {
       h = head('Reset your password', 'Enter your account email and we will send you a link to choose a new password.')
-        + `<form class="auth-form" data-authform="forgot" novalidate>${field('authEmail', 'Email', 'email', 'email', `value="${esc(AUTH.email)}" required`)}${msg}<button type="submit" class="auth-submit"${busy}>${AUTH.busy ? 'Sending…' : 'Send reset link'}</button></form>`
+        + `<form class="auth-form" data-authform="forgot" novalidate>${field('authEmail', 'Email', 'email', 'email', `value="${esc(AUTH.email)}" required`)}${msg}<button type="submit" class="auth-submit"${busy}>${AUTH.busy ? 'Sending\u2026' : 'Send reset link'}</button></form>`
         + `<p class="auth-foot"><button type="button" class="auth-link" data-auth="tab:signin">Back to sign in</button></p>`;
     } else if (v === 'magic') {
       h = head('Sign in with an email link', 'No password needed: we email you a link that signs you in.')
-        + `<form class="auth-form" data-authform="magic" novalidate>${field('authEmail', 'Email', 'email', 'email', `value="${esc(AUTH.email)}" required`)}${msg}<button type="submit" class="auth-submit"${busy}>${AUTH.busy ? 'Sending…' : 'Email me a sign-in link'}</button></form>`
+        + `<form class="auth-form" data-authform="magic" novalidate>${field('authEmail', 'Email', 'email', 'email', `value="${esc(AUTH.email)}" required`)}${msg}<button type="submit" class="auth-submit"${busy}>${AUTH.busy ? 'Sending\u2026' : 'Email me a sign-in link'}</button></form>`
         + `<p class="auth-foot"><button type="button" class="auth-link" data-auth="tab:signin">Back to sign in with a password</button></p>`;
     } else if (v === 'reset') {
       h = head('Choose a new password', 'You followed a password reset link. Pick a new password for ' + esc((CLOUD.user && CLOUD.user.email) || 'your account') + '.')
-        + `<form class="auth-form" data-authform="reset" novalidate>${field('authPw', 'New password', 'password', 'new-password', 'required minlength="8"')}${field('authPw2', 'Type it again', 'password', 'new-password', 'required minlength="8"')}${msg}<button type="submit" class="auth-submit"${busy}>${AUTH.busy ? 'Saving…' : 'Save new password'}</button></form>`;
+        + `<form class="auth-form" data-authform="reset" novalidate>${field('authPw', 'New password', 'password', 'new-password', 'required minlength="8"')}${field('authPw2', 'Type it again', 'password', 'new-password', 'required minlength="8"')}${msg}<button type="submit" class="auth-submit"${busy}>${AUTH.busy ? 'Saving\u2026' : 'Save new password'}</button></form>`;
     } else if (v === 'check') {
-      h = head('Check your email', '') + `<div class="auth-check"><div class="big" aria-hidden="true">✉️</div><p class="auth-lead" style="margin:0">${AUTH.checkText}</p><p class="auth-hint">It can take a minute. Look in your spam folder too.</p>${msg}`
+      h = head('Check your email', '') + `<div class="auth-check"><div class="big" aria-hidden="true">\u2709\ufe0f</div><p class="auth-lead" style="margin:0">${AUTH.checkText}</p><p class="auth-hint">It can take a minute. Look in your spam folder too.</p>${msg}`
         + (AUTH.resendType ? `<button type="button" class="auth-link" data-auth="resend">Send the email again</button>` : '') + `<button type="button" class="auth-link" data-auth="tab:signin">Back to sign in</button></div>`;
     }
     card.innerHTML = h;
@@ -11427,7 +11427,7 @@
         AUTH.busy = false;
         if (d.session) { closeAuth(); flash('Welcome, ' + userName(d.user) + '! Your account is ready.'); return; }
         // an email that already has an account comes back with no identities (Supabase hides it on purpose)
-        if (d.user && Array.isArray(d.user.identities) && d.user.identities.length === 0) { AUTH.view = 'signin'; renderAuth(); authSay('There is already an account with this email. Sign in, or use “Forgot password?”.'); return; }
+        if (d.user && Array.isArray(d.user.identities) && d.user.identities.length === 0) { AUTH.view = 'signin'; renderAuth(); authSay('There is already an account with this email. Sign in, or use \u201cForgot password?\u201d.'); return; }
         AUTH.view = 'check'; AUTH.resendType = 'signup';
         AUTH.checkText = `We sent a link to <b>${esc(email)}</b>. Open it to confirm your email and your account is ready: you will come back here signed in.`;
         renderAuth(); return;
@@ -11502,7 +11502,7 @@
     if (signedIn) {
       box.innerHTML = `<p><b>Welcome back, ${esc(userName(CLOUD.user))}.</b> The chord progressions you save are kept in your account, on every device you sign in on.</p><div class="hacctbtns"><button type="button" class="tapbtn strong" data-hero="progression">Open my progressions</button><button type="button" class="tapbtn" data-acct="out">Sign out</button></div>`;
     } else if (LIB.mode === 'loading') {
-      box.innerHTML = '<p>Checking your account…</p>';
+      box.innerHTML = '<p>Checking your account\u2026</p>';
     } else {
       box.innerHTML = `<p><b>Create a free Fretboard account to keep your chord progressions.</b> Everything you save is stored in your account, so it is there on your phone, your laptop and any other device, and you stay signed in.</p>`
         + `<div class="hacctbtns"><button type="button" class="tapbtn strong" data-authopen="signup">Create free account</button><button type="button" class="tapbtn" data-authopen="signin">Sign in</button>`
@@ -11593,12 +11593,12 @@
   }
   function libSummary(it) {
     const names = it.slots.map((s) => s.name);
-    return (names.length > 8 ? names.slice(0, 8).join(' · ') + ' …' : names.join(' · ')) + ' · ' + it.bpm + ' BPM';
+    return (names.length > 8 ? names.slice(0, 8).join(' \u00b7 ') + ' \u2026' : names.join(' \u00b7 ')) + ' \u00b7 ' + it.bpm + ' BPM';
   }
   function renderLib() {
     const st = $('libStatus');
     if (!st) return;
-    st.textContent = LIB.mode === 'loading' ? 'Loading your saved progressions…'
+    st.textContent = LIB.mode === 'loading' ? 'Loading your saved progressions\u2026'
       : LIB.mode === 'account' ? 'Saved to your Claude account' + (LIB.who ? ' (' + LIB.who + ')' : '') + '. Only you can see them, on any device.'
       : LIB.mode === 'cloud' ? 'Saved to your account. Only you can see them, on any device.'
       : LIB.mode === 'signedout' ? 'Saved in this browser for now. Sign in to keep them in your account.'
@@ -11624,7 +11624,7 @@
   async function libSave(asNew) {
     if (!P.slots.length) { libSay('Add some chords first.'); return; }
     const typed = $('libName').value.trim();
-    const name = (typed || P.slots.map((s) => s.name).join(' – ')).slice(0, 60);
+    const name = (typed || P.slots.map((s) => s.name).join(' \u2013 ')).slice(0, 60);
     const id = (!asNew && LIB.current) || 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     const rec = { name, slots: JSON.parse(JSON.stringify(P.slots)), bpm: P.bpm, speed: P.speed, style: P.style, loop: P.loop, click: P.click, customs: JSON.parse(JSON.stringify(P.customs)), updatedAt: Date.now() };
     if (LIB.mode === 'cloud') {
@@ -11636,7 +11636,7 @@
         if (it) LIB.items = LIB.items.filter((x) => x.id !== id).concat([it]);
         LIB.current = id;
         $('libName').value = name;
-        libSay('Saved “' + name + '” to your account.');
+        libSay('Saved \u201c' + name + '\u201d to your account.');
       } catch (e) {
         libSay('Could not save to your account' + (e && e.message ? ' (' + e.message + ')' : '') + '. Nothing was changed; try again in a moment.');
       }
@@ -11652,7 +11652,7 @@
         if (it) LIB.items = LIB.items.filter((x) => x.id !== id).concat([it]);
         LIB.current = id;
         $('libName').value = name;
-        libSay('Saved “' + name + '” to your account.');
+        libSay('Saved \u201c' + name + '\u201d to your account.');
       } catch (e) {
         libSay('Could not save to your account' + (e && e.code ? ' (' + e.code + ')' : '') + '. Nothing was changed; try again in a moment.');
       }
@@ -11664,7 +11664,7 @@
     if (!saveLocal()) { libSay('This browser would not store it (private window or blocked storage).'); return; }
     LIB.current = id;
     $('libName').value = name;
-    libSay('Saved “' + name + '” in this browser.');
+    libSay('Saved \u201c' + name + '\u201d in this browser.');
     renderLib();
   }
   function libLoad(id) {
@@ -11682,7 +11682,7 @@
     saveProg();
     renderProg();
     renderLib();
-    libSay('Opened “' + it.name + '”. Changes are not kept until you press Save changes.');
+    libSay('Opened \u201c' + it.name + '\u201d. Changes are not kept until you press Save changes.');
   }
   async function libDelete(id) {
     const it = LIB.items.find((x) => x.id === id);
@@ -11700,14 +11700,14 @@
         const r = await CLOUD.sb.from('progressions').delete().eq('id', id);
         if (r && r.error) throw r.error;
         LIB.items = LIB.items.filter((x) => x.id !== id);
-        libSay('Deleted “' + it.name + '”.');
+        libSay('Deleted \u201c' + it.name + '\u201d.');
       } catch (e) { libSay('Could not delete it' + (e && e.message ? ' (' + e.message + ')' : '') + '.'); }
     } else if (LIB.mode === 'account') {
-      try { await libCol().doc(id).delete(); libSay('Deleted “' + it.name + '”.'); } catch (e) { libSay('Could not delete it' + (e && e.code ? ' (' + e.code + ')' : '') + '.'); }
+      try { await libCol().doc(id).delete(); libSay('Deleted \u201c' + it.name + '\u201d.'); } catch (e) { libSay('Could not delete it' + (e && e.code ? ' (' + e.code + ')' : '') + '.'); }
     } else {
       LIB.items = LIB.items.filter((x) => x.id !== id);
       saveLocal();
-      libSay('Deleted “' + it.name + '”.');
+      libSay('Deleted \u201c' + it.name + '\u201d.');
     }
     if (LIB.current === id) LIB.current = null;
     renderLib();
@@ -11717,71 +11717,71 @@
   /* ---------- Guide: (i) notes, step-by-step tours, Learning mode, and the effects setting ---------- */
   const INFO = {
     library: { t: 'The library', tour: 'fretboard', b: '<p>Everything you can show on the neck, in groups:</p><ul><li><b>Scales</b>: the set of notes a song is built from. Major is usually heard as bright, minor as darker or sadder.</li><li><b>Modes</b>: the major scale started from a different note, each with its own mood.</li><li><b>Dominant scales</b>: scales that fit 7th chords such as G7.</li><li><b>Arpeggios</b>: the notes of one chord played one at a time.</li><li><b>Diatonic arpeggios</b>: the chords of a key, as arpeggios.</li><li><b>Drop 2 and Drop 3</b>: jazz-style four-note chord shapes.</li></ul><p>Type in the search box to find one fast.</p>' },
-    compare: { t: 'Compare two scales', b: '<p>Open <b>Explore → Compare scales</b> and tick two scales in the list (click, or Shift-click). At most two can be ticked: untick one to pick another. The first one ticked goes on the top fretboard, the second on the fretboard right under it, over the same frets, so you can read straight down from one to the other.</p><p><b>Blue</b> notes are in both scales. <b>Cream</b> notes are only in the scale on that neck. Home notes are amber.</p><p><b>Same key</b> (C major and C minor) shows what changes: E, A and B drop one fret to E♭, A♭ and B♭. <b>Same notes</b> (C major and A minor) shows two scales with every note in common and a different home.</p><p><b>Where on the neck</b> lights up one pattern on both necks; on a phone, swipe either neck and the other follows. <b>One neck, combined</b> puts both scales on one neck: notes only in the second scale are rings.</p><p>To improvise between them, keep to the blue notes, then lean on the cream ones of whichever scale the music is in. <b>Hear both</b> plays one, then the other; <b>Swap them</b> puts the second on top.</p>' },
-    keyopts: { t: 'Key and display', tour: 'fretboard', b: '<p>The <b>key</b> is the home note. Pick C and the scale starts on C.</p><p><b>Labels</b>: Notes shows letter names. Intervals shows each note’s job: 1 is the root (home), 3 gives major or minor colour, 5 is the strong partner, and so on.</p><p><b>Flats or sharps</b>: the same notes can be named two ways (D♯ = E♭). Keys usually use one or the other.</p><p><b>Pattern</b> shows one hand position at a time, the way guitarists learn scales.</p>' },
-    board: { t: 'Reading the fretboard', tour: 'fretboard', b: '<p>The six lines are the strings, drawn the same way as guitar tab: high e at the top, low E at the bottom. Each box is a fret, and every fret is one semitone (a half step), the smallest step in Western music.</p><p><b>Amber dots</b> are the root (home note). <b>Blue dots</b> are the other notes. Tap any dot to hear it; press <b>Play</b> to hear the whole pattern while the notes light up.</p><p>At the 12th fret everything repeats an octave higher.</p><p><b>Pick notes</b> turns the neck into a note picker: tap any notes (as many as you like), hear them together, then send them to the <b>chord creator</b> with the exact frets you tapped, or add them straight to your progression. The lowest note you pick becomes the bass, so picking E under C–E–G gives C/E.</p>' },
-    shapes: { t: 'Reading chord diagrams', b: '<p>A chord diagram is the neck standing up: strings run top to bottom, low E on the left. Dots show where your fingers go. <b>○</b> means play the string open, <b>×</b> means don’t play it. A bar across several strings is a <b>barre</b>: one finger presses them all. "5fr" means the diagram starts at the 5th fret.</p><p>The numbers under it are <b>tab</b>: the fret on each string, low E to high e.</p>' },
-    chordsScale: { t: 'Chords from a scale', b: '<p>Every scale contains chords. Start on any note of the scale, skip one, take the next, skip one, take the next: that stack of notes is a chord.</p><p>The <b>Roman numerals</b> show where each chord sits in the key. Capital (I, IV, V) means major, small (ii, iii, vi) means minor, ° means diminished. Songs talk in numbers so they work in any key: "I–IV–V" is C–F–G in C and G–C–D in G.</p>' + romanLink() },
+    compare: { t: 'Compare two scales', b: '<p>Open <b>Explore \u2192 Compare scales</b> and tick two scales in the list (click, or Shift-click). At most two can be ticked: untick one to pick another. The first one ticked goes on the top fretboard, the second on the fretboard right under it, over the same frets, so you can read straight down from one to the other.</p><p><b>Blue</b> notes are in both scales. <b>Cream</b> notes are only in the scale on that neck. Home notes are amber.</p><p><b>Same key</b> (C major and C minor) shows what changes: E, A and B drop one fret to E\u266d, A\u266d and B\u266d. <b>Same notes</b> (C major and A minor) shows two scales with every note in common and a different home.</p><p><b>Where on the neck</b> lights up one pattern on both necks; on a phone, swipe either neck and the other follows. <b>One neck, combined</b> puts both scales on one neck: notes only in the second scale are rings.</p><p>To improvise between them, keep to the blue notes, then lean on the cream ones of whichever scale the music is in. <b>Hear both</b> plays one, then the other; <b>Swap them</b> puts the second on top.</p>' },
+    keyopts: { t: 'Key and display', tour: 'fretboard', b: '<p>The <b>key</b> is the home note. Pick C and the scale starts on C.</p><p><b>Labels</b>: Notes shows letter names. Intervals shows each note\u2019s job: 1 is the root (home), 3 gives major or minor colour, 5 is the strong partner, and so on.</p><p><b>Flats or sharps</b>: the same notes can be named two ways (D\u266f = E\u266d). Keys usually use one or the other.</p><p><b>Pattern</b> shows one hand position at a time, the way guitarists learn scales.</p>' },
+    board: { t: 'Reading the fretboard', tour: 'fretboard', b: '<p>The six lines are the strings, drawn the same way as guitar tab: high e at the top, low E at the bottom. Each box is a fret, and every fret is one semitone (a half step), the smallest step in Western music.</p><p><b>Amber dots</b> are the root (home note). <b>Blue dots</b> are the other notes. Tap any dot to hear it; press <b>Play</b> to hear the whole pattern while the notes light up.</p><p>At the 12th fret everything repeats an octave higher.</p><p><b>Pick notes</b> turns the neck into a note picker: tap any notes (as many as you like), hear them together, then send them to the <b>chord creator</b> with the exact frets you tapped, or add them straight to your progression. The lowest note you pick becomes the bass, so picking E under C\u2013E\u2013G gives C/E.</p>' },
+    shapes: { t: 'Reading chord diagrams', b: '<p>A chord diagram is the neck standing up: strings run top to bottom, low E on the left. Dots show where your fingers go. <b>\u25cb</b> means play the string open, <b>\u00d7</b> means don\u2019t play it. A bar across several strings is a <b>barre</b>: one finger presses them all. "5fr" means the diagram starts at the 5th fret.</p><p>The numbers under it are <b>tab</b>: the fret on each string, low E to high e.</p>' },
+    chordsScale: { t: 'Chords from a scale', b: '<p>Every scale contains chords. Start on any note of the scale, skip one, take the next, skip one, take the next: that stack of notes is a chord.</p><p>The <b>Roman numerals</b> show where each chord sits in the key. Capital (I, IV, V) means major, small (ii, iii, vi) means minor, \u00b0 means diminished. Songs talk in numbers so they work in any key: "I\u2013IV\u2013V" is C\u2013F\u2013G in C and G\u2013C\u2013D in G.</p>' + romanLink() },
     circle: { t: 'The circle of fifths', tour: 'keys', b: '<p>The 12 keys arranged like a clock. Each step clockwise goes up five notes (a fifth) and adds one sharp; anticlockwise adds a flat.</p><p>Keys next to each other share six of their seven notes, so they sound related. The inner ring holds the <b>relative minor</b>: A minor uses the same notes as C major.</p><p>The shaded slice around your key holds its most-used chords: I, IV and V on the outside, ii, iii and vi inside. Tap any key to move there and hear its chord.</p>' + romanLink() },
     keychords: { t: 'Chords in a key', tour: 'keys', b: '<p>These seven chords use only the notes of the key, so they always fit together. Most songs use mainly these.</p><p><b>I</b> feels like home. <b>V</b> feels like it wants to go home. <b>IV</b> moves away. <b>vi</b> is the sad cousin of I. <b>ii</b> often leads to V.</p><p>Tap a chord to hear it and see its shapes; press <b>+</b> to add it to your progression.</p>' },
     secondary: { t: 'Secondary dominants', b: '<p>A dominant (V) chord pulls strongly to the chord a fifth below. A <b>secondary dominant</b> borrows that pull to point at another chord in the key: "V/vi" is the V chord of vi. In C, that is E or E7, which leads to Am.</p><p>Use one just before the chord it points to for a strong, surprising pull.</p>' },
-    borrowed: { t: 'Borrowed chords', b: '<p>Chords taken from the key with the same tonic but the other mood (C minor inside C major). They add a darker or more dramatic colour. iv (Fm in C) and ♭VII (B♭ in C) are rock and pop favourites.</p>' },
-    subs: { t: 'Substitutes', b: '<p>Chords that can stand in for others. The <b>Neapolitan</b> (♭II, from classical music) is a dramatic stand-in for ii or IV just before V. The <b>tritone substitute</b> (♭II7 in place of V7) is a jazz colour: the two chords share their 3rd and 7th. The leading-tone diminished chord (vii°) can replace V: it holds three of the four notes of V7.</p>' },
+    borrowed: { t: 'Borrowed chords', b: '<p>Chords taken from the key with the same tonic but the other mood (C minor inside C major). They add a darker or more dramatic colour. iv (Fm in C) and \u266dVII (B\u266d in C) are rock and pop favourites.</p>' },
+    subs: { t: 'Substitutes', b: '<p>Chords that can stand in for others. The <b>Neapolitan</b> (\u266dII, from classical music) is a dramatic stand-in for ii or IV just before V. The <b>tritone substitute</b> (\u266dII7 in place of V7) is a jazz colour: the two chords share their 3rd and 7th. The leading-tone diminished chord (vii\u00b0) can replace V: it holds three of the four notes of V7.</p>' },
     scales: { t: 'Scales for this key', tour: 'keys', b: '<p>Scales you can improvise or write melodies with over the chords of this key.</p><p>The <b>modes</b> use exactly the same notes, so they all fit; what changes is which note feels like home. <b>Pentatonic</b> scales have five notes and are the easiest to improvise with. The <b>blues</b> scale adds the "blue note" for grit.</p>' },
     related: { t: 'Related keys', b: '<p>Keys that are close to this one, so songs often move between them: the <b>dominant</b> (one step clockwise on the circle), the <b>subdominant</b> (one step anticlockwise), and the <b>relative</b> major or minor (same notes, different home).</p>' },
     workspace: { t: 'The progression workspace', tour: 'progression', b: '<p>A <b>chord progression</b> is the order of chords in a song. Build one here: add chords with <b>+</b> anywhere, drag cards to reorder, set how many beats each chord lasts, choose a strumming pattern and press <b>Play</b> to hear it loop.</p><p>Not sure where to start? Pick one of the <b>Common progressions</b>.</p><p>Happy with it? <b>MIDI for your DAW</b> downloads the chords and a bass line as a MIDI file, with the tempo and chord names, to drag into Ableton, Logic, FL Studio or any other DAW.</p>' },
-    next: { t: 'What comes next', tour: 'keys', b: '<p>Chords have jobs. <b>I</b> is home and feels at rest. <b>IV</b> and <b>ii</b> move away. <b>V</b> builds tension that wants to resolve back to I.</p><p>Many strong moves <b>fall a fifth</b>: one step anticlockwise on the circle (vi → ii → V → I). That is why the highlights so often sit right next to the chord you chose.</p><ul><li><b>Strong pull</b>: the move the ear expects, like V → I.</li><li><b>Common</b>: used all the time, like IV → I (the "amen" ending).</li><li><b>Colour</b>: a surprise or a borrowed flavour, like V → vi (the "deceptive" ending) or IV → iv.</li></ul><p>These are guides, not rules. If it sounds good, it is good.</p>' },
-    listen: { t: 'Chord listener', tour: 'listen', b: '<p>Strum a chord on your guitar and the listener names it. The bars show how loudly each of the 12 notes is sounding; the lit ones are the notes of the chord it hears.</p><p>It also tells you the chord\u2019s number in your key (like <b>V</b> in C major), or that it is outside the key. <b>Show on the circle</b> opens it in the Key explorer with its next moves.</p><p><b>Upload a clip</b> reads a whole recording, like the chord track in a DAW or the Moises app, and guesses its key. Tap a chord to hear it, play the clip to follow along, then add the chords to your progression.</p><p>Tips: let each chord ring, keep the phone close, and keep background music and talking down. It knows major, minor, 7, maj7, m7, 9, maj9, m9, sus2, sus4, 7sus4, 6, m6, dim, dim7, m7♭5 and augmented chords, and slash chords such as C/E (see <b>Getting the chord right</b>).</p><p><b>Live listening</b> needs the microphone: allow it when your browser asks. If it was blocked, the listener tells you how to turn it back on.</p>' + romanLink() },
-    analysis: { t: 'Progression analysis', wide: true, b: () => '<p>The site works out which <b>key</b> your chords belong to, then gives each chord its number (I, ii, V…) and its job: <b>Home</b> (I, vi, iii) rests, <b>Away</b> (IV, ii) moves off, <b>Tension</b> (V, vii°) wants to resolve.</p>' + svgJobs() + '<p>It names the <b>kind of progression</b> (a 2–5–1, the pop loop I–V–vi–IV, the Andalusian cadence…), points out <b>cadences</b> (how phrases end) and chords from outside the key, and suggests what could come next and which scales to improvise with.</p>' + romanLink() },
+    next: { t: 'What comes next', tour: 'keys', b: '<p>Chords have jobs. <b>I</b> is home and feels at rest. <b>IV</b> and <b>ii</b> move away. <b>V</b> builds tension that wants to resolve back to I.</p><p>Many strong moves <b>fall a fifth</b>: one step anticlockwise on the circle (vi \u2192 ii \u2192 V \u2192 I). That is why the highlights so often sit right next to the chord you chose.</p><ul><li><b>Strong pull</b>: the move the ear expects, like V \u2192 I.</li><li><b>Common</b>: used all the time, like IV \u2192 I (the "amen" ending).</li><li><b>Colour</b>: a surprise or a borrowed flavour, like V \u2192 vi (the "deceptive" ending) or IV \u2192 iv.</li></ul><p>These are guides, not rules. If it sounds good, it is good.</p>' },
+    listen: { t: 'Chord listener', tour: 'listen', b: '<p>Strum a chord on your guitar and the listener names it. The bars show how loudly each of the 12 notes is sounding; the lit ones are the notes of the chord it hears.</p><p>It also tells you the chord\u2019s number in your key (like <b>V</b> in C major), or that it is outside the key. <b>Show on the circle</b> opens it in the Key explorer with its next moves.</p><p><b>Upload a clip</b> reads a whole recording, like the chord track in a DAW or the Moises app, and guesses its key. Tap a chord to hear it, play the clip to follow along, then add the chords to your progression.</p><p>Tips: let each chord ring, keep the phone close, and keep background music and talking down. It knows major, minor, 7, maj7, m7, 9, maj9, m9, sus2, sus4, 7sus4, 6, m6, dim, dim7, m7\u266d5 and augmented chords, and slash chords such as C/E (see <b>Getting the chord right</b>).</p><p><b>Live listening</b> needs the microphone: allow it when your browser asks. If it was blocked, the listener tells you how to turn it back on.</p>' + romanLink() },
+    analysis: { t: 'Progression analysis', wide: true, b: () => '<p>The site works out which <b>key</b> your chords belong to, then gives each chord its number (I, ii, V\u2026) and its job: <b>Home</b> (I, vi, iii) rests, <b>Away</b> (IV, ii) moves off, <b>Tension</b> (V, vii\u00b0) wants to resolve.</p>' + svgJobs() + '<p>It names the <b>kind of progression</b> (a 2\u20135\u20131, the pop loop I\u2013V\u2013vi\u2013IV, the Andalusian cadence\u2026), points out <b>cadences</b> (how phrases end) and chords from outside the key, and suggests what could come next and which scales to improvise with.</p>' + romanLink() },
     lsacc: { t: 'Getting the chord right', b: '<p>The listener hears notes, not your fingers, so a few habits make it much more accurate:</p><ul>'
       + '<li><b>Let the chord ring</b> for a second. The first moment of a strum is mostly the pick; the name settles once the strings ring.</li>'
       + '<li><b>Strum all the strings of the shape</b>, and mute the ones that are not in it. The <b>lowest note</b> tells the listener the root: C and Am share notes, and so do Gsus4 and Csus2; the bass decides.</li>'
       + '<li><b>Tune your guitar.</b> It follows a guitar that is a little sharp or flat, but a string that is out on its own reads as a different note.</li>'
       + '<li><b>Quiet room, close to the microphone</b>, and no backing track playing.</li>'
       + '<li><b>9th chords</b> (C9, Cmaj9, Cm9) are named when the 3rd, the 7th and the 9th all ring clearly. A 9th chord without its 3rd sounds (and reads) like a sus2, and one without its 7th like an add9, which shows as the plain chord.</li>'
-      + '<li><b>Diminished, augmented, 6th and 7sus4 chords</b> are named from which notes ring. Dim7 and augmented chords repeat every few frets (C°7 has the same notes as E♭°7), so the listener names them after your <b>lowest note</b>.</li>'
-      + '<li><b>Slash chords</b> (C/E, D/F♯, A/B): when the bass note is not the chord\'s root and holds steady, the name shows it after a slash. Inversions are the hardest thing to hear, so if it shows plain C when you played C/E, the slash version is often among the other guesses to tap.</li>'
+      + '<li><b>Diminished, augmented, 6th and 7sus4 chords</b> are named from which notes ring. Dim7 and augmented chords repeat every few frets (C\u00b07 has the same notes as E\u266d\u00b07), so the listener names them after your <b>lowest note</b>.</li>'
+      + '<li><b>Slash chords</b> (C/E, D/F\u266f, A/B): when the bass note is not the chord\'s root and holds steady, the name shows it after a slash. Inversions are the hardest thing to hear, so if it shows plain C when you played C/E, the slash version is often among the other guesses to tap.</li>'
       + '<li>Just learning? Choose <b>Simple: major, minor, 7</b>. Fewer chord types means fewer look-alikes (a C will not turn into Cmaj7 or Csus2).</li>'
       + '<li>If it still names a chord wrong, tap one of the <b>other guesses</b> under the name. The listener remembers that correction for the rest of the session.</li></ul>' },
     fbcirc: { t: 'Where to go next', b: '<p>The small circle of fifths shows the key of the scale on the neck (the dark segment). The highlighted segments are the chords of this scale: tap one to show it on the neck, like the chord cards.</p><p>When a chord is chosen, the circle marks the chords that usually come next: <b>amber</b> is a strong pull (like V going home to I), <b>blue</b> a common move, and a dashed ring a colour, for a gentler or surprising turn. The same suggestions are listed under the circle.</p><p>Neighbours on the circle share most of their notes, so moving one step (to the V, the IV or the relative minor/major) sounds smooth. Tap any key outside the scale to move the neck there.</p>' },
     imkeys: { t: 'Keyboard shortcuts', xwide: true, b: () => {
       const mac = /Mac|iPhone|iPad/.test((navigator.platform || '') + ' ' + (navigator.userAgent || ''));
-      const M = mac ? '⌘' : 'Ctrl', A = mac ? 'Option' : 'Alt';
+      const M = mac ? '\u2318' : 'Ctrl', A = mac ? 'Option' : 'Alt';
       const k = (s) => s.split(' ').map((x) => '<kbd>' + x + '</kbd>').join('<span class="kbplus">+</span>');
       const tbl = (title, rows) => `<div><h4>${title}</h4><table>${rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div>`;
       return '<div class="kbsheet">'
         + tbl('Play and record', [[k('Space'), 'Play / stop'], [k('R'), 'Record your guitar (press again to stop)'], [k('Home'), 'Move the start point back to bar 1'], [k('L'), 'Loop on / off']])
         + tbl('Edit', [[k(M + ' Z'), 'Undo'], [k(M + ' Shift Z'), 'Redo'], [k(M + ' Y'), 'Redo (also)'], [k('Delete'), 'Delete the selected notes'], [k(M + ' A'), 'Select all notes'], [k('Esc'), 'Clear the selection'], [k(M + ' C'), 'Copy'], [k(M + ' X'), 'Cut'], [k(M + ' V'), 'Paste at the start point'], [k(M + ' D'), 'Duplicate right after itself']])
-        + tbl('Move the selected notes', [[k('←') + ' / ' + k('→'), 'One grid step earlier or later'], [k('Shift ←') + ' / ' + k('→'), 'One bar'], [k('↑') + ' / ' + k('↓'), 'One scale note higher or lower'], [k('Shift ↑') + ' / ' + k('↓'), 'One octave']])
-        + tbl('Tools and view', [[k('B'), 'Switch pencil / pointer'], [k('E'), 'Eraser'], [k('1') + ' ' + k('2') + ' ' + k('3') + ' ' + k('4'), 'Note length: shortest to longest'], [k('+') + ' ' + k('−'), 'Zoom in / out'], [k('?'), 'Show this list']])
+        + tbl('Move the selected notes', [[k('\u2190') + ' / ' + k('\u2192'), 'One grid step earlier or later'], [k('Shift \u2190') + ' / ' + k('\u2192'), 'One bar'], [k('\u2191') + ' / ' + k('\u2193'), 'One scale note higher or lower'], [k('Shift \u2191') + ' / ' + k('\u2193'), 'One octave']])
+        + tbl('Tools and view', [[k('B'), 'Switch pencil / pointer'], [k('E'), 'Eraser'], [k('1') + ' ' + k('2') + ' ' + k('3') + ' ' + k('4'), 'Note length: shortest to longest'], [k('+') + ' ' + k('\u2212'), 'Zoom in / out'], [k('?'), 'Show this list']])
         + tbl('Mouse', [['Click', 'Add a note (pencil)'], ['Click and drag right', 'Draw a longer note'], ['Drag a note', 'Move it (up or down changes the pitch)'], ['Drag its right edge', 'Make it longer or shorter'], ['Double-click a note', 'Delete it'], [k(A) + ' + drag', 'Copy the notes you drag'], [k('Shift') + ' + drag', 'Select a group with a box'], ['Click the chord ruler', 'Set where Play starts'], ['Drag in the velocity lane', 'Louder or softer'], ['Click a note name', 'Hear it']])
         + '</div>';
     } },
     scalemap: { t: 'The scale map', tour: 'studio', b: '<p>Every chord in your backing gets its own list of scales that fit it, best first. The labels say why:</p><ul><li><b>In the key</b>: the notes of the song\u2019s key, played from the chord\u2019s root. Chord-scale theory gives each chord of a major key its mode: I Ionian, ii Dorian, iii Phrygian, IV Lydian, V Mixolydian, vi Aeolian, vii Locrian. You never leave the key, so it always works.</li><li><b>Easy</b>: pentatonic scales and other safe choices. Pentatonics have no half steps, so nothing rubs.</li><li><b>Blues</b>: minor pentatonic or blues scale over a dominant 7th: the minor 3rd against the chord\u2019s major 3rd is the blues sound, on purpose.</li><li><b>Borrowed</b>: the chord comes from the parallel key (for example F minor in C major), so its notes do too.</li><li><b>Leads on</b>: a chord that pulls to the next one (like E7 going to A minor) takes that chord\u2019s harmonic minor.</li><li><b>Colour</b> and <b>Tension</b>: other scales that hold the chord\u2019s notes with a different flavour, or with extra tension that wants to resolve.</li></ul><p><b>On the neck</b>: <b>big amber dots</b> are the notes of the chord playing, the safest notes to land on, and the <b>amber square</b> is its root. <b>Small blue dots</b> are the other scale notes: pass through them. A <b>green ring</b> marks a note of the next chord (aim for it at the change), and a <b>white dot</b> at a corner shows a finger of your chord shape. The key above the neck switches the green rings and white dots on and off. The lit box is one hand position; pick another, or <b>All positions</b> for every note of the scale. <b>View</b> switches between a close-up of your hand position and the <b>whole fretboard</b> (all 22 frets, with the notes outside your position faded). Hover over any dot to read what it is. While the Studio plays, the map follows the bar that is sounding, and <b>each melody note lights up on the neck as it sounds</b>; <b>Hear the scale</b> and <b>Hear block</b> light their notes one by one too.</p><p><b>Building blocks</b>: pieces of the position (string pairs, low or high strings, only the chord notes) or your own block of tapped notes. Add one at the cursor; the cursor moves on, so the next block joins on. Change scale when the chord changes, or keep one scale across several chords: the map shows which notes change.</p><p><b>Into the next chord</b> shows the notes both chords share, where the chord\u2019s 3rd and 7th move (often a half step), and adds a short run that lands on a note of the next chord right on the change.</p><p>Sources: Open Music Theory (chord-scale theory, modal mixture), Gary Burton for Berklee Online (jazz scales), Yamaha (pentatonics, Dorian), Premier Guitar (mixing major and minor pentatonics), Berklee Online (guide tones).</p>' },
     imrec: { t: 'Record your guitar', b: '<p>Play single notes into your microphone and they appear in the Studio as notes you can edit, just like recording a guitar into a DAW in MIDI.</p><ul><li>Click the chord ruler to put the cursor where you want to start, then press <b>Record guitar</b>. After the count-in, play.</li><li><b>While recording, hear</b>: a click (a short tick with no pitch, so it is never mistaken for a note), the backing (wear headphones, or the microphone hears the backing too), or nothing.</li><li>Each note snaps to the grid (8ths or 16ths), so small timing slips are tidied up. Recording stops at the end of the backing, or press Stop.</li><li>It hears one note at a time: chords and notes left ringing under the next one can confuse it. Mute the strings you are not playing.</li><li><b>Replace notes where I play</b> clears what was there before; untick it to add a layer. Undo removes the whole take.</li></ul><p>It needs the microphone: allow it when your browser asks. If it was blocked, the Studio tells you how to turn it back on.</p>' },
-    improv: { t: 'The Studio', tour: 'studio', b: '<p>A small <b>melody DAW</b> on top of a backing. <b>Use my progression</b> plays the chords from your Chords page, in their key, tempo and strumming pattern, and the roll follows when you change them. Pick a key, a scale and a backing (your own progression, a 12-bar blues or a famous progression), then:</p><ul><li><b>Pencil</b>: click to add a note, click and drag to draw a long one. <b>Drag</b> a note to move it (up or down changes the pitch), drag its <b>right edge</b> to resize, <b>double-click</b> to delete, <b>Alt/Option-drag</b> to copy. The <b>Pointer</b> (or Shift-drag) draws a box to select several notes. Click the chord ruler to set where Play starts; drag in the velocity lane to make notes louder or softer.</li><li><b>Keys</b>: Delete removes the selection, arrows move it (Shift: by a bar or an octave), Ctrl/Cmd+C, X, V, D copy, cut, paste (at the cursor) and duplicate, Ctrl/Cmd+Z undo, Shift+Ctrl/Cmd+Z redo, Ctrl/Cmd+A selects all, Space plays, B switches pencil/pointer. Click a note name on the left to hear it.</li><li><b>Ideas</b>: pick one (Three up, Question, Answer, Approach note…) and tap where it should start. It is built from the scale you chose, and its last note lands on a chord tone if that box is ticked.</li><li><b>Tinted rows</b> are the notes of the chord playing at that moment: the strongest notes to land on. Amber is the chord\'s root.</li><li><b>Suggest a start</b> fills empty bars with a question and an answer to edit.</li></ul><p><b>Tracks</b>: each part of your song has its own tab above the roll. Add a <b>Melody</b>, a <b>Bass</b> line or <b>Chords</b>, switch tabs to edit one at a time, and they all play together. Faint notes in the roll are your other tracks. The speaker on a tab mutes it; each track has its own name, volume and undo. On a bass or chords tab, <b>Suggest</b> writes a starting bass line or chords for every empty bar.</p><p>The Studio plays at the <b>song tempo</b>, the same one as the Progression and the strumming patterns.</p><p>Play loops it with the backing. Your melody also appears on the neck and as tab (copy it), and you can save it. <b>Record guitar</b> plays your own guitar into the roll, and the <b>Scale map</b> below shows which scales fit each chord and lets you build the melody from pieces of them.</p><p><b>MIDI for your DAW</b> downloads the melody, the chords and a bass line as a MIDI file, with the tempo, key and chord names, so you can sketch an idea here and finish it in Ableton, Logic, FL Studio or any other DAW.</p>' },
-    tuner: { t: 'Guitar tuner', tour: 'listen', b: '<p>Press <b>Start tuner</b>, then play <b>one string at a time</b>, open (no fingers), and let it ring. The tuner finds which string it is and shows how far off it is.</p><ul><li>Needle <b>left</b> (♭): the string is too low. <b>Tighten</b> it (tune up) slowly.</li><li>Needle <b>right</b> (♯): too high. <b>Loosen</b> it a little, then come back up to the note (tuning up to a note holds better).</li><li><b>Green in the middle</b>: in tune. The string gets a ✓.</li></ul><p><b>Cents</b>: 100 cents is one fret, so 5 cents is a tiny nudge of the tuning peg.</p><p>Pick another <b>tuning</b> (Drop D, Open G, DADGAD…) from the list. Tap a string to lock the tuner to it, useful when a string is far off. <b>Hear the note</b> plays the note to tune to. The A = 440 setting is the standard reference; change it only to match a piano or a recording tuned differently.</p>' },
+    improv: { t: 'The Studio', tour: 'studio', b: '<p>A small <b>melody DAW</b> on top of a backing. <b>Use my progression</b> plays the chords from your Chords page, in their key, tempo and strumming pattern, and the roll follows when you change them. Pick a key, a scale and a backing (your own progression, a 12-bar blues or a famous progression), then:</p><ul><li><b>Pencil</b>: click to add a note, click and drag to draw a long one. <b>Drag</b> a note to move it (up or down changes the pitch), drag its <b>right edge</b> to resize, <b>double-click</b> to delete, <b>Alt/Option-drag</b> to copy. The <b>Pointer</b> (or Shift-drag) draws a box to select several notes. Click the chord ruler to set where Play starts; drag in the velocity lane to make notes louder or softer.</li><li><b>Keys</b>: Delete removes the selection, arrows move it (Shift: by a bar or an octave), Ctrl/Cmd+C, X, V, D copy, cut, paste (at the cursor) and duplicate, Ctrl/Cmd+Z undo, Shift+Ctrl/Cmd+Z redo, Ctrl/Cmd+A selects all, Space plays, B switches pencil/pointer. Click a note name on the left to hear it.</li><li><b>Ideas</b>: pick one (Three up, Question, Answer, Approach note\u2026) and tap where it should start. It is built from the scale you chose, and its last note lands on a chord tone if that box is ticked.</li><li><b>Tinted rows</b> are the notes of the chord playing at that moment: the strongest notes to land on. Amber is the chord\'s root.</li><li><b>Suggest a start</b> fills empty bars with a question and an answer to edit.</li></ul><p><b>Tracks</b>: each part of your song has its own tab above the roll. Add a <b>Melody</b>, a <b>Bass</b> line or <b>Chords</b>, switch tabs to edit one at a time, and they all play together. Faint notes in the roll are your other tracks. The speaker on a tab mutes it; each track has its own name, volume and undo. On a bass or chords tab, <b>Suggest</b> writes a starting bass line or chords for every empty bar.</p><p>The Studio plays at the <b>song tempo</b>, the same one as the Progression and the strumming patterns.</p><p>Play loops it with the backing. Your melody also appears on the neck and as tab (copy it), and you can save it. <b>Record guitar</b> plays your own guitar into the roll, and the <b>Scale map</b> below shows which scales fit each chord and lets you build the melody from pieces of them.</p><p><b>MIDI for your DAW</b> downloads the melody, the chords and a bass line as a MIDI file, with the tempo, key and chord names, so you can sketch an idea here and finish it in Ableton, Logic, FL Studio or any other DAW.</p>' },
+    tuner: { t: 'Guitar tuner', tour: 'listen', b: '<p>Press <b>Start tuner</b>, then play <b>one string at a time</b>, open (no fingers), and let it ring. The tuner finds which string it is and shows how far off it is.</p><ul><li>Needle <b>left</b> (\u266d): the string is too low. <b>Tighten</b> it (tune up) slowly.</li><li>Needle <b>right</b> (\u266f): too high. <b>Loosen</b> it a little, then come back up to the note (tuning up to a note holds better).</li><li><b>Green in the middle</b>: in tune. The string gets a \u2713.</li></ul><p><b>Cents</b>: 100 cents is one fret, so 5 cents is a tiny nudge of the tuning peg.</p><p>Pick another <b>tuning</b> (Drop D, Open G, DADGAD\u2026) from the list. Tap a string to lock the tuner to it, useful when a string is far off. <b>Hear the note</b> plays the note to tune to. The A = 440 setting is the standard reference; change it only to match a piano or a recording tuned differently.</p>' },
     trace: { t: 'What you played, on the neck', b: '<p>While the <b>Scale listener</b> is on, every note it hears is put on this fretboard. A guitar has the same note in several places, so the site looks at the whole run at once and picks the fingering a player would most likely use: staying in one hand position, stretching at most four or five frets, and moving along the neck only when the notes demand it. It then finds which pattern (and which copy of it on the neck) you were in.</p><p><b>Played a wrong note?</b> With <b>Tap a dot to: Remove it</b>, tap it and it is taken out, and the scale is worked out again without it (<b>Undo</b> puts it back). Switch to <b>Move it</b> to put a note on the string you really used.</p><p><b>Show on the Fretboard</b> (or <b>Show my pattern</b> next to a scale) opens the Fretboard page on that scale, at the pattern where you played, with your notes ringed in green.</p><p>Bigger dots are notes you played more often. The amber dot is the <b>home note</b> of the scale you compare with, faint dots are the notes of that scale you have not played yet, and a red dashed ring marks a note that is <b>not in that scale</b>.</p><p>Choose another scale under <b>Compare with</b> to check it against what you played. When every dot fits and nothing is ringed red, that is your scale. It is all saved on this device until you press Clear.</p>' },
     scalelisten: { t: 'Scale listener', tour: 'listen', b: '<p>Play a scale, a riff or a melody one note at a time. The listener hears each note, keeps count of which of the 12 notes you used, and lists the scales that contain them, best first.</p><p>The same notes can make different scales (C major and A minor share every note). What decides it is the <b>home note</b>, so start and end on the note that sounds like home.</p><p>Tap <b>Show on fretboard</b> to see the scale on the neck. Live listening needs the microphone (allow it when your browser asks); you can also upload a clip.</p>' },
-    common: { t: 'Common progressions', tour: 'progression', wide: true, b: () => '<p>Chord orders used in thousands of songs, written in Roman numerals so they work in any key. Pick your key and chord type above them, press <b>Hear</b>, then <b>Add</b> them to your chords or <b>Use</b> one to replace your chords.</p><p><b>2–5–1 (ii–V–I)</b> is the most important: in C it is Dm → G → C. The ii chord sets up the V, and V pulls you home to I. In 7th chords (Dm7 → G7 → Cmaj7) it is the sound of jazz.</p>' + svg251() + '<p>Use the style chips to narrow the list. <b>J-pop and anime</b> lean on the <b>Royal road (王道進行, IV–V–iii–vi)</b>, which starts away from home and leans toward the sad vi, and on <b>丸サ (IVmaj7–III7–vi7)</b>, where III7, the secondary dominant of vi (V7/vi), pulls hard into vi. <b>C-pop</b> ballads love <b>4536251</b> and the Canon’s bass walking down. <b>K-pop</b> leans on the I–V–vi–IV loop and pushes into choruses with secondary dominants such as III7, the V of vi. <b>Gospel</b> turns IV minor (iv) for a sigh before home, and <b>rock</b> borrows ♭VII from Mixolydian.</p><p class="imsrc">Sources: <a href="https://en.wikipedia.org/wiki/Royal_road_progression" target="_blank" rel="noopener">Royal road progression</a> (IV–V–iii–vi and its full form IV–V–iii–vi–ii–V–I) · <a href="https://blog.flat.io/kpop-chord-progressions/" target="_blank" rel="noopener">Flat: K-pop chord progressions</a> · <a href="https://viva.pressbooks.pub/openmusictheory/chapter/modal-mixture/" target="_blank" rel="noopener">Open Music Theory: modal mixture</a> (iv, ♭VI, ♭VII).</p>' + romanLink() },
+    common: { t: 'Common progressions', tour: 'progression', wide: true, b: () => '<p>Chord orders used in thousands of songs, written in Roman numerals so they work in any key. Pick your key and chord type above them, press <b>Hear</b>, then <b>Add</b> them to your chords or <b>Use</b> one to replace your chords.</p><p><b>2\u20135\u20131 (ii\u2013V\u2013I)</b> is the most important: in C it is Dm \u2192 G \u2192 C. The ii chord sets up the V, and V pulls you home to I. In 7th chords (Dm7 \u2192 G7 \u2192 Cmaj7) it is the sound of jazz.</p>' + svg251() + '<p>Use the style chips to narrow the list. <b>J-pop and anime</b> lean on the <b>Royal road (\u738b\u9053\u9032\u884c, IV\u2013V\u2013iii\u2013vi)</b>, which starts away from home and leans toward the sad vi, and on <b>\u4e38\u30b5 (IVmaj7\u2013III7\u2013vi7)</b>, where III7, the secondary dominant of vi (V7/vi), pulls hard into vi. <b>C-pop</b> ballads love <b>4536251</b> and the Canon\u2019s bass walking down. <b>K-pop</b> leans on the I\u2013V\u2013vi\u2013IV loop and pushes into choruses with secondary dominants such as III7, the V of vi. <b>Gospel</b> turns IV minor (iv) for a sigh before home, and <b>rock</b> borrows \u266dVII from Mixolydian.</p><p class="imsrc">Sources: <a href="https://en.wikipedia.org/wiki/Royal_road_progression" target="_blank" rel="noopener">Royal road progression</a> (IV\u2013V\u2013iii\u2013vi and its full form IV\u2013V\u2013iii\u2013vi\u2013ii\u2013V\u2013I) \u00b7 <a href="https://blog.flat.io/kpop-chord-progressions/" target="_blank" rel="noopener">Flat: K-pop chord progressions</a> \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/modal-mixture/" target="_blank" rel="noopener">Open Music Theory: modal mixture</a> (iv, \u266dVI, \u266dVII).</p>' + romanLink() },
     playback: { t: 'Song tempo and playback', b: '<p>There is <b>one tempo for your song</b>: the Fretboard, the strumming patterns, the Progression, the Studio and the scale map all play at it. Change it in any station (or on the floating player) and every other station follows.</p><p><b>Tempo</b> is speed in beats per minute (BPM). 60 BPM is one beat a second; many pop songs sit between about 80 and 130. <b>Tap</b> the button in time to set it.</p><p><b>Speed</b> plays everything slower or faster while keeping your tempo setting: great for practising at half speed.</p><p><b>Click track</b> adds a metronome tick on each beat; the first beat of each bar is higher.</p>' },
-    patterns: { t: 'Strumming and picking patterns', tour: 'patterns', b: '<p>The rhythm your strumming hand plays. Each box is a step in time: <b>1 & 2 &</b> are eighth notes, <b>1 e & a</b> are sixteenths.</p><p><b>↓</b> is a down-strum, <b>↑</b> an up-strum. <b>Faint arrows</b> are ghost (soft) strums. <b>×</b> is a muted strum: rest your fretting hand on the strings so they click instead of ringing. B and b are bass notes; • and 1–3 are single picked strings.</p><p>Make your own with <b>New pattern</b>, the strum pad, or your real guitar: press <b>Listen to my guitar</b> and strum, and the site writes down your pattern and takes your tempo.</p>' },
-    find: { t: 'Chord names', b: '<p>How chord names work: the letter is the root. Nothing after it means <b>major</b> (happy). <b>m</b> is minor (sad). <b>7</b> adds a bluesy 7th. <b>maj7</b> is soft and jazzy. <b>m7</b> is mellow minor. <b>dim</b> (°) is tense, <b>aug</b> (+) is dreamy and unstable. <b>sus2</b> and <b>sus4</b> swap the 3rd for a more open sound. <b>m7♭5</b> (ø) is half-diminished, the ii chord of a minor key.</p>' },
+    patterns: { t: 'Strumming and picking patterns', tour: 'patterns', b: '<p>The rhythm your strumming hand plays. Each box is a step in time: <b>1 & 2 &</b> are eighth notes, <b>1 e & a</b> are sixteenths.</p><p><b>\u2193</b> is a down-strum, <b>\u2191</b> an up-strum. <b>Faint arrows</b> are ghost (soft) strums. <b>\u00d7</b> is a muted strum: rest your fretting hand on the strings so they click instead of ringing. B and b are bass notes; \u2022 and 1\u20133 are single picked strings.</p><p>Make your own with <b>New pattern</b>, the strum pad, or your real guitar: press <b>Listen to my guitar</b> and strum, and the site writes down your pattern and takes your tempo.</p>' },
+    find: { t: 'Chord names', b: '<p>How chord names work: the letter is the root. Nothing after it means <b>major</b> (happy). <b>m</b> is minor (sad). <b>7</b> adds a bluesy 7th. <b>maj7</b> is soft and jazzy. <b>m7</b> is mellow minor. <b>dim</b> (\u00b0) is tense, <b>aug</b> (+) is dreamy and unstable. <b>sus2</b> and <b>sus4</b> swap the 3rd for a more open sound. <b>m7\u266d5</b> (\u00f8) is half-diminished, the ii chord of a minor key.</p>' },
     saved: { t: 'Saving progressions', b: '<p>Give your progression a name and press <b>Save</b>. When you are signed in, it goes to your account: only you can see it, and it is there on any device you sign in on. Otherwise it stays in this browser, and you can copy it to your account after signing in.</p><p>To sign in, use your email and password (or Google, when it is switched on). Forgot your password? The sign-in box can email you a reset link.</p>' },
     details: { t: 'Pattern details', b: '<p>The notes of what is on the neck, with their intervals. The <b>step pattern</b> shows the gaps between scale notes in semitones: the major scale is 2 2 1 2 2 2 1 (whole, whole, half, whole, whole, whole, half).</p>' },
-    drop: { t: 'Drop 2 and Drop 3 voicings', b: '<p>Four-note chords spread across the strings the way jazz players use them. Take the chord’s notes stacked closely, then drop the 2nd (or 3rd) highest note down an octave: the shape becomes easy to finger. Choose a string set and an inversion (which note is in the bass).</p>' },
+    drop: { t: 'Drop 2 and Drop 3 voicings', b: '<p>Four-note chords spread across the strings the way jazz players use them. Take the chord\u2019s notes stacked closely, then drop the 2nd (or 3rd) highest note down an octave: the shape becomes easy to finger. Choose a string set and an inversion (which note is in the bass).</p>' },
   };
   /* ---------- pictures for the theory notes: they follow the key you have chosen ---------- */
   const homeKeyNames = () => {
     const names = S.flats ? FLAT_NAMES : SHARP_NAMES;
     const T = ((S.hk % 12) + 12) % 12, minor = S.hm === 'minor';
     const pcs = keyScale(T, minor ? 'minor' : 'major');
-    const q = minor ? ['m', '°', '', 'm', 'm', '', ''] : ['', 'm', 'm', '', '', 'm', '°'];
-    const num = minor ? ['i', 'ii°', '♭III', 'iv', 'v', '♭VI', '♭VII'] : ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'];
+    const q = minor ? ['m', '\u00b0', '', 'm', 'm', '', ''] : ['', 'm', 'm', '', '', 'm', '\u00b0'];
+    const num = minor ? ['i', 'ii\u00b0', '\u266dIII', 'iv', 'v', '\u266dVI', '\u266dVII'] : ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii\u00b0'];
     return { key: names[T] + (minor ? ' minor' : ' major'), minor, chords: pcs.map((pc, k) => ({ name: names[pc] + q[k], q: q[k], num: num[k], step: k + 1, note: names[pc] })) };
   };
-  const QFILL = { '': 'var(--root-dot)', m: 'var(--dot)', '°': 'var(--muted)' };
-  const QTEXT = { '': 'var(--root-fg)', m: 'var(--dot-fg)', '°': 'var(--panel)' };
+  const QFILL = { '': 'var(--root-dot)', m: 'var(--dot)', '\u00b0': 'var(--muted)' };
+  const QTEXT = { '': 'var(--root-fg)', m: 'var(--dot-fg)', '\u00b0': 'var(--panel)' };
   // the scale as a staircase: each step is a note of the key and the chord built on it
   function svgStair() {
     const k = homeKeyNames();
@@ -11793,7 +11793,7 @@
         + `<text x="${x + 21.5}" y="${y + 20}" text-anchor="middle" style="fill:${QTEXT[c.q]};font:700 12.5px sans-serif">${esc(c.name)}</text>`
         + `<text x="${x + 21.5}" y="136" text-anchor="middle" style="fill:var(--muted);font:600 11px sans-serif">${c.step}</text>`;
     });
-    const lg = [['', 'major: I IV V'], ['m', 'minor: ii iii vi'], ['°', 'diminished: vii°']];
+    const lg = [['', 'major: I IV V'], ['m', 'minor: ii iii vi'], ['\u00b0', 'diminished: vii\u00b0']];
     lg.forEach(([q, l], i) => { g += `<rect x="${4 + i * 112}" y="148" width="11" height="11" rx="2" style="fill:${QFILL[q]}"/><text x="${19 + i * 112}" y="158" style="fill:var(--muted);font:11px sans-serif">${l}</text>`; });
     return `<figure class="ipfig"><svg viewBox="0 0 334 166" role="img" aria-label="The seven chords of ${esc(k.key)} as a staircase">${g}</svg><figcaption>The 7 chords of ${esc(k.key)}. The step number below, the Roman numeral above.</figcaption></figure>`;
   }
@@ -11811,10 +11811,10 @@
         + `<rect x="${xs[i] - 38}" y="108" width="76" height="40" rx="9" style="fill:${QFILL[n.q]}"/>`
         + `<text x="${xs[i]}" y="127" text-anchor="middle" style="fill:${QTEXT[n.q]};font:700 15px sans-serif">${esc(n.name)}</text>`
         + `<text x="${xs[i]}" y="142" text-anchor="middle" style="fill:${QTEXT[n.q]};font:600 11px sans-serif">${esc(n.num)}</text>`
-        + `<text x="${xs[i]}" y="166" text-anchor="middle" style="fill:var(--muted);font:600 11px sans-serif">${['2', '5', '1'][i]} · ${lbl[i]}</text>`;
+        + `<text x="${xs[i]}" y="166" text-anchor="middle" style="fill:var(--muted);font:600 11px sans-serif">${['2', '5', '1'][i]} \u00b7 ${lbl[i]}</text>`;
       if (i < 2) g += `<path d="M${xs[i] + 40} 128 L${xs[i + 1] - 46} 128" style="stroke:var(--fg);stroke-width:2;fill:none" marker-end="url(#ipArr)"/>`;
     });
-    return `<figure class="ipfig"><svg viewBox="0 0 334 172" role="img" aria-label="2–5–1 in ${esc(k.key)}: ${nodes.map((n) => n.name).join(', ')}"><defs><marker id="ipArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg)"/></marker></defs>${g}</svg><figcaption>2–5–1 in ${esc(k.key)}: tension builds on the 5 and is released on the 1.</figcaption></figure>`;
+    return `<figure class="ipfig"><svg viewBox="0 0 334 172" role="img" aria-label="2\u20135\u20131 in ${esc(k.key)}: ${nodes.map((n) => n.name).join(', ')}"><defs><marker id="ipArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg)"/></marker></defs>${g}</svg><figcaption>2\u20135\u20131 in ${esc(k.key)}: tension builds on the 5 and is released on the 1.</figcaption></figure>`;
   }
   // the three jobs a chord can have, and the loop most songs travel
   function svgJobs() {
@@ -11835,7 +11835,7 @@
         + `<text x="${z.x}" y="${z.y + 24}" text-anchor="middle" style="fill:${z.fg};font:600 10.5px sans-serif;opacity:0.9">${esc(z.ch.map((c) => c.name).join(' '))}</text>`
         + `<text x="${z.x}" y="${z.y + 46}" text-anchor="middle" style="fill:var(--muted);font:600 10.5px sans-serif">${z.s}</text>`;
     });
-    return `<figure class="ipfig"><svg viewBox="0 0 334 206" role="img" aria-label="Home, away and tension chords in ${esc(k.key)}"><defs><marker id="ipArr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg)"/></marker></defs>${g}</svg><figcaption>Most songs go round this loop: home → away → tension → home.</figcaption></figure>`;
+    return `<figure class="ipfig"><svg viewBox="0 0 334 206" role="img" aria-label="Home, away and tension chords in ${esc(k.key)}"><defs><marker id="ipArr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg)"/></marker></defs>${g}</svg><figcaption>Most songs go round this loop: home \u2192 away \u2192 tension \u2192 home.</figcaption></figure>`;
   }
   // the same numbers in two keys: why musicians count instead of naming chords
   function svgTwoKeys() {
@@ -11849,28 +11849,28 @@
       g += `<text x="4" y="${y + 21}" style="fill:var(--muted);font:600 11px sans-serif">in ${esc(r.key)}</text>`;
       r.ch.forEach((c, i) => { const q = i === 2 ? 'm' : ''; g += `<rect x="${70 + i * 62}" y="${y}" width="52" height="30" rx="7" style="fill:${QFILL[q]}"/><text x="${96 + i * 62}" y="${y + 20}" text-anchor="middle" style="fill:${QTEXT[q]};font:700 13px sans-serif">${esc(c)}</text>`; });
     });
-    return `<figure class="ipfig"><svg viewBox="0 0 334 110" role="img" aria-label="I–V–vi–IV in C and in G"><text x="4" y="14" style="fill:var(--muted);font:600 11px sans-serif">numbers</text>${g}</svg><figcaption>Same numbers, different key: the progression sounds the same, just higher or lower.</figcaption></figure>`;
+    return `<figure class="ipfig"><svg viewBox="0 0 334 110" role="img" aria-label="I\u2013V\u2013vi\u2013IV in C and in G"><text x="4" y="14" style="fill:var(--muted);font:600 11px sans-serif">numbers</text>${g}</svg><figcaption>Same numbers, different key: the progression sounds the same, just higher or lower.</figcaption></figure>`;
   }
-  function romanLink(label) { return `<button type="button" class="ip-link" data-info="roman">${label || 'What do I, IV, V and 2–5–1 mean?'}</button>`; }
+  function romanLink(label) { return `<button type="button" class="ip-link" data-info="roman">${label || 'What do I, IV, V and 2\u20135\u20131 mean?'}</button>`; }
   INFO.roman = {
-    t: 'Chord numbers: I, IV, V and 2–5–1',
+    t: 'Chord numbers: I, IV, V and 2\u20135\u20131',
     wide: true,
     b: () => {
       const k = homeKeyNames();
       return `<p>Musicians name chords by <b>number</b> instead of by letter. Number the notes of the key 1 to 7; the chord built on each note gets that number, written as a <b>Roman numeral</b>.</p>`
         + svgStair()
-        + `<ul><li><b>UPPERCASE</b> (I, IV, V) = a <b>major</b> chord: bright.</li><li><b>lowercase</b> (ii, iii, vi) = a <b>minor</b> chord: darker.</li><li><b>°</b> (vii°) = <b>diminished</b>: tense and unstable.</li></ul>`
+        + `<ul><li><b>UPPERCASE</b> (I, IV, V) = a <b>major</b> chord: bright.</li><li><b>lowercase</b> (ii, iii, vi) = a <b>minor</b> chord: darker.</li><li><b>\u00b0</b> (vii\u00b0) = <b>diminished</b>: tense and unstable.</li></ul>`
         + `<p><b>Why numbers?</b> They work in every key. Learn a progression once and play it anywhere.</p>`
         + svgTwoKeys()
-        + `<p><b>Saying it out loud:</b> "2–5–1" means ii → V → I. "1–4–5" is I → IV → V (three-chord rock). "4536251" and "6451" are just the steps in order.</p>`
+        + `<p><b>Saying it out loud:</b> "2\u20135\u20131" means ii \u2192 V \u2192 I. "1\u20134\u20135" is I \u2192 IV \u2192 V (three-chord rock). "4536251" and "6451" are just the steps in order.</p>`
         + svg251()
         + `<p><b>Every chord has a job.</b> Home chords feel like rest, away chords move off, tension chords want to go home. That pull is what makes a progression feel like it is going somewhere.</p>`
         + svgJobs()
         + `<p><b>Other signs you will see</b></p><ul>`
         + `<li><b>7</b> adds a fourth note: V7 (${esc(k.chords[4].note)}7) pulls home even harder; <b>maj7</b> sounds soft and dreamy.</li>`
-        + `<li><b>♭VII, ♭VI, ♭III</b>: a chord <b>borrowed</b> from the minor key, one fret lower than normal (in C: B♭, A♭, E♭). Rock and film music love them.</li>`
-        + `<li><b>III7</b> or <b>VI7</b>: a major chord where a minor one would be; it acts as a "V of" the next chord and pulls into it (the 丸サ / Just the Two of Us move).</li>`
-        + `<li><b>ø</b> (half-diminished, m7♭5) is the ii in a minor 2–5–1.</li>`
+        + `<li><b>\u266dVII, \u266dVI, \u266dIII</b>: a chord <b>borrowed</b> from the minor key, one fret lower than normal (in C: B\u266d, A\u266d, E\u266d). Rock and film music love them.</li>`
+        + `<li><b>III7</b> or <b>VI7</b>: a major chord where a minor one would be; it acts as a "V of" the next chord and pulls into it (the \u4e38\u30b5 / Just the Two of Us move).</li>`
+        + `<li><b>\u00f8</b> (half-diminished, m7\u266d5) is the ii in a minor 2\u20135\u20131.</li>`
         + `<li><b>/</b> a slash shows the bass note: I/3 or C/E is C with E in the bass.</li></ul>`
         + `<p>The pictures use your current key, ${esc(k.key)}. Change the key and they change with it.</p>`;
     },
@@ -11884,7 +11884,7 @@
       { sel: '#boardPanel', tab: 'fretboard', t: 'The fretboard', b: 'Amber dots are the root, blue dots are the other notes. Tap any dot to hear it, or press <b>Play</b> to hear the whole thing light up. The small circle of fifths beside it shows the key and where to go next.' },
       { sel: '#circle', tab: 'keys', t: 'The circle of fifths', b: 'Tap a key to move there and hear its chord. Neighbours share almost all their notes, so they sound related.' },
       { sel: '#keyInfo', tab: 'keys', t: 'Chords that fit', b: 'Every chord in the key, with a shape to play. Roman numerals (I, ii, V) show its job in the key. Tap to hear, press <b>+</b> to add it to your progression.' },
-      { sel: 'details[data-sec="common"]', tab: 'progression', t: 'Start from a classic', b: 'Common progressions like the <b>2–5–1</b>, the pop anthem, the 12-bar blues and J-pop, C-pop and K-pop favourites, ready in your key. Hear them, then add one with a tap.' },
+      { sel: 'details[data-sec="common"]', tab: 'progression', t: 'Start from a classic', b: 'Common progressions like the <b>2\u20135\u20131</b>, the pop anthem, the 12-bar blues and J-pop, C-pop and K-pop favourites, ready in your key. Hear them, then add one with a tap.' },
       { sel: 'details[data-sec="chords"]', tab: 'progression', t: 'Your progression', b: 'Your chords in order. Drag to reorder, change the shape or the number of beats, or tap a chord to hear it.' },
       { sel: '#progPlay', tab: 'progression', t: 'Play it', b: 'Plays your progression on a loop with the strumming pattern you choose.' },
       { sel: '#tunerPanel', tab: 'listen', t: 'Tune up and listen', b: 'The <b>Listen</b> area tunes your guitar, names the chords you strum, works out the scale of what you play and analyzes whole songs. It needs a microphone, so it works on your own hosted site.' },
@@ -11894,7 +11894,7 @@
     fretboard: [
       { sel: '.lib', tab: 'fretboard', t: 'The library', b: 'Scales are the notes a song uses. Arpeggios are the notes of a single chord. Start with <b>Major (Ionian)</b> or <b>Minor pentatonic</b>.' },
       { sel: '#keys', tab: 'fretboard', t: 'The key', b: 'Choose the home note. Try C, then G: the same pattern moves up the neck.' },
-      { sel: '#labelSeg', tab: 'fretboard', t: 'Notes or intervals', b: '<b>Intervals</b> shows each note’s job: 1 is the root, 3 makes it major or minor, 5 is the strong partner. Thinking in intervals is how you play in any key.' },
+      { sel: '#labelSeg', tab: 'fretboard', t: 'Notes or intervals', b: '<b>Intervals</b> shows each note\u2019s job: 1 is the root, 3 makes it major or minor, 5 is the strong partner. Thinking in intervals is how you play in any key.' },
       { sel: '#pat', tab: 'fretboard', t: 'One position at a time', b: 'Guitarists learn scales as patterns in one hand position. Choose Pattern 1, learn it, then link it to Pattern 2.' },
       { sel: '#boardPanel', tab: 'fretboard', t: 'Play and listen', b: 'Press <b>Play</b> and watch each note light up as it sounds. Tap any dot to hear that note.' },
       { sel: '#fbCirc', tab: 'fretboard', t: 'The small circle', b: 'The dark slice is the key of the scale on the neck; the highlighted slices are its chords. Tap one to show it on the neck. Once a chord is picked, the circle marks the chords that usually come next.' },
@@ -11903,17 +11903,17 @@
       { sel: '#pinBtn', tab: 'fretboard', t: 'Keep the neck in view', b: 'The neck stays pinned at the top while you scroll through chords and shapes, so you can always see the fretboard. Tap to unpin it.' },
     ],
     keys: [
-      { sel: '#circle', tab: 'keys', t: 'The circle of fifths', b: 'Clockwise adds a sharp, anticlockwise adds a flat. The inner ring holds each key’s relative minor. The shaded slice holds the key’s main chords.' },
+      { sel: '#circle', tab: 'keys', t: 'The circle of fifths', b: 'Clockwise adds a sharp, anticlockwise adds a flat. The inner ring holds each key\u2019s relative minor. The shaded slice holds the key\u2019s main chords.' },
       { sel: '#hmSeg', tab: 'keys', t: 'Major or minor', b: 'Switch the same home note between major (bright) and minor (dark).' },
       { sel: '#keyInfo', tab: 'keys', t: 'Chords in the key', b: 'I, IV and V are the main chords; vi, ii and iii are their minor cousins. Tap a chord and its shapes open right below it.' },
       { sel: '.nextbox', tab: 'keys', t: 'What comes next', b: 'Tap a chord and this shows the chords that usually follow it, from strong pulls to colourful surprises, highlighted on the circle. Tap one to keep going and build a progression step by step.' },
       { sel: '#keyScales', tab: 'keys', t: 'Scales to play over them', b: 'Any of these fits the chords of the key. Pentatonic is the easiest place to start improvising melodies.' },
     ],
     progression: [
-      { sel: 'details[data-sec="chords"]', tab: 'progression', t: 'Your chords', b: 'Each card is one chord. The arrows change the shape, − and + change how many beats it lasts, and you can drag cards to reorder.' },
-      { sel: 'details[data-sec="common"]', tab: 'progression', t: 'Chord suggestions', b: 'Try the <b>2–5–1</b>: in C it is Dm → G → C. ii sets up V, V pulls home to I. Use the style chips (J-pop, C-pop, blues…) to narrow the list. Press Hear, then Use.' },
-      { sel: 'details[data-sec="analysis"]', tab: 'progression', t: 'What your chords are doing', b: 'The analysis finds the key, numbers every chord (I, ii, V…), names cadences and familiar progressions, and suggests what could come next.' },
-      { sel: '#playSub', tab: 'progression', t: 'Tempo', b: 'Slow it down to practise (try ½× speed), then bring it back up. The click track keeps you in time.' },
+      { sel: 'details[data-sec="chords"]', tab: 'progression', t: 'Your chords', b: 'Each card is one chord. The arrows change the shape, \u2212 and + change how many beats it lasts, and you can drag cards to reorder.' },
+      { sel: 'details[data-sec="common"]', tab: 'progression', t: 'Chord suggestions', b: 'Try the <b>2\u20135\u20131</b>: in C it is Dm \u2192 G \u2192 C. ii sets up V, V pulls home to I. Use the style chips (J-pop, C-pop, blues\u2026) to narrow the list. Press Hear, then Use.' },
+      { sel: 'details[data-sec="analysis"]', tab: 'progression', t: 'What your chords are doing', b: 'The analysis finds the key, numbers every chord (I, ii, V\u2026), names cadences and familiar progressions, and suggests what could come next.' },
+      { sel: '#playSub', tab: 'progression', t: 'Tempo', b: 'Slow it down to practise (try \u00bd\u00d7 speed), then bring it back up. The click track keeps you in time.' },
       { sel: 'details[data-sec="rhythm"]', tab: 'progression', page: 'strum', t: 'Strumming', b: 'Pick a pattern and watch the strum chart light up as it plays. You can also record your own strumming and the site writes the pattern down.' },
       { sel: 'details[data-sec="find"]', tab: 'progression', t: 'Find any chord', b: 'Type a name like Cm7, F#dim or D/F#, hear each shape, and add the one you like.' },
       { sel: '#midiProgBtn', tab: 'progression', t: 'Take it to your DAW', b: 'Download your progression as a MIDI file: chords, bass, tempo and chord names, ready to drag into Ableton, Logic, FL Studio or any DAW.' },
@@ -11921,11 +11921,11 @@
     ],
     patterns: [
       { sel: '#styleSeg', tab: 'progression', t: 'Pick a pattern', b: 'Tap one to hear a bar of it. Pop and Rock are great first patterns.' },
-      { sel: '#rhythmView', tab: 'progression', t: 'Read the strum chart', b: '↓ down, ↑ up, faint arrows are soft ghost strums, × is a muted strum. Count along: 1 & 2 & 3 & 4 &.' },
+      { sel: '#rhythmView', tab: 'progression', t: 'Read the strum chart', b: '\u2193 down, \u2191 up, faint arrows are soft ghost strums, \u00d7 is a muted strum. Count along: 1 & 2 & 3 & 4 &.' },
       { sel: '#rNew', tab: 'progression', t: 'Make your own', b: 'Build a pattern box by box, play it on the strum pad, or record your own guitar and let the site write it down, pauses included.' },
     ],
     listen: [
-      { sel: '#tunerPanel', tab: 'listen', t: 'Tune first', b: 'Press <b>Start tuner</b> and play one open string at a time. Needle left means too low (tune up), right means too high. A chime plays when a string is in tune. Other tunings (Drop D, Open G…) are in the list.' },
+      { sel: '#tunerPanel', tab: 'listen', t: 'Tune first', b: 'Press <b>Start tuner</b> and play one open string at a time. Needle left means too low (tune up), right means too high. A chime plays when a string is in tune. Other tunings (Drop D, Open G\u2026) are in the list.' },
       { sel: '#listenPanel', tab: 'listen', t: 'Chord listener', b: 'Strum a chord and it names it, from major and minor to 9ths, diminished and slash chords, and gives its number in your key. <b>Upload a clip</b> reads a whole recording like the chord track in a DAW. Add what it hears to your progression.' },
       { sel: '#scalePanel', tab: 'listen', t: 'Scale listener', b: 'Play a scale, riff or melody one note at a time. It counts the notes you used and lists the scales that contain them. Start and end on the note that feels like home.' },
       { sel: '#tracePanel', tab: 'listen', t: 'What you played, on the neck', b: 'Every note it hears lands on this fretboard. Tap a wrong note to remove it, compare with a scale, or open your pattern on the Fretboard page.' },
@@ -11933,12 +11933,12 @@
     studio: [
       { sel: '#imCtl', tab: 'improv', t: 'Pick a backing', b: 'Choose a key, a scale and a backing: <b>Use my progression</b> plays your own chords with your strumming pattern, or pick a 12-bar blues or a famous progression.' },
       { sel: '#imForms', tab: 'improv', t: 'The chords as they play', b: 'A small shape for every bar. The one playing lights up. Tap one to hear it and start from there.' },
-      { sel: '#imTools', tab: 'improv', t: 'Draw or drop in ideas', b: 'The <b>Pencil</b> adds notes, the <b>Pointer</b> selects and moves them. The ideas (Three up, Question, Answer…) drop a ready-made phrase from the scale wherever you click.' },
+      { sel: '#imTools', tab: 'improv', t: 'Draw or drop in ideas', b: 'The <b>Pencil</b> adds notes, the <b>Pointer</b> selects and moves them. The ideas (Three up, Question, Answer\u2026) drop a ready-made phrase from the scale wherever you click.' },
       { sel: '#imRoll', tab: 'improv', t: 'The piano roll', b: 'Tinted rows are the notes of the chord playing: the strongest notes to land on. Drag notes to move them, drag a right edge to resize, and click the chord ruler to set where Play starts.' },
       { sel: '#imRecRow', tab: 'improv', t: 'Record your guitar', b: 'Play single notes into the microphone after a count-in and they land on the grid as notes you can edit, like recording MIDI guitar into a DAW.' },
       { sel: '#imKeysBtn', tab: 'improv', t: 'Keyboard shortcuts', b: 'On a computer: Space plays, Ctrl+Z undoes, R records, and more. Press <b>?</b> any time to see them all.' },
       { sel: '#mapBars', tab: 'improv', t: 'Scale map', b: 'Pick a bar, then a scale for its chord. The labels say why each one fits: in the key, easy, bluesy, borrowed and so on.' },
-      { sel: '#mapLegend', tab: 'improv', t: 'Reading the neck', b: 'Big amber dots and the amber square are the chord’s notes and root: land on them. Small blue dots are passing notes. Green rings are the next chord’s notes. Switch layers on and off here.' },
+      { sel: '#mapLegend', tab: 'improv', t: 'Reading the neck', b: 'Big amber dots and the amber square are the chord\u2019s notes and root: land on them. Small blue dots are passing notes. Green rings are the next chord\u2019s notes. Switch layers on and off here.' },
       { sel: '#mapBlocks', tab: 'improv', t: 'Build with blocks', b: 'Pieces of the scale position, or your own block of tapped dots. Add one and the cursor moves on, so the next block joins on, like Lego. Change scale when the chord changes.' },
       { sel: '#mapMove', tab: 'improv', t: 'Into the next chord', b: 'The notes both chords share, where the 3rd and 7th move, and which scale notes change. <b>Add a run</b> writes a short phrase that lands on the new chord right on the change.' },
       { sel: '#midiImBtn', tab: 'improv', t: 'Finish it in your DAW', b: 'When an idea works, download it as a MIDI file: your melody, the chords and a bass line on separate tracks, with the tempo, key and chord names. Drag it into your DAW and keep going there.' },
@@ -11963,10 +11963,10 @@
     const fxb = (v, l) => `<button type="button" data-fx="${v}" aria-pressed="${FX === v}">${l}</button>`;
     p.innerHTML = `<div class="gp-head"><b>Guide</b><button type="button" class="ib" id="guideClose" aria-label="Close the guide">${ICON.x}</button></div>`
       + (GUIDE.intro ? `<p class="gp-text gp-welcome"><b>Welcome!</b> This guide opens by itself only on your first visit. Close it and it stays closed; the <b>Guide</b> button brings it back whenever you want.</p>` : '')
-      + `<p class="gp-text">New to the site or to music theory? Take a short tour, or read <button type="button" class="ip-link inl" data-info="roman">what chord numbers (I, IV, V, 2–5–1) mean</button>. Already know your way around? Just close this.</p>`
+      + `<p class="gp-text">New to the site or to music theory? Take a short tour, or read <button type="button" class="ip-link inl" data-info="roman">what chord numbers (I, IV, V, 2\u20135\u20131) mean</button>. Already know your way around? Just close this.</p>`
       + `<button type="button" class="tapbtn strong gp-main" data-tour="welcome">Take the tour of the site</button>`
       + `<div class="gp-label">Tours of each part</div><div class="gp-tours">`
-      + [['fretboard', 'Fretboard and scales'], ['keys', 'Keys and the circle of fifths'], ['progression', 'Building a progression'], ['patterns', 'Strumming patterns'], ['listen', 'Tuner and listeners'], ['studio', 'Studio and scale map']].map(([k, l]) => `<button type="button" class="tapbtn" data-tour="${k}">${l}${GUIDE.seen[k] ? ' <span class="gp-done">✓</span>' : ''}</button>`).join('')
+      + [['fretboard', 'Fretboard and scales'], ['keys', 'Keys and the circle of fifths'], ['progression', 'Building a progression'], ['patterns', 'Strumming patterns'], ['listen', 'Tuner and listeners'], ['studio', 'Studio and scale map']].map(([k, l]) => `<button type="button" class="tapbtn" data-tour="${k}">${l}${GUIDE.seen[k] ? ' <span class="gp-done">\u2713</span>' : ''}</button>`).join('')
       + `</div>`
       + `<label class="check gp-learn"><input type="checkbox" id="learnToggle"${GUIDE.learn ? ' checked' : ''}> <span><b>Learning mode</b><br><small>Shows a short tour the first time you open each part, and makes the <i>i</i> buttons glow so they are easy to find.</small></span></label>`
       + `<div class="gp-label">Button effects</div><div class="seg">${fxb('subtle', 'Subtle')}${fxb('pixel', 'Pixel sparkles')}${fxb('off', 'Off')}</div>`;
@@ -11990,29 +11990,29 @@
   /* ---------- What each scale is: shown by the (i) next to the fretboard title, and next to scales elsewhere ---------- */
   // mood: how it sounds; what: how it is built; use: where you hear it and what to play it over
   const SCALE_INFO = {
-    'Major (Ionian)': { mood: 'Bright, happy, settled.', what: 'The scale everything else is measured against: seven notes in the step pattern whole, whole, half, whole, whole, whole, half. Do–re–mi is the major scale. Its other name, <b>Ionian</b>, is its name as the 1st of the seven modes.', use: 'Pop, folk, rock, country, classical, nursery songs. Play it over the major chord on the same root (C major scale over C), or over any chord in that key.' },
+    'Major (Ionian)': { mood: 'Bright, happy, settled.', what: 'The scale everything else is measured against: seven notes in the step pattern whole, whole, half, whole, whole, whole, half. Do\u2013re\u2013mi is the major scale. Its other name, <b>Ionian</b>, is its name as the 1st of the seven modes.', use: 'Pop, folk, rock, country, classical, nursery songs. Play it over the major chord on the same root (C major scale over C), or over any chord in that key.' },
     'Natural minor (Aeolian)': { mood: 'Sad, serious, dark.', what: 'The major scale started from its 6th note: A minor uses the same notes as C major, with A as home. Compared with major it lowers the 3rd, 6th and 7th. As a mode it is called <b>Aeolian</b>.', use: 'Rock ballads, metal, pop, film music. Play it over minor chords (A natural minor over Am) and minor-key songs.' },
-    'Harmonic minor': { mood: 'Dramatic, exotic, classical.', what: 'Natural minor with the 7th raised a half step. That makes the big jump between ♭6 and 7 (a step and a half) that gives it its Middle-Eastern sound, and it turns the V chord major (E in A minor), so it pulls home strongly.', use: 'Classical, neoclassical metal, flamenco, Middle-Eastern flavours. Great over the V7 chord of a minor key (over E7 when you are in A minor).' },
+    'Harmonic minor': { mood: 'Dramatic, exotic, classical.', what: 'Natural minor with the 7th raised a half step. That makes the big jump between \u266d6 and 7 (a step and a half) that gives it its Middle-Eastern sound, and it turns the V chord major (E in A minor), so it pulls home strongly.', use: 'Classical, neoclassical metal, flamenco, Middle-Eastern flavours. Great over the V7 chord of a minor key (over E7 when you are in A minor).' },
     'Melodic minor': { mood: 'Smooth, jazzy, bittersweet.', what: 'Natural minor with both the 6th and 7th raised: a minor scale whose top half is major. Jazz players use it going both up and down; in classical music it goes back to natural minor on the way down.', use: 'Jazz over minor chords such as m6 and m(maj7). Its modes give jazz sounds like Lydian dominant and the altered scale.' },
-    'Major pentatonic': { mood: 'Open, sunny, can’t-go-wrong.', what: 'Five notes: the major scale without its 4th and 7th, the two notes that clash most easily. With no half steps between its notes, it rarely clashes with the key’s chords.', use: 'Country, folk, pop, Southern rock, happy blues melodies. The easiest scale to improvise with over a major key.' },
+    'Major pentatonic': { mood: 'Open, sunny, can\u2019t-go-wrong.', what: 'Five notes: the major scale without its 4th and 7th, the two notes that clash most easily. With no half steps between its notes, it rarely clashes with the key\u2019s chords.', use: 'Country, folk, pop, Southern rock, happy blues melodies. The easiest scale to improvise with over a major key.' },
     'Minor pentatonic': { mood: 'Bluesy, cool, rock.', what: 'Five notes: the natural minor scale without its 2nd and 6th. It uses the same notes as the major pentatonic three frets (a minor 3rd) higher: A minor pentatonic = C major pentatonic.', use: 'The go-to scale for guitar melodies: blues, rock, funk, metal. Works over minor chords, and over blues progressions in the same key even when the chords are major.' },
-    'Blues': { mood: 'Gritty, soulful, crying.', what: 'Minor pentatonic plus one extra note: the ♭5, the "blue note". Slide through it on the way between 4 and 5 rather than resting on it.', use: 'Blues, rock, jazz. Over a 12-bar blues or any dominant 7th chord on the same root.' },
-    'Whole tone': { mood: 'Dreamy, floating, unresolved.', what: 'Six notes, every one a whole step apart. With no half steps there is no clear home note, so it sounds like a dream sequence. There are only two different whole-tone scales.', use: 'Impressionist music (Debussy), film dream scenes, jazz over augmented chords and 7♯5 chords.' },
-    'Diminished (whole-half)': { mood: 'Tense, mysterious, symmetrical.', what: 'Eight notes alternating whole step, half step. It repeats every minor 3rd, so it only exists in three versions.', use: 'Jazz and metal over diminished 7th chords (C°7 with C whole-half). Horror and suspense moods.' },
+    'Blues': { mood: 'Gritty, soulful, crying.', what: 'Minor pentatonic plus one extra note: the \u266d5, the "blue note". Slide through it on the way between 4 and 5 rather than resting on it.', use: 'Blues, rock, jazz. Over a 12-bar blues or any dominant 7th chord on the same root.' },
+    'Whole tone': { mood: 'Dreamy, floating, unresolved.', what: 'Six notes, every one a whole step apart. With no half steps there is no clear home note, so it sounds like a dream sequence. There are only two different whole-tone scales.', use: 'Impressionist music (Debussy), film dream scenes, jazz over augmented chords and 7\u266f5 chords.' },
+    'Diminished (whole-half)': { mood: 'Tense, mysterious, symmetrical.', what: 'Eight notes alternating whole step, half step. It repeats every minor 3rd, so it only exists in three versions.', use: 'Jazz and metal over diminished 7th chords (C\u00b07 with C whole-half). Horror and suspense moods.' },
     'Chromatic': { mood: 'Every note there is.', what: 'All twelve notes, each a half step apart. It is not a key: it is the full set of notes music is made from.', use: 'Passing notes that slide between scale notes, finger exercises, and learning where every note sits on the neck.' },
     'Ionian': { mood: 'Bright and happy: the plain major sound.', what: 'Mode 1: the major scale itself, from the 1st note. In C: C D E F G A B.', use: 'Anywhere a major key is home. Over maj7 chords (Cmaj7).' },
-    'Dorian': { mood: 'Minor, but cool and hopeful.', what: 'Mode 2: the major scale played from its 2nd note (D to D using C major’s notes). It is natural minor with a raised 6th, which brightens it.', use: 'Funk, jazz, Santana-style rock, Celtic music. Over m7 chords, especially in vamps that stay on one minor chord.' },
-    'Phrygian': { mood: 'Dark, Spanish, heavy.', what: 'Mode 3: the major scale from its 3rd note (E to E with C major’s notes). The ♭2 right above home gives it a tense, Spanish sound.', use: 'Flamenco, metal riffs, film tension. Over minor chords where the ♭2 adds menace.' },
-    'Lydian': { mood: 'Floating, magical, wonder.', what: 'Mode 4: the major scale from its 4th note (F to F with C major’s notes). The raised 4th (♯4) gives it a dreamy lift.', use: 'Film scores (flying, magic, space), dream pop, jazz. Over maj7 chords, especially maj7♯11.' },
-    'Mixolydian': { mood: 'Major and bluesy, laid-back.', what: 'Mode 5: the major scale from its 5th note (G to G with C major’s notes). Major with a ♭7, so it fits dominant 7th chords exactly.', use: 'Rock, blues, funk, Celtic folk, jam bands. Over dominant 7th chords (G7) and I–♭VII rock progressions.' },
-    'Aeolian': { mood: 'Sad and serious: the plain minor sound.', what: 'Mode 6: the major scale from its 6th note (A to A with C major’s notes). The same as the natural minor scale.', use: 'Minor-key rock, pop and ballads. Over minor chords, especially i–♭VI–♭VII progressions.' },
-    'Locrian': { mood: 'Unstable, dark, unsettled.', what: 'Mode 7: the major scale from its 7th note (B to B with C major’s notes). Its ♭5 makes the home chord diminished, so it never feels at rest.', use: 'Rarely a home key; used in metal and jazz over half-diminished chords (Bm7♭5, the ii of a minor key).' },
-    'Dominant (Mixolydian)': { mood: 'Bluesy major.', what: 'The Mixolydian mode used for what it fits best: dominant 7th chords. Major scale with a ♭7.', use: 'Over any 7th chord that is not resolving dramatically: blues, funk, rock vamps.' },
-    'Lydian dominant': { mood: 'Bright, quirky, jazzy.', what: 'Mixolydian with a raised 4th (♯4), or Lydian with a ♭7. It is the 4th mode of melodic minor. Also called the "acoustic" or "Simpsons" scale.', use: 'Jazz over 7♯11 chords and over dominant chords that do not resolve down a fifth (like ♭VII7 or a tritone substitute).' },
-    'Altered': { mood: 'Maximum tension.', what: 'Every note that can be altered is: ♭9, ♯9, ♭5, ♯5 around the 3rd and ♭7. It is the 7th mode of melodic minor.', use: 'Jazz over the V7 chord right before it resolves (G7alt → C), for the strongest pull home.' },
-    'Phrygian dominant': { mood: 'Spanish, Middle-Eastern, intense.', what: 'The 5th mode of harmonic minor: Phrygian with a major 3rd. Its ♭2 and major 3rd make the famous flamenco and klezmer sound.', use: 'Flamenco, metal, Middle-Eastern music. Over the V7 chord of a minor key (E7 in A minor).' },
-    'Diminished (half-whole)': { mood: 'Tense, slippery, jazzy.', what: 'Eight notes alternating half step, whole step: the whole-half scale started one note later. It holds ♭9, ♯9, ♯11 and 13 together.', use: 'Jazz over dominant 7♭9 and 13♭9 chords.' },
-    'Bebop dominant': { mood: 'Swinging, flowing jazz lines.', what: 'Mixolydian with an extra passing note: the major 7th between ♭7 and the root. With eight notes, chord tones land on the beat when you run it in steady eighth notes.', use: 'Bebop and swing melodies over dominant 7th chords.' },
+    'Dorian': { mood: 'Minor, but cool and hopeful.', what: 'Mode 2: the major scale played from its 2nd note (D to D using C major\u2019s notes). It is natural minor with a raised 6th, which brightens it.', use: 'Funk, jazz, Santana-style rock, Celtic music. Over m7 chords, especially in vamps that stay on one minor chord.' },
+    'Phrygian': { mood: 'Dark, Spanish, heavy.', what: 'Mode 3: the major scale from its 3rd note (E to E with C major\u2019s notes). The \u266d2 right above home gives it a tense, Spanish sound.', use: 'Flamenco, metal riffs, film tension. Over minor chords where the \u266d2 adds menace.' },
+    'Lydian': { mood: 'Floating, magical, wonder.', what: 'Mode 4: the major scale from its 4th note (F to F with C major\u2019s notes). The raised 4th (\u266f4) gives it a dreamy lift.', use: 'Film scores (flying, magic, space), dream pop, jazz. Over maj7 chords, especially maj7\u266f11.' },
+    'Mixolydian': { mood: 'Major and bluesy, laid-back.', what: 'Mode 5: the major scale from its 5th note (G to G with C major\u2019s notes). Major with a \u266d7, so it fits dominant 7th chords exactly.', use: 'Rock, blues, funk, Celtic folk, jam bands. Over dominant 7th chords (G7) and I\u2013\u266dVII rock progressions.' },
+    'Aeolian': { mood: 'Sad and serious: the plain minor sound.', what: 'Mode 6: the major scale from its 6th note (A to A with C major\u2019s notes). The same as the natural minor scale.', use: 'Minor-key rock, pop and ballads. Over minor chords, especially i\u2013\u266dVI\u2013\u266dVII progressions.' },
+    'Locrian': { mood: 'Unstable, dark, unsettled.', what: 'Mode 7: the major scale from its 7th note (B to B with C major\u2019s notes). Its \u266d5 makes the home chord diminished, so it never feels at rest.', use: 'Rarely a home key; used in metal and jazz over half-diminished chords (Bm7\u266d5, the ii of a minor key).' },
+    'Dominant (Mixolydian)': { mood: 'Bluesy major.', what: 'The Mixolydian mode used for what it fits best: dominant 7th chords. Major scale with a \u266d7.', use: 'Over any 7th chord that is not resolving dramatically: blues, funk, rock vamps.' },
+    'Lydian dominant': { mood: 'Bright, quirky, jazzy.', what: 'Mixolydian with a raised 4th (\u266f4), or Lydian with a \u266d7. It is the 4th mode of melodic minor. Also called the "acoustic" or "Simpsons" scale.', use: 'Jazz over 7\u266f11 chords and over dominant chords that do not resolve down a fifth (like \u266dVII7 or a tritone substitute).' },
+    'Altered': { mood: 'Maximum tension.', what: 'Every note that can be altered is: \u266d9, \u266f9, \u266d5, \u266f5 around the 3rd and \u266d7. It is the 7th mode of melodic minor.', use: 'Jazz over the V7 chord right before it resolves (G7alt \u2192 C), for the strongest pull home.' },
+    'Phrygian dominant': { mood: 'Spanish, Middle-Eastern, intense.', what: 'The 5th mode of harmonic minor: Phrygian with a major 3rd. Its \u266d2 and major 3rd make the famous flamenco and klezmer sound.', use: 'Flamenco, metal, Middle-Eastern music. Over the V7 chord of a minor key (E7 in A minor).' },
+    'Diminished (half-whole)': { mood: 'Tense, slippery, jazzy.', what: 'Eight notes alternating half step, whole step: the whole-half scale started one note later. It holds \u266d9, \u266f9, \u266f11 and 13 together.', use: 'Jazz over dominant 7\u266d9 and 13\u266d9 chords.' },
+    'Bebop dominant': { mood: 'Swinging, flowing jazz lines.', what: 'Mixolydian with an extra passing note: the major 7th between \u266d7 and the root. With eight notes, chord tones land on the beat when you run it in steady eighth notes.', use: 'Bebop and swing melodies over dominant 7th chords.' },
   };
   const KIND_INFO = {
     arp: (e) => `<p>An <b>arpeggio</b> is a chord played one note at a time: here the ${esc(e.name.toLowerCase())}. Instead of strumming, you pick its notes in order, up and down.</p><p>Improvisers play arpeggios over the matching chord, because every note is a chord tone and sounds strong. It is also the best way to learn which notes make each chord, all over the neck.</p>`,
@@ -12021,7 +12021,7 @@
   };
   function entryInfo(e) {
     if (!e) return null;
-    const f = String(e.f || '').replace(/b/g, '♭').replace(/#/g, '♯');
+    const f = String(e.f || '').replace(/b/g, '\u266d').replace(/#/g, '\u266f');
     if (e.kind === 'scale') {
       const s = SCALE_INFO[e.name];
       if (!s) return { t: e.name, b: `<p>Notes, counted from the root: <b>${esc(f)}</b>.</p>` };
@@ -12218,7 +12218,7 @@
     const other = mode === 'major' ? 'minor' : 'major';
     const otherN = cpGenre === 'all' ? 0 : COMMON_PROGS.filter((d) => d.mode === other && (d.genres || []).indexOf(cpGenre) >= 0).length;
     $('cpNote').innerHTML = cpGenre === 'all' ? '' : (shown.length ? shown.length + ' ' + esc(cpGenre) + ' progression' + (shown.length === 1 ? '' : 's') + ' in ' + mode + '.' : 'No ' + esc(cpGenre) + ' progressions in ' + mode + '.')
-      + (otherN ? ` <button type="button" class="linkbtn" data-seg="hm" data-v="${other}">${otherN} more in ${other} →</button>` : '');
+      + (otherN ? ` <button type="button" class="linkbtn" data-seg="hm" data-v="${other}">${otherN} more in ${other} \u2192</button>` : '');
     let cpAll = false;
     try { cpAll = localStorage.getItem('fretboard-cp-all') === '1'; } catch (e) {}
     const CP_FIRST = 4;
@@ -12234,7 +12234,7 @@
       const armed = cpArmed === d.id;
       return `<div class="cpcard" data-cpcard="${d.id}"><div class="cp-top"><b>${esc(d.name)}</b></div>`
         + `<div class="cp-gen">${(d.genres || []).map((g) => `<span>${esc(g)}</span>`).join('')}</div>`
-        + `<div class="cp-roman">${esc(chords.map((c) => c.roman).join(' – '))}</div>`
+        + `<div class="cp-roman">${esc(chords.map((c) => c.roman).join(' \u2013 '))}</div>`
         + `<div class="cp-chords">${chords.map((c, k) => `<span class="cp-ch" data-cpk="${k}">${esc(c.name)}</span>`).join('')}</div>`
         + `<p class="cp-hint">${esc(d.hint)}</p>`
         + `<div class="cp-acts"><button type="button" class="tapbtn" data-cp="${d.id}" data-cpact="hear">${ICON.speaker} Hear</button>`
@@ -12242,7 +12242,7 @@
         + `<button type="button" class="tapbtn key${armed ? ' danger' : ''}" data-cp="${d.id}" data-cpact="use">${armed ? 'Replace your ' + P.slots.length + ' chords?' : 'Use this'}</button></div></div>`;
     }).join('');
   }
-  // with 9th chords chosen, each 7th chord takes the 9th its key gives it (Imaj9, ii9, V9; V7♭9 in minor)
+  // with 9th chords chosen, each 7th chord takes the 9th its key gives it (Imaj9, ii9, V9; V7\u266d9 in minor)
   function cpLevel(chords, d) {
     if (S.chordType !== 'ninth') return chords;
     const key = { tonic: ((S.hk % 12) + 12) % 12, mode: d.mode === 'minor' ? 'minor' : 'major' };
@@ -12250,10 +12250,10 @@
       const root = c.tones[0].pc, pcs = c.tones.map((t) => t.pc);
       const sym = chordAtLevel(root, pcs, '9th', key);
       const qi = ARP_ENTRIES.findIndex((e) => e.sym === sym);
-      if (!['maj9', '9', 'm9', '7♭9'].includes(sym) || qi < 0) return c;
+      if (!['maj9', '9', 'm9', '7\u266d9'].includes(sym) || qi < 0) return c;
       const rn = c.tones[0].name;
-      const ch = pickerChord(qi, root, S.flats, rn.indexOf('♭') >= 0 ? true : rn.indexOf('♯') >= 0 ? false : undefined);
-      return Object.assign({}, c, { name: ch.name, tones: ch.tones, roman: String(c.roman || '').replace(/(maj7|m7|7)$/, (m) => (m === 'm7' ? 'm' : '')) + { maj9: 'maj9', '9': '9', m9: '9', '7♭9': '7♭9' }[sym] });
+      const ch = pickerChord(qi, root, S.flats, rn.indexOf('\u266d') >= 0 ? true : rn.indexOf('\u266f') >= 0 ? false : undefined);
+      return Object.assign({}, c, { name: ch.name, tones: ch.tones, roman: String(c.roman || '').replace(/(maj7|m7|7)$/, (m) => (m === 'm7' ? 'm' : '')) + { maj9: 'maj9', '9': '9', m9: '9', '7\u266d9': '7\u266d9' }[sym] });
     });
   }
   function cpChords(id) {
@@ -12289,7 +12289,7 @@
     const take = r.chords.slice(0, Math.max(0, room));
     take.forEach((c) => addToProg(c, null, { quiet: true }));
     renderCommon();
-    const msg = take.length < r.chords.length ? 'Added ' + take.length + ' of ' + r.chords.length + ' chords (the progression holds ' + PROG_MAX + ').' : (act === 'use' ? 'Your progression is now ' : 'Added ') + r.d.name + ': ' + take.map((c) => c.name).join(' – ') + '.';
+    const msg = take.length < r.chords.length ? 'Added ' + take.length + ' of ' + r.chords.length + ' chords (the progression holds ' + PROG_MAX + ').' : (act === 'use' ? 'Your progression is now ' : 'Added ') + r.d.name + ': ' + take.map((c) => c.name).join(' \u2013 ') + '.';
     say(msg);
     flash((act === 'use' ? 'Now: ' : 'Added ') + r.d.name);
   }
@@ -12756,12 +12756,12 @@
   /* Four areas (Explore, Learn & practise, Create, Listen), each with pages you swipe between, like GarageBand's instruments.
      Every page lives in one of the seven tabs above (TAB), so the rest of the code keeps using TAB; PAGE says which part of it shows.
      Old links still work: #fretboard, #keys, #progression, #studio (and #improv), #listen, #lessons, #analyze. */
-  // ---- Thai (ไทย): the interface's words, swapped in place. Names of notes, chords and scales stay as they are (they are
+  // ---- Thai (\u0e44\u0e17\u0e22): the interface's words, swapped in place. Names of notes, chords and scales stay as they are (they are
   // what Thai guitar teachers use too); the long lesson texts are still in English.
-  const I18N_TH = {"Where ideas collide: from the first riff to the finished song.": "ที่ไอเดียมาบรรจบกัน: ตั้งแต่ริฟแรกจนถึงเพลงที่เสร็จสมบูรณ์", "Pick a key and a pattern. The neck shows only that pattern, with every position from the nut to the 22nd fret.": "เลือกคีย์และแพทเทิร์น คอกีตาร์จะแสดงเฉพาะแพทเทิร์นนั้น ทุกตำแหน่งตั้งแต่นัตจนถึงเฟรตที่ 22", "Share and export": "แชร์และส่งออก", "Guide": "คู่มือ", "Home": "หน้าแรก", "Explore": "สำรวจ", "Learn & practise": "เรียนและฝึก", "Create": "สร้างสรรค์", "Listen": "ฟัง", "Layout": "การจัดหน้า", "Tabs": "แท็บ", "One page": "หน้าเดียว", "Scales on the neck": "สเกลบนคอกีตาร์", "Scales": "สเกล", "Keys and chords": "คีย์และคอร์ด", "Keys": "คีย์", "Library": "คลัง", "on the neck now": "อยู่บนคอกีตาร์ตอนนี้", "Modes": "โหมด", "Arpeggios": "อาร์เปจจิโอ", "All": "ทั้งหมด", "7 notes": "7 โน้ต", "6 notes": "6 โน้ต", "8 notes": "8 โน้ต", "12 notes": "12 โน้ต", "Key": "คีย์", "Labels": "ป้ายกำกับ", "Notes": "โน้ต", "Intervals": "ขั้นคู่", "None": "ไม่แสดง", "Accidentals": "เครื่องหมายแปลงเสียง", "♭ Flats": "♭ แฟลต", "♯ Sharps": "♯ ชาร์ป", "Pattern": "แพทเทิร์น", "From fret": "จากเฟรต", "To fret": "ถึงเฟรต", "Show other notes faintly": "แสดงโน้ตอื่นแบบจาง ๆ", "Neck pinned": "ตรึงคอกีตาร์แล้ว", "Pin the neck": "ตรึงคอกีตาร์", "Compare": "เปรียบเทียบ", "Pick notes": "เลือกโน้ต", "Play": "เล่น", "Stop": "หยุด", "Auto": "อัตโนมัติ", "Next pattern every": "เปลี่ยนแพทเทิร์นทุก", "Order": "ลำดับ", "Click": "เสียงจังหวะ", "Shows each pattern in turn, in time with the song tempo, so you can keep playing.": "แสดงทีละแพทเทิร์นตามจังหวะเพลง คุณจึงเล่นต่อไปได้โดยไม่ต้องหยุด", "Chords in this scale": "คอร์ดในสเกลนี้", "Tap a chord to hear it and show it on the neck, inside the scale. Press + to add it to your progression.": "แตะคอร์ดเพื่อฟังและดูบนคอกีตาร์ภายในสเกล กด + เพื่อเพิ่มลงในทางเดินคอร์ดของคุณ", "Triads": "ทรัยแอด", "7th chords": "คอร์ด 7", "9th chords": "คอร์ด 9", "Hide other scale notes": "ซ่อนโน้ตอื่นในสเกล", "Nearby keys": "คีย์ใกล้เคียง", "relative minor": "ไมเนอร์สัมพันธ์", "Notes in this pattern": "โน้ตในแพทเทิร์นนี้", "Step pattern (semitones)": "ระยะห่าง (ครึ่งเสียง)", "Guitar sounds:": "เสียงกีตาร์:", "Explore a key: the circle of fifths, the chords that belong to it, and where each chord likes to go next.": "สำรวจคีย์: วงจรคู่ห้า คอร์ดที่อยู่ในคีย์ และคอร์ดแต่ละตัวมักไปต่อที่ไหน", "Key explorer": "สำรวจคีย์", "Choose a key": "เลือกคีย์", "Major": "เมเจอร์", "Minor": "ไมเนอร์", "Next chords": "คอร์ดถัดไป", "Related keys": "คีย์ที่เกี่ยวข้อง", "Strong pull": "แรงดึงมาก", "Common": "พบบ่อย", "Colour": "เพิ่มสีสัน", "Secondary dominants": "โดมิแนนต์รอง (secondary dominant)", "Borrowed from the parallel minor": "ยืมจากไมเนอร์คู่ขนาน", "Substitutes and leading-tone chords": "คอร์ดแทนและคอร์ดลีดดิงโทน", "Scales for this key": "สเกลสำหรับคีย์นี้", "Modes with the same notes": "โหมดที่ใช้โน้ตชุดเดียวกัน", "Home scale": "สเกลหลัก", "Pentatonic and blues": "เพนทาโทนิกและบลูส์", "On the tonic": "บนโทนิก", "Relative minor": "ไมเนอร์สัมพันธ์", "From the parallel minor": "จากไมเนอร์คู่ขนาน", "Parallel minor": "ไมเนอร์คู่ขนาน", "Dominant (V)": "โดมิแนนต์ (V)", "Subdominant (IV)": "ซับโดมิแนนต์ (IV)", "Music theory from the first note, then how to improvise. Every lesson plays its example on the neck.": "ทฤษฎีดนตรีตั้งแต่โน้ตตัวแรก แล้วต่อด้วยการด้นสด ทุกบทเรียนเล่นตัวอย่างให้ดูบนคอกีตาร์", "Lessons": "บทเรียน", "Ear training": "ฝึกฟัง", "Ear": "ฝึกฟัง", "Practice game": "เกมฝึกซ้อม", "Practice": "ฝึกซ้อม", "Start with the basics of music theory, then learn to improvise. Every lesson has an example you can play: the notes light up on the neck as they sound, and the words follow along.": "เริ่มจากพื้นฐานทฤษฎีดนตรี แล้วเรียนการด้นสด ทุกบทเรียนมีตัวอย่างให้กดเล่น โน้ตจะสว่างบนคอกีตาร์ตามเสียง พร้อมคำอธิบายไปทีละห้อง", "Part 1 · Music theory basics": "ส่วนที่ 1 · พื้นฐานทฤษฎีดนตรี", "Part 2 · Learn to improvise": "ส่วนที่ 2 · เรียนการด้นสด", "Part 3 · Example melodies, bar by bar": "ส่วนที่ 3 · ตัวอย่างทำนอง ทีละห้อง", "Part 4 · Improvising in different styles": "ส่วนที่ 4 · การด้นสดในสไตล์ต่าง ๆ", "Part 5 · Famous progressions in real songs": "ส่วนที่ 5 · ทางเดินคอร์ดดังในเพลงจริง", "Play example": "เล่นตัวอย่าง", "Press play to hear it and watch the notes on the neck.": "กดเล่นเพื่อฟังและดูโน้ตบนคอกีตาร์", "Hear intervals, chords and scale degrees and name them. The ones you miss come back more often.": "ฟังขั้นคู่ คอร์ด และลำดับขั้นในสเกล แล้วบอกชื่อ ข้อที่ตอบผิดจะกลับมาบ่อยขึ้น", "Hear it, then name it. Start with a few sounds that are easy to tell apart and add more as you get them right: the ones you miss come back more often. Keys: 1–9 to answer, Space to hear it again, Enter for the next one.": "ฟังแล้วบอกชื่อ เริ่มจากเสียงไม่กี่แบบที่แยกง่าย แล้วเพิ่มเมื่อตอบถูก ข้อที่ผิดจะกลับมาบ่อยขึ้น ปุ่มลัด: 1–9 เพื่อตอบ, Space ฟังอีกครั้ง, Enter ข้อต่อไป", "Chords": "คอร์ด", "Scale degrees": "ลำดับขั้นในสเกล", "Progressions": "ทางเดินคอร์ด", "Melodies": "ทำนอง", "Rhythms": "จังหวะ", "Up": "ขึ้น", "Down": "ลง", "Together": "พร้อมกัน", "Mixed": "สลับกัน", "Level": "ระดับ", "4th, 5th, octave": "คู่ 4, คู่ 5, ออกเทฟ", "+ 2nds and 3rds": "+ คู่ 2 และคู่ 3", "+ 6ths and 7ths": "+ คู่ 6 และคู่ 7", "All twelve": "ครบทั้ง 12", "Major or minor": "เมเจอร์หรือไมเนอร์", "+ diminished, augmented": "+ ดิมินิช, ออกเมนเต็ด", "Seventh chords": "คอร์ด 7", "All eight": "ครบทั้ง 8", "1, 3 and 5": "1, 3 และ 5", "1 to 5": "1 ถึง 5", "All seven": "ครบทั้ง 7", "Three loops": "3 ลูป", "+ two minor ones": "+ แบบไมเนอร์ 2 แบบ", "3 notes: 1, 2, 3": "3 โน้ต: 1, 2, 3", "4 notes: 1 to 5": "4 โน้ต: 1 ถึง 5", "4 notes: whole scale": "4 โน้ต: ทั้งสเกล", "8th notes": "โน้ตเขบ็ต 1 ชั้น", "16th notes": "โน้ตเขบ็ต 2 ชั้น", "Start": "เริ่ม", "Play again": "เล่นอีกครั้ง", "Just the note": "เฉพาะโน้ต", "Just the tune": "เฉพาะทำนอง", "Undo": "ย้อนกลับ", "Next question →": "ข้อต่อไป →", "Hear the answer": "ฟังคำตอบ", "Hear yours": "ฟังคำตอบของคุณ", "Right!": "ถูกต้อง!", "Which interval?": "ขั้นคู่อะไร?", "Which kind of chord?": "คอร์ดชนิดไหน?", "Which note of the scale is the last one?": "โน้ตตัวสุดท้ายคือขั้นที่เท่าไรของสเกล?", "Which progression?": "ทางเดินคอร์ดแบบไหน?", "Which rhythm did you hear?": "ได้ยินจังหวะแบบไหน?", "Write down the rest of the tune, note by note (the first note, 1, is filled in).": "เขียนทำนองที่เหลือทีละโน้ต (โน้ตแรกคือ 1 ใส่ไว้ให้แล้ว)", "You will hear two notes. Name the distance between them.": "คุณจะได้ยินโน้ตสองตัว บอกระยะห่างระหว่างกัน", "You will hear one chord. Is it major, minor, or another kind?": "คุณจะได้ยินคอร์ดหนึ่งตัว เป็นเมเจอร์ ไมเนอร์ หรือชนิดอื่น?", "You will hear four chords that set the key (I – IV – V – I), then one note. Name its scale degree.": "คุณจะได้ยินคอร์ดสี่ตัวที่บอกคีย์ (I – IV – V – I) แล้วตามด้วยโน้ตหนึ่งตัว บอกว่าเป็นขั้นที่เท่าไรของสเกล", "You will hear four chords, one per bar. Name the progression: listen for where it starts and for the minor chord.": "คุณจะได้ยินคอร์ดสี่ตัว ห้องละหนึ่งตัว บอกชื่อทางเดินคอร์ด: ฟังว่าเริ่มที่ไหนและคอร์ดไมเนอร์อยู่ตรงไหน", "You will hear the key (I – IV – V – I), then a short tune that starts on 1. Tap its notes in order.": "คุณจะได้ยินคีย์ (I – IV – V – I) แล้วตามด้วยทำนองสั้น ๆ ที่เริ่มจาก 1 แตะโน้ตตามลำดับ", "You will hear four clicks to count you in, then a one-bar rhythm on one note. Pick the boxes that match: a filled box is a note starting.": "คุณจะได้ยินเสียงนับเข้าสี่ครั้ง แล้วตามด้วยจังหวะหนึ่งห้องบนโน้ตตัวเดียว เลือกแถวช่องที่ตรงกัน: ช่องทึบคือจุดที่โน้ตเริ่ม", "How it works:": "หลักการ:", "Play along as the notes light up in time, or answer the site’s phrases to practise improvising.": "เล่นตามโน้ตที่สว่างขึ้นตามจังหวะ หรือตอบวลีของเว็บเพื่อฝึกด้นสด", "Game": "เกม", "Scale patterns": "แพทเทิร์นสเกล", "Improvise: call and response": "ด้นสด: ถาม-ตอบ", "Beginner": "เริ่มต้น", "Intermediate": "กลาง", "Advanced": "ขั้นสูง", "Expert": "ผู้เชี่ยวชาญ", "Scale": "สเกล", "Pick another scale": "เลือกสเกลอื่น", "Tempo": "ความเร็ว", "Notes per beat": "โน้ตต่อจังหวะ", "Hear the notes": "ได้ยินโน้ต", "Backing chords": "คอร์ดประกอบ", "Speed up a little each round": "เร่งความเร็วขึ้นเล็กน้อยทุกรอบ", "Listen to me and score": "ฟังฉันเล่นและให้คะแนน", "Build a chord progression, choose its tempo and strumming, and play it on a loop.": "สร้างทางเดินคอร์ด เลือกความเร็วและรูปแบบการตี แล้วเล่นวนซ้ำ", "Melody": "ทำนอง", "Improviser": "ผู้ช่วยด้นสด", "Progression workspace": "พื้นที่ทำงานทางเดินคอร์ด", "Common progressions": "ทางเดินคอร์ดยอดนิยม", "Mode": "โหมด", "Hear": "ฟัง", "Use this": "ใช้อันนี้", "Your chords": "คอร์ดของคุณ", "empty": "ว่าง", "Song tempo and playback": "ความเร็วเพลงและการเล่น", "Song tempo": "ความเร็วเพลง", "Speed": "ความเร็ว", "Strumming pattern": "รูปแบบการตี", "Loop": "วนซ้ำ", "Click track": "เสียงเมโทรนอม", "Save progression": "บันทึกทางเดินคอร์ด", "Save changes": "บันทึกการแก้ไข", "MIDI for your DAW": "MIDI สำหรับ DAW", "Chord creator": "สร้างคอร์ด", "Clear all": "ล้างทั้งหมด", "Root": "โน้ตราก", "Bass note": "โน้ตเบส", "Type": "ชนิด", "Hear it": "ฟัง", "+ Add to progression": "+ เพิ่มลงทางเดินคอร์ด", "Close": "ปิด", "Find any chord": "ค้นหาคอร์ด", "Add best shape": "เพิ่มรูปที่ดีที่สุด", "Chord type": "ชนิดคอร์ด", "Open position": "ตำแหน่งสายเปิด", "Analysis": "การวิเคราะห์", "Strumming and picking pattern": "รูปแบบการตีและการเกา", "Chord": "คอร์ด", "+ New pattern": "+ รูปแบบใหม่", "Suggested patterns": "รูปแบบแนะนำ", "Tips": "เคล็ดลับ", "Strumming": "การตี", "Picking": "การเกา", "Save": "บันทึก", "The Studio: write or record a melody over your chords, with the scales that fit each one.": "สตูดิโอ: เขียนหรืออัดทำนองบนคอร์ดของคุณ พร้อมสเกลที่เข้ากับแต่ละคอร์ด", "Studio": "สตูดิโอ", "Suggest a start": "แนะนำจุดเริ่มต้น", "✦ Improvise for me": "✦ ด้นสดให้ฉัน", "Clear": "ล้าง", "Backing": "ดนตรีประกอบ", "Record guitar": "อัดกีตาร์", "Count-in": "นับเข้า", "Save melody": "บันทึกทำนอง", "Describe an idea in your own words. The improviser writes it over your chords and explains every bar.": "อธิบายไอเดียด้วยคำพูดของคุณเอง ผู้ช่วยด้นสดจะเขียนทำนองบนคอร์ดของคุณและอธิบายทุกห้อง", "Improvise for me": "ด้นสดให้ฉัน", "Improvise": "ด้นสด", "Tune your guitar: play one string at a time and bring the needle to the middle.": "ตั้งสายกีตาร์: ดีดทีละสายแล้วหมุนลูกบิดจนเข็มอยู่ตรงกลาง", "Tuner": "ตั้งสาย", "Hear my playing": "ฟังการเล่นของฉัน", "My playing": "การเล่นของฉัน", "Analyze a song": "วิเคราะห์เพลง", "Analyze": "วิเคราะห์", "Play one open string at a time and turn the peg until the needle sits in the green.": "ดีดสายเปล่าทีละสาย แล้วหมุนลูกบิดจนเข็มอยู่ในโซนสีเขียว", "Start tuner": "เริ่มตั้งสาย", "Hear the note": "ฟังโน้ต", "Tuning": "การตั้งสาย", "Reference": "เสียงอ้างอิง", "Play your guitar: the site names the chords you strum and works out the scale of what you play.": "เล่นกีตาร์ของคุณ: เว็บจะบอกชื่อคอร์ดที่คุณตี และหาว่าสิ่งที่คุณเล่นอยู่ในสเกลอะไร", "Chord listener": "ฟังคอร์ด", "Listen live": "ฟังสด", "Upload a clip": "อัปโหลดคลิป", "Tips for better results": "เคล็ดลับให้ผลแม่นขึ้น", "Scale listener": "ฟังสเกล", "Play a scale or a melody one note at a time, and see which scale it is.": "เล่นสเกลหรือทำนองทีละโน้ต แล้วดูว่าเป็นสเกลอะไร", "Start over": "เริ่มใหม่", "What you played, on the neck": "สิ่งที่คุณเล่น บนคอกีตาร์", "Show on the Fretboard": "แสดงบนคอกีตาร์", "Hear it back": "ฟังย้อนหลัง", "Open a song or a video: see and hear its chords, melody, scales and theory, and fix anything that is off.": "เปิดเพลงหรือวิดีโอ: ดูและฟังคอร์ด ทำนอง สเกล และทฤษฎี แล้วแก้ส่วนที่ไม่ตรงได้", "Song analyzer": "วิเคราะห์เพลง", "Open a song or video": "เปิดเพลงหรือวิดีโอ", "Try a demo song": "ลองเพลงตัวอย่าง", "What you get:": "สิ่งที่คุณจะได้:", "Check it by ear:": "ตรวจด้วยหู:", "Swipe for more": "ปัดเพื่อดูเพิ่ม", "Start playing": "เริ่มเล่น", "Take the 1-minute tour": "ดูทัวร์ 1 นาที", "Language": "ภาษา", "Lessons with examples": "บทเรียนพร้อมตัวอย่าง", "Show all 22 progressions": "แสดงทางเดินคอร์ดทั้ง 22 แบบ", "Nothing yet. Press": "ยังไม่มี กด", "minor 2nd": "ไมเนอร์ 2", "major 2nd": "เมเจอร์ 2", "minor 3rd": "ไมเนอร์ 3", "major 3rd": "เมเจอร์ 3", "perfect 4th": "เพอร์เฟกต์ 4", "tritone": "ไทรโทน", "perfect 5th": "เพอร์เฟกต์ 5", "minor 6th": "ไมเนอร์ 6", "major 6th": "เมเจอร์ 6", "minor 7th": "ไมเนอร์ 7", "major 7th": "เมเจอร์ 7", "octave": "ออกเทฟ", "major": "เมเจอร์", "minor": "ไมเนอร์", "diminished": "ดิมินิช", "augmented": "ออกเมนเต็ด", "Your tune:": "ทำนองของคุณ:", "Not quite.": "ยังไม่ถูก", "Use it offline": "ใช้แบบออฟไลน์", "Install as an app": "ติดตั้งเป็นแอป", "Keep all guitar sounds offline": "เก็บเสียงกีตาร์ทั้งหมดไว้ใช้ออฟไลน์", "Update the offline sounds": "อัปเดตเสียงสำหรับออฟไลน์", "Share the idea": "แชร์ไอเดีย", "Take it to your DAW": "นำไปใช้ใน DAW", "Copy as text": "คัดลอกเป็นข้อความ", "Two necks": "สองคอกีตาร์", "One neck, combined": "รวมบนคอเดียว", "Tick two scales to compare": "ติ๊กสองสเกลเพื่อเปรียบเทียบ", "Key of the second scale": "คีย์ของสเกลที่สอง", "Compare two scales": "เปรียบเทียบสองสเกล", "Close compare": "ปิดการเปรียบเทียบ", "top neck": "คอบน", "second neck": "คอที่สอง", "Two scales ticked. Untick one to pick another.": "ติ๊กครบสองสเกลแล้ว เอาติ๊กออกหนึ่งอันเพื่อเลือกอันอื่น", "Tick a second scale to compare.": "ติ๊กสเกลที่สองเพื่อเปรียบเทียบ", "Two scales at most: untick one first.": "เลือกได้สูงสุดสองสเกล: เอาติ๊กออกก่อนหนึ่งอัน", "Hear both": "ฟังทั้งสอง", "Swap them": "สลับกัน", "In both": "มีในทั้งสอง", "Compare scales": "เปรียบเทียบสเกล", "Tick two scales and see them on two fretboards, one right under the other: the notes they share and the ones that change.": "ติ๊กสองสเกลแล้วดูบนคอกีตาร์สองคอ วางซ้อนบนล่าง: โน้ตที่มีร่วมกันและโน้ตที่เปลี่ยนไป", "Tick two scales (click, or Shift-click to add one more). The first goes on the top fretboard, the second on the fretboard right under it.": "ติ๊กสองสเกล (คลิก หรือ Shift+คลิกเพื่อเพิ่มอีกอัน) สเกลแรกอยู่บนคอกีตาร์ด้านบน สเกลที่สองอยู่บนคอกีตาร์ที่อยู่ใต้ลงมา", "Key of the top scale": "คีย์ของสเกลด้านบน", "Where on the neck": "ตำแหน่งบนคอกีตาร์", "Show": "แสดง", "Whole neck": "ทั้งคอกีตาร์", "Show the comparison": "แสดงการเปรียบเทียบ", "under it": "คอล่าง", "Second scale": "สเกลที่สอง", "Dominant scales": "สเกลโดมิแนนต์", "Full screen": "เต็มจอ", "Exit full screen": "ออกจากเต็มจอ", "Full screen (Esc to leave)": "เต็มจอ (กด Esc เพื่อออก)", "Leave full screen (Esc)": "ออกจากเต็มจอ (Esc)", "This browser did not allow full screen": "เบราว์เซอร์นี้ไม่อนุญาตให้เต็มจอ", "Learn": "เรียน", "Tour": "ทัวร์", "Where ideas collide": "ที่ไอเดียมาบรรจบกัน", "Strumming and picking": "การตีคอร์ดและการเกา", "Patterns": "แพทเทิร์น", "Strumming and picking patterns for your progression: pick one, watch the chart, make your own or record it from your guitar.": "แพทเทิร์นการตีคอร์ดและการเกาสำหรับคอร์ดของคุณ: เลือกแบบที่ชอบ ดูชาร์ต สร้างเอง หรืออัดจากกีตาร์ของคุณ", "Choose how your progression is played: a strum or a picking pattern. Watch the chart light up as it plays, make your own, or strum on the pad or your guitar and the site writes the pattern for you. The pattern you pick here plays your chords on the Chords page.": "เลือกวิธีเล่นคอร์ดของคุณ: ตีคอร์ดหรือเกา ดูชาร์ตสว่างขึ้นขณะเล่น สร้างแพทเทิร์นเอง หรือตีบนแพดหรือกีตาร์ของคุณแล้วเว็บจะเขียนแพทเทิร์นให้ แพทเทิร์นที่เลือกตรงนี้จะใช้เล่นคอร์ดในหน้าคอร์ด", "Play your progression with this pattern": "เล่นคอร์ดของคุณด้วยแพทเทิร์นนี้", "Chord suggestions": "คอร์ดแนะนำ", "Build a chord progression and play it. Start from a suggestion or find any chord below, then drag a card, or use its arrows, to reorder.": "สร้างทางเดินคอร์ดแล้วเล่น เริ่มจากคอร์ดแนะนำหรือค้นหาคอร์ดใดก็ได้ด้านล่าง แล้วลากการ์ดหรือใช้ลูกศรเพื่อจัดลำดับ", "Nothing here yet. Pick one of the": "ยังไม่มีคอร์ด เลือกจาก", "My saved progressions": "ทางเดินคอร์ดที่บันทึกไว้"};
+  const I18N_TH = {"Where ideas collide: from the first riff to the finished song.": "\u0e17\u0e35\u0e48\u0e44\u0e2d\u0e40\u0e14\u0e35\u0e22\u0e21\u0e32\u0e1a\u0e23\u0e23\u0e08\u0e1a\u0e01\u0e31\u0e19: \u0e15\u0e31\u0e49\u0e07\u0e41\u0e15\u0e48\u0e23\u0e34\u0e1f\u0e41\u0e23\u0e01\u0e08\u0e19\u0e16\u0e36\u0e07\u0e40\u0e1e\u0e25\u0e07\u0e17\u0e35\u0e48\u0e40\u0e2a\u0e23\u0e47\u0e08\u0e2a\u0e21\u0e1a\u0e39\u0e23\u0e13\u0e4c", "Pick a key and a pattern. The neck shows only that pattern, with every position from the nut to the 22nd fret.": "\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e04\u0e35\u0e22\u0e4c\u0e41\u0e25\u0e30\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19 \u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c\u0e08\u0e30\u0e41\u0e2a\u0e14\u0e07\u0e40\u0e09\u0e1e\u0e32\u0e30\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19\u0e19\u0e31\u0e49\u0e19 \u0e17\u0e38\u0e01\u0e15\u0e33\u0e41\u0e2b\u0e19\u0e48\u0e07\u0e15\u0e31\u0e49\u0e07\u0e41\u0e15\u0e48\u0e19\u0e31\u0e15\u0e08\u0e19\u0e16\u0e36\u0e07\u0e40\u0e1f\u0e23\u0e15\u0e17\u0e35\u0e48 22", "Share and export": "\u0e41\u0e0a\u0e23\u0e4c\u0e41\u0e25\u0e30\u0e2a\u0e48\u0e07\u0e2d\u0e2d\u0e01", "Guide": "\u0e04\u0e39\u0e48\u0e21\u0e37\u0e2d", "Home": "\u0e2b\u0e19\u0e49\u0e32\u0e41\u0e23\u0e01", "Explore": "\u0e2a\u0e33\u0e23\u0e27\u0e08", "Learn & practise": "\u0e40\u0e23\u0e35\u0e22\u0e19\u0e41\u0e25\u0e30\u0e1d\u0e36\u0e01", "Create": "\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e2a\u0e23\u0e23\u0e04\u0e4c", "Listen": "\u0e1f\u0e31\u0e07", "Layout": "\u0e01\u0e32\u0e23\u0e08\u0e31\u0e14\u0e2b\u0e19\u0e49\u0e32", "Tabs": "\u0e41\u0e17\u0e47\u0e1a", "One page": "\u0e2b\u0e19\u0e49\u0e32\u0e40\u0e14\u0e35\u0e22\u0e27", "Scales on the neck": "\u0e2a\u0e40\u0e01\u0e25\u0e1a\u0e19\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c", "Scales": "\u0e2a\u0e40\u0e01\u0e25", "Keys and chords": "\u0e04\u0e35\u0e22\u0e4c\u0e41\u0e25\u0e30\u0e04\u0e2d\u0e23\u0e4c\u0e14", "Keys": "\u0e04\u0e35\u0e22\u0e4c", "Library": "\u0e04\u0e25\u0e31\u0e07", "on the neck now": "\u0e2d\u0e22\u0e39\u0e48\u0e1a\u0e19\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c\u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49", "Modes": "\u0e42\u0e2b\u0e21\u0e14", "Arpeggios": "\u0e2d\u0e32\u0e23\u0e4c\u0e40\u0e1b\u0e08\u0e08\u0e34\u0e42\u0e2d", "All": "\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14", "7 notes": "7 \u0e42\u0e19\u0e49\u0e15", "6 notes": "6 \u0e42\u0e19\u0e49\u0e15", "8 notes": "8 \u0e42\u0e19\u0e49\u0e15", "12 notes": "12 \u0e42\u0e19\u0e49\u0e15", "Key": "\u0e04\u0e35\u0e22\u0e4c", "Labels": "\u0e1b\u0e49\u0e32\u0e22\u0e01\u0e33\u0e01\u0e31\u0e1a", "Notes": "\u0e42\u0e19\u0e49\u0e15", "Intervals": "\u0e02\u0e31\u0e49\u0e19\u0e04\u0e39\u0e48", "None": "\u0e44\u0e21\u0e48\u0e41\u0e2a\u0e14\u0e07", "Accidentals": "\u0e40\u0e04\u0e23\u0e37\u0e48\u0e2d\u0e07\u0e2b\u0e21\u0e32\u0e22\u0e41\u0e1b\u0e25\u0e07\u0e40\u0e2a\u0e35\u0e22\u0e07", "\u266d Flats": "\u266d \u0e41\u0e1f\u0e25\u0e15", "\u266f Sharps": "\u266f \u0e0a\u0e32\u0e23\u0e4c\u0e1b", "Pattern": "\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19", "From fret": "\u0e08\u0e32\u0e01\u0e40\u0e1f\u0e23\u0e15", "To fret": "\u0e16\u0e36\u0e07\u0e40\u0e1f\u0e23\u0e15", "Show other notes faintly": "\u0e41\u0e2a\u0e14\u0e07\u0e42\u0e19\u0e49\u0e15\u0e2d\u0e37\u0e48\u0e19\u0e41\u0e1a\u0e1a\u0e08\u0e32\u0e07 \u0e46", "Neck pinned": "\u0e15\u0e23\u0e36\u0e07\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c\u0e41\u0e25\u0e49\u0e27", "Pin the neck": "\u0e15\u0e23\u0e36\u0e07\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c", "Compare": "\u0e40\u0e1b\u0e23\u0e35\u0e22\u0e1a\u0e40\u0e17\u0e35\u0e22\u0e1a", "Pick notes": "\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e42\u0e19\u0e49\u0e15", "Play": "\u0e40\u0e25\u0e48\u0e19", "Stop": "\u0e2b\u0e22\u0e38\u0e14", "Auto": "\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34", "Next pattern every": "\u0e40\u0e1b\u0e25\u0e35\u0e48\u0e22\u0e19\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19\u0e17\u0e38\u0e01", "Order": "\u0e25\u0e33\u0e14\u0e31\u0e1a", "Click": "\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e08\u0e31\u0e07\u0e2b\u0e27\u0e30", "Shows each pattern in turn, in time with the song tempo, so you can keep playing.": "\u0e41\u0e2a\u0e14\u0e07\u0e17\u0e35\u0e25\u0e30\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19\u0e15\u0e32\u0e21\u0e08\u0e31\u0e07\u0e2b\u0e27\u0e30\u0e40\u0e1e\u0e25\u0e07 \u0e04\u0e38\u0e13\u0e08\u0e36\u0e07\u0e40\u0e25\u0e48\u0e19\u0e15\u0e48\u0e2d\u0e44\u0e1b\u0e44\u0e14\u0e49\u0e42\u0e14\u0e22\u0e44\u0e21\u0e48\u0e15\u0e49\u0e2d\u0e07\u0e2b\u0e22\u0e38\u0e14", "Chords in this scale": "\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e43\u0e19\u0e2a\u0e40\u0e01\u0e25\u0e19\u0e35\u0e49", "Tap a chord to hear it and show it on the neck, inside the scale. Press + to add it to your progression.": "\u0e41\u0e15\u0e30\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e1f\u0e31\u0e07\u0e41\u0e25\u0e30\u0e14\u0e39\u0e1a\u0e19\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c\u0e20\u0e32\u0e22\u0e43\u0e19\u0e2a\u0e40\u0e01\u0e25 \u0e01\u0e14 + \u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e25\u0e07\u0e43\u0e19\u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13", "Triads": "\u0e17\u0e23\u0e31\u0e22\u0e41\u0e2d\u0e14", "7th chords": "\u0e04\u0e2d\u0e23\u0e4c\u0e14 7", "9th chords": "\u0e04\u0e2d\u0e23\u0e4c\u0e14 9", "Hide other scale notes": "\u0e0b\u0e48\u0e2d\u0e19\u0e42\u0e19\u0e49\u0e15\u0e2d\u0e37\u0e48\u0e19\u0e43\u0e19\u0e2a\u0e40\u0e01\u0e25", "Nearby keys": "\u0e04\u0e35\u0e22\u0e4c\u0e43\u0e01\u0e25\u0e49\u0e40\u0e04\u0e35\u0e22\u0e07", "relative minor": "\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c\u0e2a\u0e31\u0e21\u0e1e\u0e31\u0e19\u0e18\u0e4c", "Notes in this pattern": "\u0e42\u0e19\u0e49\u0e15\u0e43\u0e19\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19\u0e19\u0e35\u0e49", "Step pattern (semitones)": "\u0e23\u0e30\u0e22\u0e30\u0e2b\u0e48\u0e32\u0e07 (\u0e04\u0e23\u0e36\u0e48\u0e07\u0e40\u0e2a\u0e35\u0e22\u0e07)", "Guitar sounds:": "\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c:", "Explore a key: the circle of fifths, the chords that belong to it, and where each chord likes to go next.": "\u0e2a\u0e33\u0e23\u0e27\u0e08\u0e04\u0e35\u0e22\u0e4c: \u0e27\u0e07\u0e08\u0e23\u0e04\u0e39\u0e48\u0e2b\u0e49\u0e32 \u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e17\u0e35\u0e48\u0e2d\u0e22\u0e39\u0e48\u0e43\u0e19\u0e04\u0e35\u0e22\u0e4c \u0e41\u0e25\u0e30\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e41\u0e15\u0e48\u0e25\u0e30\u0e15\u0e31\u0e27\u0e21\u0e31\u0e01\u0e44\u0e1b\u0e15\u0e48\u0e2d\u0e17\u0e35\u0e48\u0e44\u0e2b\u0e19", "Key explorer": "\u0e2a\u0e33\u0e23\u0e27\u0e08\u0e04\u0e35\u0e22\u0e4c", "Choose a key": "\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e04\u0e35\u0e22\u0e4c", "Major": "\u0e40\u0e21\u0e40\u0e08\u0e2d\u0e23\u0e4c", "Minor": "\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c", "Next chords": "\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e16\u0e31\u0e14\u0e44\u0e1b", "Related keys": "\u0e04\u0e35\u0e22\u0e4c\u0e17\u0e35\u0e48\u0e40\u0e01\u0e35\u0e48\u0e22\u0e27\u0e02\u0e49\u0e2d\u0e07", "Strong pull": "\u0e41\u0e23\u0e07\u0e14\u0e36\u0e07\u0e21\u0e32\u0e01", "Common": "\u0e1e\u0e1a\u0e1a\u0e48\u0e2d\u0e22", "Colour": "\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e2a\u0e35\u0e2a\u0e31\u0e19", "Secondary dominants": "\u0e42\u0e14\u0e21\u0e34\u0e41\u0e19\u0e19\u0e15\u0e4c\u0e23\u0e2d\u0e07 (secondary dominant)", "Borrowed from the parallel minor": "\u0e22\u0e37\u0e21\u0e08\u0e32\u0e01\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c\u0e04\u0e39\u0e48\u0e02\u0e19\u0e32\u0e19", "Substitutes and leading-tone chords": "\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e41\u0e17\u0e19\u0e41\u0e25\u0e30\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e25\u0e35\u0e14\u0e14\u0e34\u0e07\u0e42\u0e17\u0e19", "Scales for this key": "\u0e2a\u0e40\u0e01\u0e25\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e04\u0e35\u0e22\u0e4c\u0e19\u0e35\u0e49", "Modes with the same notes": "\u0e42\u0e2b\u0e21\u0e14\u0e17\u0e35\u0e48\u0e43\u0e0a\u0e49\u0e42\u0e19\u0e49\u0e15\u0e0a\u0e38\u0e14\u0e40\u0e14\u0e35\u0e22\u0e27\u0e01\u0e31\u0e19", "Home scale": "\u0e2a\u0e40\u0e01\u0e25\u0e2b\u0e25\u0e31\u0e01", "Pentatonic and blues": "\u0e40\u0e1e\u0e19\u0e17\u0e32\u0e42\u0e17\u0e19\u0e34\u0e01\u0e41\u0e25\u0e30\u0e1a\u0e25\u0e39\u0e2a\u0e4c", "On the tonic": "\u0e1a\u0e19\u0e42\u0e17\u0e19\u0e34\u0e01", "Relative minor": "\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c\u0e2a\u0e31\u0e21\u0e1e\u0e31\u0e19\u0e18\u0e4c", "From the parallel minor": "\u0e08\u0e32\u0e01\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c\u0e04\u0e39\u0e48\u0e02\u0e19\u0e32\u0e19", "Parallel minor": "\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c\u0e04\u0e39\u0e48\u0e02\u0e19\u0e32\u0e19", "Dominant (V)": "\u0e42\u0e14\u0e21\u0e34\u0e41\u0e19\u0e19\u0e15\u0e4c (V)", "Subdominant (IV)": "\u0e0b\u0e31\u0e1a\u0e42\u0e14\u0e21\u0e34\u0e41\u0e19\u0e19\u0e15\u0e4c (IV)", "Music theory from the first note, then how to improvise. Every lesson plays its example on the neck.": "\u0e17\u0e24\u0e29\u0e0e\u0e35\u0e14\u0e19\u0e15\u0e23\u0e35\u0e15\u0e31\u0e49\u0e07\u0e41\u0e15\u0e48\u0e42\u0e19\u0e49\u0e15\u0e15\u0e31\u0e27\u0e41\u0e23\u0e01 \u0e41\u0e25\u0e49\u0e27\u0e15\u0e48\u0e2d\u0e14\u0e49\u0e27\u0e22\u0e01\u0e32\u0e23\u0e14\u0e49\u0e19\u0e2a\u0e14 \u0e17\u0e38\u0e01\u0e1a\u0e17\u0e40\u0e23\u0e35\u0e22\u0e19\u0e40\u0e25\u0e48\u0e19\u0e15\u0e31\u0e27\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e43\u0e2b\u0e49\u0e14\u0e39\u0e1a\u0e19\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c", "Lessons": "\u0e1a\u0e17\u0e40\u0e23\u0e35\u0e22\u0e19", "Ear training": "\u0e1d\u0e36\u0e01\u0e1f\u0e31\u0e07", "Ear": "\u0e1d\u0e36\u0e01\u0e1f\u0e31\u0e07", "Practice game": "\u0e40\u0e01\u0e21\u0e1d\u0e36\u0e01\u0e0b\u0e49\u0e2d\u0e21", "Practice": "\u0e1d\u0e36\u0e01\u0e0b\u0e49\u0e2d\u0e21", "Start with the basics of music theory, then learn to improvise. Every lesson has an example you can play: the notes light up on the neck as they sound, and the words follow along.": "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e08\u0e32\u0e01\u0e1e\u0e37\u0e49\u0e19\u0e10\u0e32\u0e19\u0e17\u0e24\u0e29\u0e0e\u0e35\u0e14\u0e19\u0e15\u0e23\u0e35 \u0e41\u0e25\u0e49\u0e27\u0e40\u0e23\u0e35\u0e22\u0e19\u0e01\u0e32\u0e23\u0e14\u0e49\u0e19\u0e2a\u0e14 \u0e17\u0e38\u0e01\u0e1a\u0e17\u0e40\u0e23\u0e35\u0e22\u0e19\u0e21\u0e35\u0e15\u0e31\u0e27\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e43\u0e2b\u0e49\u0e01\u0e14\u0e40\u0e25\u0e48\u0e19 \u0e42\u0e19\u0e49\u0e15\u0e08\u0e30\u0e2a\u0e27\u0e48\u0e32\u0e07\u0e1a\u0e19\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c\u0e15\u0e32\u0e21\u0e40\u0e2a\u0e35\u0e22\u0e07 \u0e1e\u0e23\u0e49\u0e2d\u0e21\u0e04\u0e33\u0e2d\u0e18\u0e34\u0e1a\u0e32\u0e22\u0e44\u0e1b\u0e17\u0e35\u0e25\u0e30\u0e2b\u0e49\u0e2d\u0e07", "Part 1 \u00b7 Music theory basics": "\u0e2a\u0e48\u0e27\u0e19\u0e17\u0e35\u0e48 1 \u00b7 \u0e1e\u0e37\u0e49\u0e19\u0e10\u0e32\u0e19\u0e17\u0e24\u0e29\u0e0e\u0e35\u0e14\u0e19\u0e15\u0e23\u0e35", "Part 2 \u00b7 Learn to improvise": "\u0e2a\u0e48\u0e27\u0e19\u0e17\u0e35\u0e48 2 \u00b7 \u0e40\u0e23\u0e35\u0e22\u0e19\u0e01\u0e32\u0e23\u0e14\u0e49\u0e19\u0e2a\u0e14", "Part 3 \u00b7 Example melodies, bar by bar": "\u0e2a\u0e48\u0e27\u0e19\u0e17\u0e35\u0e48 3 \u00b7 \u0e15\u0e31\u0e27\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e17\u0e33\u0e19\u0e2d\u0e07 \u0e17\u0e35\u0e25\u0e30\u0e2b\u0e49\u0e2d\u0e07", "Part 4 \u00b7 Improvising in different styles": "\u0e2a\u0e48\u0e27\u0e19\u0e17\u0e35\u0e48 4 \u00b7 \u0e01\u0e32\u0e23\u0e14\u0e49\u0e19\u0e2a\u0e14\u0e43\u0e19\u0e2a\u0e44\u0e15\u0e25\u0e4c\u0e15\u0e48\u0e32\u0e07 \u0e46", "Part 5 \u00b7 Famous progressions in real songs": "\u0e2a\u0e48\u0e27\u0e19\u0e17\u0e35\u0e48 5 \u00b7 \u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e14\u0e31\u0e07\u0e43\u0e19\u0e40\u0e1e\u0e25\u0e07\u0e08\u0e23\u0e34\u0e07", "Play example": "\u0e40\u0e25\u0e48\u0e19\u0e15\u0e31\u0e27\u0e2d\u0e22\u0e48\u0e32\u0e07", "Press play to hear it and watch the notes on the neck.": "\u0e01\u0e14\u0e40\u0e25\u0e48\u0e19\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e1f\u0e31\u0e07\u0e41\u0e25\u0e30\u0e14\u0e39\u0e42\u0e19\u0e49\u0e15\u0e1a\u0e19\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c", "Hear intervals, chords and scale degrees and name them. The ones you miss come back more often.": "\u0e1f\u0e31\u0e07\u0e02\u0e31\u0e49\u0e19\u0e04\u0e39\u0e48 \u0e04\u0e2d\u0e23\u0e4c\u0e14 \u0e41\u0e25\u0e30\u0e25\u0e33\u0e14\u0e31\u0e1a\u0e02\u0e31\u0e49\u0e19\u0e43\u0e19\u0e2a\u0e40\u0e01\u0e25 \u0e41\u0e25\u0e49\u0e27\u0e1a\u0e2d\u0e01\u0e0a\u0e37\u0e48\u0e2d \u0e02\u0e49\u0e2d\u0e17\u0e35\u0e48\u0e15\u0e2d\u0e1a\u0e1c\u0e34\u0e14\u0e08\u0e30\u0e01\u0e25\u0e31\u0e1a\u0e21\u0e32\u0e1a\u0e48\u0e2d\u0e22\u0e02\u0e36\u0e49\u0e19", "Hear it, then name it. Start with a few sounds that are easy to tell apart and add more as you get them right: the ones you miss come back more often. Keys: 1\u20139 to answer, Space to hear it again, Enter for the next one.": "\u0e1f\u0e31\u0e07\u0e41\u0e25\u0e49\u0e27\u0e1a\u0e2d\u0e01\u0e0a\u0e37\u0e48\u0e2d \u0e40\u0e23\u0e34\u0e48\u0e21\u0e08\u0e32\u0e01\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e44\u0e21\u0e48\u0e01\u0e35\u0e48\u0e41\u0e1a\u0e1a\u0e17\u0e35\u0e48\u0e41\u0e22\u0e01\u0e07\u0e48\u0e32\u0e22 \u0e41\u0e25\u0e49\u0e27\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e40\u0e21\u0e37\u0e48\u0e2d\u0e15\u0e2d\u0e1a\u0e16\u0e39\u0e01 \u0e02\u0e49\u0e2d\u0e17\u0e35\u0e48\u0e1c\u0e34\u0e14\u0e08\u0e30\u0e01\u0e25\u0e31\u0e1a\u0e21\u0e32\u0e1a\u0e48\u0e2d\u0e22\u0e02\u0e36\u0e49\u0e19 \u0e1b\u0e38\u0e48\u0e21\u0e25\u0e31\u0e14: 1\u20139 \u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e15\u0e2d\u0e1a, Space \u0e1f\u0e31\u0e07\u0e2d\u0e35\u0e01\u0e04\u0e23\u0e31\u0e49\u0e07, Enter \u0e02\u0e49\u0e2d\u0e15\u0e48\u0e2d\u0e44\u0e1b", "Chords": "\u0e04\u0e2d\u0e23\u0e4c\u0e14", "Scale degrees": "\u0e25\u0e33\u0e14\u0e31\u0e1a\u0e02\u0e31\u0e49\u0e19\u0e43\u0e19\u0e2a\u0e40\u0e01\u0e25", "Progressions": "\u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14", "Melodies": "\u0e17\u0e33\u0e19\u0e2d\u0e07", "Rhythms": "\u0e08\u0e31\u0e07\u0e2b\u0e27\u0e30", "Up": "\u0e02\u0e36\u0e49\u0e19", "Down": "\u0e25\u0e07", "Together": "\u0e1e\u0e23\u0e49\u0e2d\u0e21\u0e01\u0e31\u0e19", "Mixed": "\u0e2a\u0e25\u0e31\u0e1a\u0e01\u0e31\u0e19", "Level": "\u0e23\u0e30\u0e14\u0e31\u0e1a", "4th, 5th, octave": "\u0e04\u0e39\u0e48 4, \u0e04\u0e39\u0e48 5, \u0e2d\u0e2d\u0e01\u0e40\u0e17\u0e1f", "+ 2nds and 3rds": "+ \u0e04\u0e39\u0e48 2 \u0e41\u0e25\u0e30\u0e04\u0e39\u0e48 3", "+ 6ths and 7ths": "+ \u0e04\u0e39\u0e48 6 \u0e41\u0e25\u0e30\u0e04\u0e39\u0e48 7", "All twelve": "\u0e04\u0e23\u0e1a\u0e17\u0e31\u0e49\u0e07 12", "Major or minor": "\u0e40\u0e21\u0e40\u0e08\u0e2d\u0e23\u0e4c\u0e2b\u0e23\u0e37\u0e2d\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c", "+ diminished, augmented": "+ \u0e14\u0e34\u0e21\u0e34\u0e19\u0e34\u0e0a, \u0e2d\u0e2d\u0e01\u0e40\u0e21\u0e19\u0e40\u0e15\u0e47\u0e14", "Seventh chords": "\u0e04\u0e2d\u0e23\u0e4c\u0e14 7", "All eight": "\u0e04\u0e23\u0e1a\u0e17\u0e31\u0e49\u0e07 8", "1, 3 and 5": "1, 3 \u0e41\u0e25\u0e30 5", "1 to 5": "1 \u0e16\u0e36\u0e07 5", "All seven": "\u0e04\u0e23\u0e1a\u0e17\u0e31\u0e49\u0e07 7", "Three loops": "3 \u0e25\u0e39\u0e1b", "+ two minor ones": "+ \u0e41\u0e1a\u0e1a\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c 2 \u0e41\u0e1a\u0e1a", "3 notes: 1, 2, 3": "3 \u0e42\u0e19\u0e49\u0e15: 1, 2, 3", "4 notes: 1 to 5": "4 \u0e42\u0e19\u0e49\u0e15: 1 \u0e16\u0e36\u0e07 5", "4 notes: whole scale": "4 \u0e42\u0e19\u0e49\u0e15: \u0e17\u0e31\u0e49\u0e07\u0e2a\u0e40\u0e01\u0e25", "8th notes": "\u0e42\u0e19\u0e49\u0e15\u0e40\u0e02\u0e1a\u0e47\u0e15 1 \u0e0a\u0e31\u0e49\u0e19", "16th notes": "\u0e42\u0e19\u0e49\u0e15\u0e40\u0e02\u0e1a\u0e47\u0e15 2 \u0e0a\u0e31\u0e49\u0e19", "Start": "\u0e40\u0e23\u0e34\u0e48\u0e21", "Play again": "\u0e40\u0e25\u0e48\u0e19\u0e2d\u0e35\u0e01\u0e04\u0e23\u0e31\u0e49\u0e07", "Just the note": "\u0e40\u0e09\u0e1e\u0e32\u0e30\u0e42\u0e19\u0e49\u0e15", "Just the tune": "\u0e40\u0e09\u0e1e\u0e32\u0e30\u0e17\u0e33\u0e19\u0e2d\u0e07", "Undo": "\u0e22\u0e49\u0e2d\u0e19\u0e01\u0e25\u0e31\u0e1a", "Next question \u2192": "\u0e02\u0e49\u0e2d\u0e15\u0e48\u0e2d\u0e44\u0e1b \u2192", "Hear the answer": "\u0e1f\u0e31\u0e07\u0e04\u0e33\u0e15\u0e2d\u0e1a", "Hear yours": "\u0e1f\u0e31\u0e07\u0e04\u0e33\u0e15\u0e2d\u0e1a\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13", "Right!": "\u0e16\u0e39\u0e01\u0e15\u0e49\u0e2d\u0e07!", "Which interval?": "\u0e02\u0e31\u0e49\u0e19\u0e04\u0e39\u0e48\u0e2d\u0e30\u0e44\u0e23?", "Which kind of chord?": "\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e0a\u0e19\u0e34\u0e14\u0e44\u0e2b\u0e19?", "Which note of the scale is the last one?": "\u0e42\u0e19\u0e49\u0e15\u0e15\u0e31\u0e27\u0e2a\u0e38\u0e14\u0e17\u0e49\u0e32\u0e22\u0e04\u0e37\u0e2d\u0e02\u0e31\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e17\u0e48\u0e32\u0e44\u0e23\u0e02\u0e2d\u0e07\u0e2a\u0e40\u0e01\u0e25?", "Which progression?": "\u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e41\u0e1a\u0e1a\u0e44\u0e2b\u0e19?", "Which rhythm did you hear?": "\u0e44\u0e14\u0e49\u0e22\u0e34\u0e19\u0e08\u0e31\u0e07\u0e2b\u0e27\u0e30\u0e41\u0e1a\u0e1a\u0e44\u0e2b\u0e19?", "Write down the rest of the tune, note by note (the first note, 1, is filled in).": "\u0e40\u0e02\u0e35\u0e22\u0e19\u0e17\u0e33\u0e19\u0e2d\u0e07\u0e17\u0e35\u0e48\u0e40\u0e2b\u0e25\u0e37\u0e2d\u0e17\u0e35\u0e25\u0e30\u0e42\u0e19\u0e49\u0e15 (\u0e42\u0e19\u0e49\u0e15\u0e41\u0e23\u0e01\u0e04\u0e37\u0e2d 1 \u0e43\u0e2a\u0e48\u0e44\u0e27\u0e49\u0e43\u0e2b\u0e49\u0e41\u0e25\u0e49\u0e27)", "You will hear two notes. Name the distance between them.": "\u0e04\u0e38\u0e13\u0e08\u0e30\u0e44\u0e14\u0e49\u0e22\u0e34\u0e19\u0e42\u0e19\u0e49\u0e15\u0e2a\u0e2d\u0e07\u0e15\u0e31\u0e27 \u0e1a\u0e2d\u0e01\u0e23\u0e30\u0e22\u0e30\u0e2b\u0e48\u0e32\u0e07\u0e23\u0e30\u0e2b\u0e27\u0e48\u0e32\u0e07\u0e01\u0e31\u0e19", "You will hear one chord. Is it major, minor, or another kind?": "\u0e04\u0e38\u0e13\u0e08\u0e30\u0e44\u0e14\u0e49\u0e22\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e2b\u0e19\u0e36\u0e48\u0e07\u0e15\u0e31\u0e27 \u0e40\u0e1b\u0e47\u0e19\u0e40\u0e21\u0e40\u0e08\u0e2d\u0e23\u0e4c \u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c \u0e2b\u0e23\u0e37\u0e2d\u0e0a\u0e19\u0e34\u0e14\u0e2d\u0e37\u0e48\u0e19?", "You will hear four chords that set the key (I \u2013 IV \u2013 V \u2013 I), then one note. Name its scale degree.": "\u0e04\u0e38\u0e13\u0e08\u0e30\u0e44\u0e14\u0e49\u0e22\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e2a\u0e35\u0e48\u0e15\u0e31\u0e27\u0e17\u0e35\u0e48\u0e1a\u0e2d\u0e01\u0e04\u0e35\u0e22\u0e4c (I \u2013 IV \u2013 V \u2013 I) \u0e41\u0e25\u0e49\u0e27\u0e15\u0e32\u0e21\u0e14\u0e49\u0e27\u0e22\u0e42\u0e19\u0e49\u0e15\u0e2b\u0e19\u0e36\u0e48\u0e07\u0e15\u0e31\u0e27 \u0e1a\u0e2d\u0e01\u0e27\u0e48\u0e32\u0e40\u0e1b\u0e47\u0e19\u0e02\u0e31\u0e49\u0e19\u0e17\u0e35\u0e48\u0e40\u0e17\u0e48\u0e32\u0e44\u0e23\u0e02\u0e2d\u0e07\u0e2a\u0e40\u0e01\u0e25", "You will hear four chords, one per bar. Name the progression: listen for where it starts and for the minor chord.": "\u0e04\u0e38\u0e13\u0e08\u0e30\u0e44\u0e14\u0e49\u0e22\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e2a\u0e35\u0e48\u0e15\u0e31\u0e27 \u0e2b\u0e49\u0e2d\u0e07\u0e25\u0e30\u0e2b\u0e19\u0e36\u0e48\u0e07\u0e15\u0e31\u0e27 \u0e1a\u0e2d\u0e01\u0e0a\u0e37\u0e48\u0e2d\u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14: \u0e1f\u0e31\u0e07\u0e27\u0e48\u0e32\u0e40\u0e23\u0e34\u0e48\u0e21\u0e17\u0e35\u0e48\u0e44\u0e2b\u0e19\u0e41\u0e25\u0e30\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c\u0e2d\u0e22\u0e39\u0e48\u0e15\u0e23\u0e07\u0e44\u0e2b\u0e19", "You will hear the key (I \u2013 IV \u2013 V \u2013 I), then a short tune that starts on 1. Tap its notes in order.": "\u0e04\u0e38\u0e13\u0e08\u0e30\u0e44\u0e14\u0e49\u0e22\u0e34\u0e19\u0e04\u0e35\u0e22\u0e4c (I \u2013 IV \u2013 V \u2013 I) \u0e41\u0e25\u0e49\u0e27\u0e15\u0e32\u0e21\u0e14\u0e49\u0e27\u0e22\u0e17\u0e33\u0e19\u0e2d\u0e07\u0e2a\u0e31\u0e49\u0e19 \u0e46 \u0e17\u0e35\u0e48\u0e40\u0e23\u0e34\u0e48\u0e21\u0e08\u0e32\u0e01 1 \u0e41\u0e15\u0e30\u0e42\u0e19\u0e49\u0e15\u0e15\u0e32\u0e21\u0e25\u0e33\u0e14\u0e31\u0e1a", "You will hear four clicks to count you in, then a one-bar rhythm on one note. Pick the boxes that match: a filled box is a note starting.": "\u0e04\u0e38\u0e13\u0e08\u0e30\u0e44\u0e14\u0e49\u0e22\u0e34\u0e19\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e19\u0e31\u0e1a\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e35\u0e48\u0e04\u0e23\u0e31\u0e49\u0e07 \u0e41\u0e25\u0e49\u0e27\u0e15\u0e32\u0e21\u0e14\u0e49\u0e27\u0e22\u0e08\u0e31\u0e07\u0e2b\u0e27\u0e30\u0e2b\u0e19\u0e36\u0e48\u0e07\u0e2b\u0e49\u0e2d\u0e07\u0e1a\u0e19\u0e42\u0e19\u0e49\u0e15\u0e15\u0e31\u0e27\u0e40\u0e14\u0e35\u0e22\u0e27 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e41\u0e16\u0e27\u0e0a\u0e48\u0e2d\u0e07\u0e17\u0e35\u0e48\u0e15\u0e23\u0e07\u0e01\u0e31\u0e19: \u0e0a\u0e48\u0e2d\u0e07\u0e17\u0e36\u0e1a\u0e04\u0e37\u0e2d\u0e08\u0e38\u0e14\u0e17\u0e35\u0e48\u0e42\u0e19\u0e49\u0e15\u0e40\u0e23\u0e34\u0e48\u0e21", "How it works:": "\u0e2b\u0e25\u0e31\u0e01\u0e01\u0e32\u0e23:", "Play along as the notes light up in time, or answer the site\u2019s phrases to practise improvising.": "\u0e40\u0e25\u0e48\u0e19\u0e15\u0e32\u0e21\u0e42\u0e19\u0e49\u0e15\u0e17\u0e35\u0e48\u0e2a\u0e27\u0e48\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19\u0e15\u0e32\u0e21\u0e08\u0e31\u0e07\u0e2b\u0e27\u0e30 \u0e2b\u0e23\u0e37\u0e2d\u0e15\u0e2d\u0e1a\u0e27\u0e25\u0e35\u0e02\u0e2d\u0e07\u0e40\u0e27\u0e47\u0e1a\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e1d\u0e36\u0e01\u0e14\u0e49\u0e19\u0e2a\u0e14", "Game": "\u0e40\u0e01\u0e21", "Scale patterns": "\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19\u0e2a\u0e40\u0e01\u0e25", "Improvise: call and response": "\u0e14\u0e49\u0e19\u0e2a\u0e14: \u0e16\u0e32\u0e21-\u0e15\u0e2d\u0e1a", "Beginner": "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e49\u0e19", "Intermediate": "\u0e01\u0e25\u0e32\u0e07", "Advanced": "\u0e02\u0e31\u0e49\u0e19\u0e2a\u0e39\u0e07", "Expert": "\u0e1c\u0e39\u0e49\u0e40\u0e0a\u0e35\u0e48\u0e22\u0e27\u0e0a\u0e32\u0e0d", "Scale": "\u0e2a\u0e40\u0e01\u0e25", "Pick another scale": "\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e2a\u0e40\u0e01\u0e25\u0e2d\u0e37\u0e48\u0e19", "Tempo": "\u0e04\u0e27\u0e32\u0e21\u0e40\u0e23\u0e47\u0e27", "Notes per beat": "\u0e42\u0e19\u0e49\u0e15\u0e15\u0e48\u0e2d\u0e08\u0e31\u0e07\u0e2b\u0e27\u0e30", "Hear the notes": "\u0e44\u0e14\u0e49\u0e22\u0e34\u0e19\u0e42\u0e19\u0e49\u0e15", "Backing chords": "\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e1b\u0e23\u0e30\u0e01\u0e2d\u0e1a", "Speed up a little each round": "\u0e40\u0e23\u0e48\u0e07\u0e04\u0e27\u0e32\u0e21\u0e40\u0e23\u0e47\u0e27\u0e02\u0e36\u0e49\u0e19\u0e40\u0e25\u0e47\u0e01\u0e19\u0e49\u0e2d\u0e22\u0e17\u0e38\u0e01\u0e23\u0e2d\u0e1a", "Listen to me and score": "\u0e1f\u0e31\u0e07\u0e09\u0e31\u0e19\u0e40\u0e25\u0e48\u0e19\u0e41\u0e25\u0e30\u0e43\u0e2b\u0e49\u0e04\u0e30\u0e41\u0e19\u0e19", "Build a chord progression, choose its tempo and strumming, and play it on a loop.": "\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e04\u0e27\u0e32\u0e21\u0e40\u0e23\u0e47\u0e27\u0e41\u0e25\u0e30\u0e23\u0e39\u0e1b\u0e41\u0e1a\u0e1a\u0e01\u0e32\u0e23\u0e15\u0e35 \u0e41\u0e25\u0e49\u0e27\u0e40\u0e25\u0e48\u0e19\u0e27\u0e19\u0e0b\u0e49\u0e33", "Melody": "\u0e17\u0e33\u0e19\u0e2d\u0e07", "Improviser": "\u0e1c\u0e39\u0e49\u0e0a\u0e48\u0e27\u0e22\u0e14\u0e49\u0e19\u0e2a\u0e14", "Progression workspace": "\u0e1e\u0e37\u0e49\u0e19\u0e17\u0e35\u0e48\u0e17\u0e33\u0e07\u0e32\u0e19\u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14", "Common progressions": "\u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e22\u0e2d\u0e14\u0e19\u0e34\u0e22\u0e21", "Mode": "\u0e42\u0e2b\u0e21\u0e14", "Hear": "\u0e1f\u0e31\u0e07", "Use this": "\u0e43\u0e0a\u0e49\u0e2d\u0e31\u0e19\u0e19\u0e35\u0e49", "Your chords": "\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13", "empty": "\u0e27\u0e48\u0e32\u0e07", "Song tempo and playback": "\u0e04\u0e27\u0e32\u0e21\u0e40\u0e23\u0e47\u0e27\u0e40\u0e1e\u0e25\u0e07\u0e41\u0e25\u0e30\u0e01\u0e32\u0e23\u0e40\u0e25\u0e48\u0e19", "Song tempo": "\u0e04\u0e27\u0e32\u0e21\u0e40\u0e23\u0e47\u0e27\u0e40\u0e1e\u0e25\u0e07", "Speed": "\u0e04\u0e27\u0e32\u0e21\u0e40\u0e23\u0e47\u0e27", "Strumming pattern": "\u0e23\u0e39\u0e1b\u0e41\u0e1a\u0e1a\u0e01\u0e32\u0e23\u0e15\u0e35", "Loop": "\u0e27\u0e19\u0e0b\u0e49\u0e33", "Click track": "\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e40\u0e21\u0e42\u0e17\u0e23\u0e19\u0e2d\u0e21", "Save progression": "\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14", "Save changes": "\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e01\u0e32\u0e23\u0e41\u0e01\u0e49\u0e44\u0e02", "MIDI for your DAW": "MIDI \u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a DAW", "Chord creator": "\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e04\u0e2d\u0e23\u0e4c\u0e14", "Clear all": "\u0e25\u0e49\u0e32\u0e07\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14", "Root": "\u0e42\u0e19\u0e49\u0e15\u0e23\u0e32\u0e01", "Bass note": "\u0e42\u0e19\u0e49\u0e15\u0e40\u0e1a\u0e2a", "Type": "\u0e0a\u0e19\u0e34\u0e14", "Hear it": "\u0e1f\u0e31\u0e07", "+ Add to progression": "+ \u0e40\u0e1e\u0e34\u0e48\u0e21\u0e25\u0e07\u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14", "Close": "\u0e1b\u0e34\u0e14", "Find any chord": "\u0e04\u0e49\u0e19\u0e2b\u0e32\u0e04\u0e2d\u0e23\u0e4c\u0e14", "Add best shape": "\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e23\u0e39\u0e1b\u0e17\u0e35\u0e48\u0e14\u0e35\u0e17\u0e35\u0e48\u0e2a\u0e38\u0e14", "Chord type": "\u0e0a\u0e19\u0e34\u0e14\u0e04\u0e2d\u0e23\u0e4c\u0e14", "Open position": "\u0e15\u0e33\u0e41\u0e2b\u0e19\u0e48\u0e07\u0e2a\u0e32\u0e22\u0e40\u0e1b\u0e34\u0e14", "Analysis": "\u0e01\u0e32\u0e23\u0e27\u0e34\u0e40\u0e04\u0e23\u0e32\u0e30\u0e2b\u0e4c", "Strumming and picking pattern": "\u0e23\u0e39\u0e1b\u0e41\u0e1a\u0e1a\u0e01\u0e32\u0e23\u0e15\u0e35\u0e41\u0e25\u0e30\u0e01\u0e32\u0e23\u0e40\u0e01\u0e32", "Chord": "\u0e04\u0e2d\u0e23\u0e4c\u0e14", "+ New pattern": "+ \u0e23\u0e39\u0e1b\u0e41\u0e1a\u0e1a\u0e43\u0e2b\u0e21\u0e48", "Suggested patterns": "\u0e23\u0e39\u0e1b\u0e41\u0e1a\u0e1a\u0e41\u0e19\u0e30\u0e19\u0e33", "Tips": "\u0e40\u0e04\u0e25\u0e47\u0e14\u0e25\u0e31\u0e1a", "Strumming": "\u0e01\u0e32\u0e23\u0e15\u0e35", "Picking": "\u0e01\u0e32\u0e23\u0e40\u0e01\u0e32", "Save": "\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01", "The Studio: write or record a melody over your chords, with the scales that fit each one.": "\u0e2a\u0e15\u0e39\u0e14\u0e34\u0e42\u0e2d: \u0e40\u0e02\u0e35\u0e22\u0e19\u0e2b\u0e23\u0e37\u0e2d\u0e2d\u0e31\u0e14\u0e17\u0e33\u0e19\u0e2d\u0e07\u0e1a\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13 \u0e1e\u0e23\u0e49\u0e2d\u0e21\u0e2a\u0e40\u0e01\u0e25\u0e17\u0e35\u0e48\u0e40\u0e02\u0e49\u0e32\u0e01\u0e31\u0e1a\u0e41\u0e15\u0e48\u0e25\u0e30\u0e04\u0e2d\u0e23\u0e4c\u0e14", "Studio": "\u0e2a\u0e15\u0e39\u0e14\u0e34\u0e42\u0e2d", "Suggest a start": "\u0e41\u0e19\u0e30\u0e19\u0e33\u0e08\u0e38\u0e14\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e49\u0e19", "\u2726 Improvise for me": "\u2726 \u0e14\u0e49\u0e19\u0e2a\u0e14\u0e43\u0e2b\u0e49\u0e09\u0e31\u0e19", "Clear": "\u0e25\u0e49\u0e32\u0e07", "Backing": "\u0e14\u0e19\u0e15\u0e23\u0e35\u0e1b\u0e23\u0e30\u0e01\u0e2d\u0e1a", "Record guitar": "\u0e2d\u0e31\u0e14\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c", "Count-in": "\u0e19\u0e31\u0e1a\u0e40\u0e02\u0e49\u0e32", "Save melody": "\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e17\u0e33\u0e19\u0e2d\u0e07", "Describe an idea in your own words. The improviser writes it over your chords and explains every bar.": "\u0e2d\u0e18\u0e34\u0e1a\u0e32\u0e22\u0e44\u0e2d\u0e40\u0e14\u0e35\u0e22\u0e14\u0e49\u0e27\u0e22\u0e04\u0e33\u0e1e\u0e39\u0e14\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e40\u0e2d\u0e07 \u0e1c\u0e39\u0e49\u0e0a\u0e48\u0e27\u0e22\u0e14\u0e49\u0e19\u0e2a\u0e14\u0e08\u0e30\u0e40\u0e02\u0e35\u0e22\u0e19\u0e17\u0e33\u0e19\u0e2d\u0e07\u0e1a\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e41\u0e25\u0e30\u0e2d\u0e18\u0e34\u0e1a\u0e32\u0e22\u0e17\u0e38\u0e01\u0e2b\u0e49\u0e2d\u0e07", "Improvise for me": "\u0e14\u0e49\u0e19\u0e2a\u0e14\u0e43\u0e2b\u0e49\u0e09\u0e31\u0e19", "Improvise": "\u0e14\u0e49\u0e19\u0e2a\u0e14", "Tune your guitar: play one string at a time and bring the needle to the middle.": "\u0e15\u0e31\u0e49\u0e07\u0e2a\u0e32\u0e22\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c: \u0e14\u0e35\u0e14\u0e17\u0e35\u0e25\u0e30\u0e2a\u0e32\u0e22\u0e41\u0e25\u0e49\u0e27\u0e2b\u0e21\u0e38\u0e19\u0e25\u0e39\u0e01\u0e1a\u0e34\u0e14\u0e08\u0e19\u0e40\u0e02\u0e47\u0e21\u0e2d\u0e22\u0e39\u0e48\u0e15\u0e23\u0e07\u0e01\u0e25\u0e32\u0e07", "Tuner": "\u0e15\u0e31\u0e49\u0e07\u0e2a\u0e32\u0e22", "Hear my playing": "\u0e1f\u0e31\u0e07\u0e01\u0e32\u0e23\u0e40\u0e25\u0e48\u0e19\u0e02\u0e2d\u0e07\u0e09\u0e31\u0e19", "My playing": "\u0e01\u0e32\u0e23\u0e40\u0e25\u0e48\u0e19\u0e02\u0e2d\u0e07\u0e09\u0e31\u0e19", "Analyze a song": "\u0e27\u0e34\u0e40\u0e04\u0e23\u0e32\u0e30\u0e2b\u0e4c\u0e40\u0e1e\u0e25\u0e07", "Analyze": "\u0e27\u0e34\u0e40\u0e04\u0e23\u0e32\u0e30\u0e2b\u0e4c", "Play one open string at a time and turn the peg until the needle sits in the green.": "\u0e14\u0e35\u0e14\u0e2a\u0e32\u0e22\u0e40\u0e1b\u0e25\u0e48\u0e32\u0e17\u0e35\u0e25\u0e30\u0e2a\u0e32\u0e22 \u0e41\u0e25\u0e49\u0e27\u0e2b\u0e21\u0e38\u0e19\u0e25\u0e39\u0e01\u0e1a\u0e34\u0e14\u0e08\u0e19\u0e40\u0e02\u0e47\u0e21\u0e2d\u0e22\u0e39\u0e48\u0e43\u0e19\u0e42\u0e0b\u0e19\u0e2a\u0e35\u0e40\u0e02\u0e35\u0e22\u0e27", "Start tuner": "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e15\u0e31\u0e49\u0e07\u0e2a\u0e32\u0e22", "Hear the note": "\u0e1f\u0e31\u0e07\u0e42\u0e19\u0e49\u0e15", "Tuning": "\u0e01\u0e32\u0e23\u0e15\u0e31\u0e49\u0e07\u0e2a\u0e32\u0e22", "Reference": "\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e2d\u0e49\u0e32\u0e07\u0e2d\u0e34\u0e07", "Play your guitar: the site names the chords you strum and works out the scale of what you play.": "\u0e40\u0e25\u0e48\u0e19\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13: \u0e40\u0e27\u0e47\u0e1a\u0e08\u0e30\u0e1a\u0e2d\u0e01\u0e0a\u0e37\u0e48\u0e2d\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e17\u0e35\u0e48\u0e04\u0e38\u0e13\u0e15\u0e35 \u0e41\u0e25\u0e30\u0e2b\u0e32\u0e27\u0e48\u0e32\u0e2a\u0e34\u0e48\u0e07\u0e17\u0e35\u0e48\u0e04\u0e38\u0e13\u0e40\u0e25\u0e48\u0e19\u0e2d\u0e22\u0e39\u0e48\u0e43\u0e19\u0e2a\u0e40\u0e01\u0e25\u0e2d\u0e30\u0e44\u0e23", "Chord listener": "\u0e1f\u0e31\u0e07\u0e04\u0e2d\u0e23\u0e4c\u0e14", "Listen live": "\u0e1f\u0e31\u0e07\u0e2a\u0e14", "Upload a clip": "\u0e2d\u0e31\u0e1b\u0e42\u0e2b\u0e25\u0e14\u0e04\u0e25\u0e34\u0e1b", "Tips for better results": "\u0e40\u0e04\u0e25\u0e47\u0e14\u0e25\u0e31\u0e1a\u0e43\u0e2b\u0e49\u0e1c\u0e25\u0e41\u0e21\u0e48\u0e19\u0e02\u0e36\u0e49\u0e19", "Scale listener": "\u0e1f\u0e31\u0e07\u0e2a\u0e40\u0e01\u0e25", "Play a scale or a melody one note at a time, and see which scale it is.": "\u0e40\u0e25\u0e48\u0e19\u0e2a\u0e40\u0e01\u0e25\u0e2b\u0e23\u0e37\u0e2d\u0e17\u0e33\u0e19\u0e2d\u0e07\u0e17\u0e35\u0e25\u0e30\u0e42\u0e19\u0e49\u0e15 \u0e41\u0e25\u0e49\u0e27\u0e14\u0e39\u0e27\u0e48\u0e32\u0e40\u0e1b\u0e47\u0e19\u0e2a\u0e40\u0e01\u0e25\u0e2d\u0e30\u0e44\u0e23", "Start over": "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e43\u0e2b\u0e21\u0e48", "What you played, on the neck": "\u0e2a\u0e34\u0e48\u0e07\u0e17\u0e35\u0e48\u0e04\u0e38\u0e13\u0e40\u0e25\u0e48\u0e19 \u0e1a\u0e19\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c", "Show on the Fretboard": "\u0e41\u0e2a\u0e14\u0e07\u0e1a\u0e19\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c", "Hear it back": "\u0e1f\u0e31\u0e07\u0e22\u0e49\u0e2d\u0e19\u0e2b\u0e25\u0e31\u0e07", "Open a song or a video: see and hear its chords, melody, scales and theory, and fix anything that is off.": "\u0e40\u0e1b\u0e34\u0e14\u0e40\u0e1e\u0e25\u0e07\u0e2b\u0e23\u0e37\u0e2d\u0e27\u0e34\u0e14\u0e35\u0e42\u0e2d: \u0e14\u0e39\u0e41\u0e25\u0e30\u0e1f\u0e31\u0e07\u0e04\u0e2d\u0e23\u0e4c\u0e14 \u0e17\u0e33\u0e19\u0e2d\u0e07 \u0e2a\u0e40\u0e01\u0e25 \u0e41\u0e25\u0e30\u0e17\u0e24\u0e29\u0e0e\u0e35 \u0e41\u0e25\u0e49\u0e27\u0e41\u0e01\u0e49\u0e2a\u0e48\u0e27\u0e19\u0e17\u0e35\u0e48\u0e44\u0e21\u0e48\u0e15\u0e23\u0e07\u0e44\u0e14\u0e49", "Song analyzer": "\u0e27\u0e34\u0e40\u0e04\u0e23\u0e32\u0e30\u0e2b\u0e4c\u0e40\u0e1e\u0e25\u0e07", "Open a song or video": "\u0e40\u0e1b\u0e34\u0e14\u0e40\u0e1e\u0e25\u0e07\u0e2b\u0e23\u0e37\u0e2d\u0e27\u0e34\u0e14\u0e35\u0e42\u0e2d", "Try a demo song": "\u0e25\u0e2d\u0e07\u0e40\u0e1e\u0e25\u0e07\u0e15\u0e31\u0e27\u0e2d\u0e22\u0e48\u0e32\u0e07", "What you get:": "\u0e2a\u0e34\u0e48\u0e07\u0e17\u0e35\u0e48\u0e04\u0e38\u0e13\u0e08\u0e30\u0e44\u0e14\u0e49:", "Check it by ear:": "\u0e15\u0e23\u0e27\u0e08\u0e14\u0e49\u0e27\u0e22\u0e2b\u0e39:", "Swipe for more": "\u0e1b\u0e31\u0e14\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e14\u0e39\u0e40\u0e1e\u0e34\u0e48\u0e21", "Start playing": "\u0e40\u0e23\u0e34\u0e48\u0e21\u0e40\u0e25\u0e48\u0e19", "Take the 1-minute tour": "\u0e14\u0e39\u0e17\u0e31\u0e27\u0e23\u0e4c 1 \u0e19\u0e32\u0e17\u0e35", "Language": "\u0e20\u0e32\u0e29\u0e32", "Lessons with examples": "\u0e1a\u0e17\u0e40\u0e23\u0e35\u0e22\u0e19\u0e1e\u0e23\u0e49\u0e2d\u0e21\u0e15\u0e31\u0e27\u0e2d\u0e22\u0e48\u0e32\u0e07", "Show all 22 progressions": "\u0e41\u0e2a\u0e14\u0e07\u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e17\u0e31\u0e49\u0e07 22 \u0e41\u0e1a\u0e1a", "Nothing yet. Press": "\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35 \u0e01\u0e14", "minor 2nd": "\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c 2", "major 2nd": "\u0e40\u0e21\u0e40\u0e08\u0e2d\u0e23\u0e4c 2", "minor 3rd": "\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c 3", "major 3rd": "\u0e40\u0e21\u0e40\u0e08\u0e2d\u0e23\u0e4c 3", "perfect 4th": "\u0e40\u0e1e\u0e2d\u0e23\u0e4c\u0e40\u0e1f\u0e01\u0e15\u0e4c 4", "tritone": "\u0e44\u0e17\u0e23\u0e42\u0e17\u0e19", "perfect 5th": "\u0e40\u0e1e\u0e2d\u0e23\u0e4c\u0e40\u0e1f\u0e01\u0e15\u0e4c 5", "minor 6th": "\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c 6", "major 6th": "\u0e40\u0e21\u0e40\u0e08\u0e2d\u0e23\u0e4c 6", "minor 7th": "\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c 7", "major 7th": "\u0e40\u0e21\u0e40\u0e08\u0e2d\u0e23\u0e4c 7", "octave": "\u0e2d\u0e2d\u0e01\u0e40\u0e17\u0e1f", "major": "\u0e40\u0e21\u0e40\u0e08\u0e2d\u0e23\u0e4c", "minor": "\u0e44\u0e21\u0e40\u0e19\u0e2d\u0e23\u0e4c", "diminished": "\u0e14\u0e34\u0e21\u0e34\u0e19\u0e34\u0e0a", "augmented": "\u0e2d\u0e2d\u0e01\u0e40\u0e21\u0e19\u0e40\u0e15\u0e47\u0e14", "Your tune:": "\u0e17\u0e33\u0e19\u0e2d\u0e07\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13:", "Not quite.": "\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e16\u0e39\u0e01", "Use it offline": "\u0e43\u0e0a\u0e49\u0e41\u0e1a\u0e1a\u0e2d\u0e2d\u0e1f\u0e44\u0e25\u0e19\u0e4c", "Install as an app": "\u0e15\u0e34\u0e14\u0e15\u0e31\u0e49\u0e07\u0e40\u0e1b\u0e47\u0e19\u0e41\u0e2d\u0e1b", "Keep all guitar sounds offline": "\u0e40\u0e01\u0e47\u0e1a\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14\u0e44\u0e27\u0e49\u0e43\u0e0a\u0e49\u0e2d\u0e2d\u0e1f\u0e44\u0e25\u0e19\u0e4c", "Update the offline sounds": "\u0e2d\u0e31\u0e1b\u0e40\u0e14\u0e15\u0e40\u0e2a\u0e35\u0e22\u0e07\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e2d\u0e2d\u0e1f\u0e44\u0e25\u0e19\u0e4c", "Share the idea": "\u0e41\u0e0a\u0e23\u0e4c\u0e44\u0e2d\u0e40\u0e14\u0e35\u0e22", "Take it to your DAW": "\u0e19\u0e33\u0e44\u0e1b\u0e43\u0e0a\u0e49\u0e43\u0e19 DAW", "Copy as text": "\u0e04\u0e31\u0e14\u0e25\u0e2d\u0e01\u0e40\u0e1b\u0e47\u0e19\u0e02\u0e49\u0e2d\u0e04\u0e27\u0e32\u0e21", "Two necks": "\u0e2a\u0e2d\u0e07\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c", "One neck, combined": "\u0e23\u0e27\u0e21\u0e1a\u0e19\u0e04\u0e2d\u0e40\u0e14\u0e35\u0e22\u0e27", "Tick two scales to compare": "\u0e15\u0e34\u0e4a\u0e01\u0e2a\u0e2d\u0e07\u0e2a\u0e40\u0e01\u0e25\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e1b\u0e23\u0e35\u0e22\u0e1a\u0e40\u0e17\u0e35\u0e22\u0e1a", "Key of the second scale": "\u0e04\u0e35\u0e22\u0e4c\u0e02\u0e2d\u0e07\u0e2a\u0e40\u0e01\u0e25\u0e17\u0e35\u0e48\u0e2a\u0e2d\u0e07", "Compare two scales": "\u0e40\u0e1b\u0e23\u0e35\u0e22\u0e1a\u0e40\u0e17\u0e35\u0e22\u0e1a\u0e2a\u0e2d\u0e07\u0e2a\u0e40\u0e01\u0e25", "Close compare": "\u0e1b\u0e34\u0e14\u0e01\u0e32\u0e23\u0e40\u0e1b\u0e23\u0e35\u0e22\u0e1a\u0e40\u0e17\u0e35\u0e22\u0e1a", "top neck": "\u0e04\u0e2d\u0e1a\u0e19", "second neck": "\u0e04\u0e2d\u0e17\u0e35\u0e48\u0e2a\u0e2d\u0e07", "Two scales ticked. Untick one to pick another.": "\u0e15\u0e34\u0e4a\u0e01\u0e04\u0e23\u0e1a\u0e2a\u0e2d\u0e07\u0e2a\u0e40\u0e01\u0e25\u0e41\u0e25\u0e49\u0e27 \u0e40\u0e2d\u0e32\u0e15\u0e34\u0e4a\u0e01\u0e2d\u0e2d\u0e01\u0e2b\u0e19\u0e36\u0e48\u0e07\u0e2d\u0e31\u0e19\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e2d\u0e31\u0e19\u0e2d\u0e37\u0e48\u0e19", "Tick a second scale to compare.": "\u0e15\u0e34\u0e4a\u0e01\u0e2a\u0e40\u0e01\u0e25\u0e17\u0e35\u0e48\u0e2a\u0e2d\u0e07\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e1b\u0e23\u0e35\u0e22\u0e1a\u0e40\u0e17\u0e35\u0e22\u0e1a", "Two scales at most: untick one first.": "\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e44\u0e14\u0e49\u0e2a\u0e39\u0e07\u0e2a\u0e38\u0e14\u0e2a\u0e2d\u0e07\u0e2a\u0e40\u0e01\u0e25: \u0e40\u0e2d\u0e32\u0e15\u0e34\u0e4a\u0e01\u0e2d\u0e2d\u0e01\u0e01\u0e48\u0e2d\u0e19\u0e2b\u0e19\u0e36\u0e48\u0e07\u0e2d\u0e31\u0e19", "Hear both": "\u0e1f\u0e31\u0e07\u0e17\u0e31\u0e49\u0e07\u0e2a\u0e2d\u0e07", "Swap them": "\u0e2a\u0e25\u0e31\u0e1a\u0e01\u0e31\u0e19", "In both": "\u0e21\u0e35\u0e43\u0e19\u0e17\u0e31\u0e49\u0e07\u0e2a\u0e2d\u0e07", "Compare scales": "\u0e40\u0e1b\u0e23\u0e35\u0e22\u0e1a\u0e40\u0e17\u0e35\u0e22\u0e1a\u0e2a\u0e40\u0e01\u0e25", "Tick two scales and see them on two fretboards, one right under the other: the notes they share and the ones that change.": "\u0e15\u0e34\u0e4a\u0e01\u0e2a\u0e2d\u0e07\u0e2a\u0e40\u0e01\u0e25\u0e41\u0e25\u0e49\u0e27\u0e14\u0e39\u0e1a\u0e19\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c\u0e2a\u0e2d\u0e07\u0e04\u0e2d \u0e27\u0e32\u0e07\u0e0b\u0e49\u0e2d\u0e19\u0e1a\u0e19\u0e25\u0e48\u0e32\u0e07: \u0e42\u0e19\u0e49\u0e15\u0e17\u0e35\u0e48\u0e21\u0e35\u0e23\u0e48\u0e27\u0e21\u0e01\u0e31\u0e19\u0e41\u0e25\u0e30\u0e42\u0e19\u0e49\u0e15\u0e17\u0e35\u0e48\u0e40\u0e1b\u0e25\u0e35\u0e48\u0e22\u0e19\u0e44\u0e1b", "Tick two scales (click, or Shift-click to add one more). The first goes on the top fretboard, the second on the fretboard right under it.": "\u0e15\u0e34\u0e4a\u0e01\u0e2a\u0e2d\u0e07\u0e2a\u0e40\u0e01\u0e25 (\u0e04\u0e25\u0e34\u0e01 \u0e2b\u0e23\u0e37\u0e2d Shift+\u0e04\u0e25\u0e34\u0e01\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e2d\u0e35\u0e01\u0e2d\u0e31\u0e19) \u0e2a\u0e40\u0e01\u0e25\u0e41\u0e23\u0e01\u0e2d\u0e22\u0e39\u0e48\u0e1a\u0e19\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c\u0e14\u0e49\u0e32\u0e19\u0e1a\u0e19 \u0e2a\u0e40\u0e01\u0e25\u0e17\u0e35\u0e48\u0e2a\u0e2d\u0e07\u0e2d\u0e22\u0e39\u0e48\u0e1a\u0e19\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c\u0e17\u0e35\u0e48\u0e2d\u0e22\u0e39\u0e48\u0e43\u0e15\u0e49\u0e25\u0e07\u0e21\u0e32", "Key of the top scale": "\u0e04\u0e35\u0e22\u0e4c\u0e02\u0e2d\u0e07\u0e2a\u0e40\u0e01\u0e25\u0e14\u0e49\u0e32\u0e19\u0e1a\u0e19", "Where on the neck": "\u0e15\u0e33\u0e41\u0e2b\u0e19\u0e48\u0e07\u0e1a\u0e19\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c", "Show": "\u0e41\u0e2a\u0e14\u0e07", "Whole neck": "\u0e17\u0e31\u0e49\u0e07\u0e04\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c", "Show the comparison": "\u0e41\u0e2a\u0e14\u0e07\u0e01\u0e32\u0e23\u0e40\u0e1b\u0e23\u0e35\u0e22\u0e1a\u0e40\u0e17\u0e35\u0e22\u0e1a", "under it": "\u0e04\u0e2d\u0e25\u0e48\u0e32\u0e07", "Second scale": "\u0e2a\u0e40\u0e01\u0e25\u0e17\u0e35\u0e48\u0e2a\u0e2d\u0e07", "Dominant scales": "\u0e2a\u0e40\u0e01\u0e25\u0e42\u0e14\u0e21\u0e34\u0e41\u0e19\u0e19\u0e15\u0e4c", "Full screen": "\u0e40\u0e15\u0e47\u0e21\u0e08\u0e2d", "Exit full screen": "\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e40\u0e15\u0e47\u0e21\u0e08\u0e2d", "Full screen (Esc to leave)": "\u0e40\u0e15\u0e47\u0e21\u0e08\u0e2d (\u0e01\u0e14 Esc \u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e2d\u0e2d\u0e01)", "Leave full screen (Esc)": "\u0e2d\u0e2d\u0e01\u0e08\u0e32\u0e01\u0e40\u0e15\u0e47\u0e21\u0e08\u0e2d (Esc)", "This browser did not allow full screen": "\u0e40\u0e1a\u0e23\u0e32\u0e27\u0e4c\u0e40\u0e0b\u0e2d\u0e23\u0e4c\u0e19\u0e35\u0e49\u0e44\u0e21\u0e48\u0e2d\u0e19\u0e38\u0e0d\u0e32\u0e15\u0e43\u0e2b\u0e49\u0e40\u0e15\u0e47\u0e21\u0e08\u0e2d", "Learn": "\u0e40\u0e23\u0e35\u0e22\u0e19", "Tour": "\u0e17\u0e31\u0e27\u0e23\u0e4c", "Where ideas collide": "\u0e17\u0e35\u0e48\u0e44\u0e2d\u0e40\u0e14\u0e35\u0e22\u0e21\u0e32\u0e1a\u0e23\u0e23\u0e08\u0e1a\u0e01\u0e31\u0e19", "Strumming and picking": "\u0e01\u0e32\u0e23\u0e15\u0e35\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e41\u0e25\u0e30\u0e01\u0e32\u0e23\u0e40\u0e01\u0e32", "Patterns": "\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19", "Strumming and picking patterns for your progression: pick one, watch the chart, make your own or record it from your guitar.": "\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19\u0e01\u0e32\u0e23\u0e15\u0e35\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e41\u0e25\u0e30\u0e01\u0e32\u0e23\u0e40\u0e01\u0e32\u0e2a\u0e33\u0e2b\u0e23\u0e31\u0e1a\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13: \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e41\u0e1a\u0e1a\u0e17\u0e35\u0e48\u0e0a\u0e2d\u0e1a \u0e14\u0e39\u0e0a\u0e32\u0e23\u0e4c\u0e15 \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e40\u0e2d\u0e07 \u0e2b\u0e23\u0e37\u0e2d\u0e2d\u0e31\u0e14\u0e08\u0e32\u0e01\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13", "Choose how your progression is played: a strum or a picking pattern. Watch the chart light up as it plays, make your own, or strum on the pad or your guitar and the site writes the pattern for you. The pattern you pick here plays your chords on the Chords page.": "\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e27\u0e34\u0e18\u0e35\u0e40\u0e25\u0e48\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13: \u0e15\u0e35\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e2b\u0e23\u0e37\u0e2d\u0e40\u0e01\u0e32 \u0e14\u0e39\u0e0a\u0e32\u0e23\u0e4c\u0e15\u0e2a\u0e27\u0e48\u0e32\u0e07\u0e02\u0e36\u0e49\u0e19\u0e02\u0e13\u0e30\u0e40\u0e25\u0e48\u0e19 \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19\u0e40\u0e2d\u0e07 \u0e2b\u0e23\u0e37\u0e2d\u0e15\u0e35\u0e1a\u0e19\u0e41\u0e1e\u0e14\u0e2b\u0e23\u0e37\u0e2d\u0e01\u0e35\u0e15\u0e32\u0e23\u0e4c\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e41\u0e25\u0e49\u0e27\u0e40\u0e27\u0e47\u0e1a\u0e08\u0e30\u0e40\u0e02\u0e35\u0e22\u0e19\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19\u0e43\u0e2b\u0e49 \u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19\u0e17\u0e35\u0e48\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e15\u0e23\u0e07\u0e19\u0e35\u0e49\u0e08\u0e30\u0e43\u0e0a\u0e49\u0e40\u0e25\u0e48\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e43\u0e19\u0e2b\u0e19\u0e49\u0e32\u0e04\u0e2d\u0e23\u0e4c\u0e14", "Play your progression with this pattern": "\u0e40\u0e25\u0e48\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e02\u0e2d\u0e07\u0e04\u0e38\u0e13\u0e14\u0e49\u0e27\u0e22\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19\u0e19\u0e35\u0e49", "Chord suggestions": "\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e41\u0e19\u0e30\u0e19\u0e33", "Build a chord progression and play it. Start from a suggestion or find any chord below, then drag a card, or use its arrows, to reorder.": "\u0e2a\u0e23\u0e49\u0e32\u0e07\u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e41\u0e25\u0e49\u0e27\u0e40\u0e25\u0e48\u0e19 \u0e40\u0e23\u0e34\u0e48\u0e21\u0e08\u0e32\u0e01\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e41\u0e19\u0e30\u0e19\u0e33\u0e2b\u0e23\u0e37\u0e2d\u0e04\u0e49\u0e19\u0e2b\u0e32\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e43\u0e14\u0e01\u0e47\u0e44\u0e14\u0e49\u0e14\u0e49\u0e32\u0e19\u0e25\u0e48\u0e32\u0e07 \u0e41\u0e25\u0e49\u0e27\u0e25\u0e32\u0e01\u0e01\u0e32\u0e23\u0e4c\u0e14\u0e2b\u0e23\u0e37\u0e2d\u0e43\u0e0a\u0e49\u0e25\u0e39\u0e01\u0e28\u0e23\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e08\u0e31\u0e14\u0e25\u0e33\u0e14\u0e31\u0e1a", "Nothing here yet. Pick one of the": "\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35\u0e04\u0e2d\u0e23\u0e4c\u0e14 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e08\u0e32\u0e01", "My saved progressions": "\u0e17\u0e32\u0e07\u0e40\u0e14\u0e34\u0e19\u0e04\u0e2d\u0e23\u0e4c\u0e14\u0e17\u0e35\u0e48\u0e1a\u0e31\u0e19\u0e17\u0e36\u0e01\u0e44\u0e27\u0e49"};
   let LANG = (() => { try { const v = localStorage.getItem('fretboard-lang'); if (v === 'th' || v === 'en') return v; } catch (e) {} return /^th/i.test((navigator && navigator.language) || '') ? 'th' : 'en'; })();
   // a few phrases with numbers in them
-  const I18N_RX = [[/^of (\d+) right$/, '/ $1 ข้อถูก'], [/^(\d+) in a row$/, 'ถูกติดกัน $1 ข้อ'], [/^Bar (\d+)$/, 'ห้อง $1'], [/^Pattern (\d+) · starts on (\S+)$/, 'แพทเทิร์น $1 · เริ่มที่ $2'], [/^Same key \((\S+)\)$/, 'คีย์เดียวกัน ($1)'], [/^(\S+) \(same notes\)$/, '$1 (โน้ตชุดเดียวกัน)']];
+  const I18N_RX = [[/^of (\d+) right$/, '/ $1 \u0e02\u0e49\u0e2d\u0e16\u0e39\u0e01'], [/^(\d+) in a row$/, '\u0e16\u0e39\u0e01\u0e15\u0e34\u0e14\u0e01\u0e31\u0e19 $1 \u0e02\u0e49\u0e2d'], [/^Bar (\d+)$/, '\u0e2b\u0e49\u0e2d\u0e07 $1'], [/^Pattern (\d+) \u00b7 starts on (\S+)$/, '\u0e41\u0e1e\u0e17\u0e40\u0e17\u0e34\u0e23\u0e4c\u0e19 $1 \u00b7 \u0e40\u0e23\u0e34\u0e48\u0e21\u0e17\u0e35\u0e48 $2'], [/^Same key \((\S+)\)$/, '\u0e04\u0e35\u0e22\u0e4c\u0e40\u0e14\u0e35\u0e22\u0e27\u0e01\u0e31\u0e19 ($1)'], [/^(\S+) \(same notes\)$/, '$1 (\u0e42\u0e19\u0e49\u0e15\u0e0a\u0e38\u0e14\u0e40\u0e14\u0e35\u0e22\u0e27\u0e01\u0e31\u0e19)']];
   const I18N_ORIG = new WeakMap(), I18N_SET = new WeakMap(), I18N_ATTR = ['aria-label', 'title', 'placeholder'];
   function i18nText(n) {
     if (I18N_SET.get(n) === n.nodeValue) return;   // our own change
@@ -12819,7 +12819,7 @@
     keys: { tab: 'keys', area: 'explore', name: 'Keys and chords', hash: 'keys', lead: 'Explore a key: the circle of fifths, the chords that belong to it, and where each chord likes to go next.' },
     lessons: { tab: 'lessons', area: 'learn', name: 'Lessons', hash: 'lessons', lead: 'Music theory from the first note, then how to improvise. Every lesson plays its example on the neck.' },
     ear: { tab: 'lessons', area: 'learn', name: 'Ear training', short: 'Ear', hash: 'ear', lead: 'Hear intervals, chords and scale degrees and name them. The ones you miss come back more often.' },
-    practice: { tab: 'fretboard', area: 'learn', name: 'Practice game', short: 'Practice',  hash: 'practice', lead: 'Play along as the notes light up in time, or answer the site’s phrases to practise improvising.' },
+    practice: { tab: 'fretboard', area: 'learn', name: 'Practice game', short: 'Practice',  hash: 'practice', lead: 'Play along as the notes light up in time, or answer the site\u2019s phrases to practise improvising.' },
     chords: { tab: 'progression', area: 'create', name: 'Chords', hash: 'progression', lead: 'Build a chord progression, choose its tempo and strumming, and play it on a loop.' },
     strum: { tab: 'progression', area: 'create', name: 'Strumming and picking', short: 'Strumming', hash: 'strum', lead: 'Strumming and picking patterns for your progression: pick one, watch the chart, make your own or record it from your guitar.' },
     melody: { tab: 'improv', area: 'create', name: 'Melody', hash: 'studio', lead: 'The Studio: write or record a melody over your chords, with the scales that fit each one.' },

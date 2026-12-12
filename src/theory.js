@@ -2,22 +2,22 @@
 const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11];
 const MAJOR = [0, 2, 4, 5, 7, 9, 11];
-const SHARP_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-const FLAT_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+const SHARP_NAMES = ['C', 'C\u266f', 'D', 'D\u266f', 'E', 'F', 'F\u266f', 'G', 'G\u266f', 'A', 'A\u266f', 'B'];
+const FLAT_NAMES = ['C', 'D\u266d', 'D', 'E\u266d', 'E', 'F', 'G\u266d', 'G', 'A\u266d', 'A', 'B\u266d', 'B'];
 const OPEN = [40, 45, 50, 55, 59, 64]; // low E to high E (MIDI)
 const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'E'];
 const MAX_FRET = 22;
 
 function accStr(n) {
-  return n === 0 ? '' : n > 0 ? '♯'.repeat(n) : '♭'.repeat(-n);
+  return n === 0 ? '' : n > 0 ? '\u266f'.repeat(n) : '\u266d'.repeat(-n);
 }
 
 function parseNoteName(name) {
   const li = LETTERS.indexOf(name[0]);
   let acc = 0;
   for (const ch of name.slice(1)) {
-    if (ch === '♯' || ch === '#') acc++;
-    else if (ch === '♭' || ch === 'b') acc--;
+    if (ch === '\u266f' || ch === '#') acc++;
+    else if (ch === '\u266d' || ch === 'b') acc--;
   }
   return { li, acc, pc: (((LETTER_PC[li] + acc) % 12) + 12) % 12 };
 }
@@ -41,7 +41,7 @@ function spell(rootName, label) {
 }
 
 function fmtLabel(label) {
-  return label.replace(/bb/, '♭♭').replace(/b/, '♭').replace(/#/, '♯');
+  return label.replace(/bb/, '\u266d\u266d').replace(/b/, '\u266d').replace(/#/, '\u266f');
 }
 
 /* ---------- Library ---------- */
@@ -74,7 +74,7 @@ add('Modes', 'Locrian', '1 b2 b3 4 b5 b6 b7');
 // Dominant scales
 add('Dominant scales', 'Dominant (Mixolydian)', '1 2 3 4 5 6 b7');
 add('Dominant scales', 'Lydian dominant', '1 2 3 #4 5 6 b7');
-add('Dominant scales', 'Altered', '1 b2 b3 b4 b5 b6 b7');   // C D♭ E♭ F♭ G♭ A♭ B♭: the 7th mode of melodic minor (its ♭4 is the chord's major 3rd)
+add('Dominant scales', 'Altered', '1 b2 b3 b4 b5 b6 b7');   // C D\u266d E\u266d F\u266d G\u266d A\u266d B\u266d: the 7th mode of melodic minor (its \u266d4 is the chord's major 3rd)
 add('Dominant scales', 'Phrygian dominant', '1 b2 3 4 5 b6 b7');
 add('Dominant scales', 'Diminished (half-whole)', '1 b2 b3 3 #4 5 6 b7');
 add('Dominant scales', 'Bebop dominant', '1 2 3 4 5 6 b7 7');
@@ -83,15 +83,15 @@ add('Dominant scales', 'Bebop dominant', '1 2 3 4 5 6 b7 7');
 const ARP = (name, f, sym) => add('Arpeggios', name, f, { kind: 'arp', sym });
 ARP('Major triad', '1 3 5', '');
 ARP('Minor triad', '1 b3 5', 'm');
-ARP('Diminished triad', '1 b3 b5', '°');
+ARP('Diminished triad', '1 b3 b5', '\u00b0');
 ARP('Augmented triad', '1 3 #5', '+');
 ARP('Suspended 2', '1 2 5', 'sus2');
 ARP('Suspended 4', '1 4 5', 'sus4');
 ARP('Major 7th', '1 3 5 7', 'maj7');
 ARP('Dominant 7th', '1 3 5 b7', '7');
 ARP('Minor 7th', '1 b3 5 b7', 'm7');
-ARP('Half-diminished (m7♭5)', '1 b3 b5 b7', 'm7♭5');
-ARP('Diminished 7th', '1 b3 b5 bb7', '°7');
+ARP('Half-diminished (m7\u266d5)', '1 b3 b5 b7', 'm7\u266d5');
+ARP('Diminished 7th', '1 b3 b5 bb7', '\u00b07');
 ARP('Minor-major 7th', '1 b3 5 7', 'm(maj7)');
 ARP('Major 6th', '1 3 5 6', '6');
 ARP('Minor 6th', '1 b3 5 6', 'm6');
@@ -99,8 +99,8 @@ ARP('Dominant 7sus4', '1 4 5 b7', '7sus4');
 ARP('Major 9th', '1 3 5 7 9', 'maj9');
 ARP('Dominant 9th', '1 3 5 b7 9', '9');
 ARP('Minor 9th', '1 b3 5 b7 9', 'm9');
-ARP('Dominant 7♭9', '1 3 5 b7 b9', '7♭9');
-ARP('Dominant 7♯9', '1 3 5 b7 #9', '7♯9');
+ARP('Dominant 7\u266d9', '1 3 5 b7 b9', '7\u266d9');
+ARP('Dominant 7\u266f9', '1 3 5 b7 #9', '7\u266f9');
 
 // Diatonic arpeggios
 const DIA = (group, roman, rootLabel, f, sym) =>
@@ -112,15 +112,15 @@ DIA(M7, 'iii', '3', '1 b3 5 b7', 'm7');
 DIA(M7, 'IV', '4', '1 3 5 7', 'maj7');
 DIA(M7, 'V', '5', '1 3 5 b7', '7');
 DIA(M7, 'vi', '6', '1 b3 5 b7', 'm7');
-DIA(M7, 'vii', '7', '1 b3 b5 b7', 'm7♭5');
+DIA(M7, 'vii', '7', '1 b3 b5 b7', 'm7\u266d5');
 const N7 = 'Diatonic 7ths, minor key';
 DIA(N7, 'i', '1', '1 b3 5 b7', 'm7');
-DIA(N7, 'ii', '2', '1 b3 b5 b7', 'm7♭5');
-DIA(N7, '♭III', 'b3', '1 3 5 7', 'maj7');
+DIA(N7, 'ii', '2', '1 b3 b5 b7', 'm7\u266d5');
+DIA(N7, '\u266dIII', 'b3', '1 3 5 7', 'maj7');
 DIA(N7, 'iv', '4', '1 b3 5 b7', 'm7');
 DIA(N7, 'v', '5', '1 b3 5 b7', 'm7');
-DIA(N7, '♭VI', 'b6', '1 3 5 7', 'maj7');
-DIA(N7, '♭VII', 'b7', '1 3 5 b7', '7');
+DIA(N7, '\u266dVI', 'b6', '1 3 5 7', 'maj7');
+DIA(N7, '\u266dVII', 'b7', '1 3 5 b7', '7');
 const T3 = 'Diatonic triads, major key';
 DIA(T3, 'I', '1', '1 3 5', '');
 DIA(T3, 'ii', '2', '1 b3 5', 'm');
@@ -128,15 +128,15 @@ DIA(T3, 'iii', '3', '1 b3 5', 'm');
 DIA(T3, 'IV', '4', '1 3 5', '');
 DIA(T3, 'V', '5', '1 3 5', '');
 DIA(T3, 'vi', '6', '1 b3 5', 'm');
-DIA(T3, 'vii', '7', '1 b3 b5', '°');
+DIA(T3, 'vii', '7', '1 b3 b5', '\u00b0');
 
 // Drop voicings (4-note chords)
 const DROPCHORDS = [
   ['Major 7th', '1 3 5 7', 'maj7'],
   ['Dominant 7th', '1 3 5 b7', '7'],
   ['Minor 7th', '1 b3 5 b7', 'm7'],
-  ['Half-diminished (m7♭5)', '1 b3 b5 b7', 'm7♭5'],
-  ['Diminished 7th', '1 b3 b5 bb7', '°7'],
+  ['Half-diminished (m7\u266d5)', '1 b3 b5 b7', 'm7\u266d5'],
+  ['Diminished 7th', '1 b3 b5 bb7', '\u00b07'],
   ['Minor-major 7th', '1 b3 5 7', 'm(maj7)'],
   ['Major 6th', '1 3 5 6', '6'],
   ['Minor 6th', '1 b3 5 6', 'm6'],
@@ -173,23 +173,23 @@ function setLabel(set) {
 
 // how many sharps and flats a spelling needs (a double sharp or flat counts twice), and whether it has any doubles
 const accCount = (notes) => notes.reduce((a, n) => a + (n.name.length - 1), 0);
-const hasDouble = (notes) => notes.some((n) => /♯♯|♭♭/.test(n.name));
+const hasDouble = (notes) => notes.some((n) => /\u266f\u266f|\u266d\u266d/.test(n.name));
 function spellAll(entry, keyPc, useFlats) {
   const keyName = (useFlats ? FLAT_NAMES : SHARP_NAMES)[keyPc];
   let rootName = keyName;
   if (entry.kind === 'diatonic') rootName = spell(keyName, entry.rootLabel).name;
   let notes = entry.f.split(' ').map((l) => spell(rootName, l));
-  // the blues scale's blue note between 4 and 5 is written ♯4 where ♭5 would need a double flat (E♭ blues: A, not B♭♭)
-  // (and where it would be C♭ or F♭: B♭ blues has E, not F♭)
-  notes = notes.map((n) => (n.label === 'b5' && /♭♭|^[CF]♭$/.test(n.name) && notes.some((m) => m.label === '5') ? Object.assign(spell(rootName, '#4'), { label: 'b5', semis: n.semis }) : n));
+  // the blues scale's blue note between 4 and 5 is written \u266f4 where \u266d5 would need a double flat (E\u266d blues: A, not B\u266d\u266d)
+  // (and where it would be C\u266d or F\u266d: B\u266d blues has E, not F\u266d)
+  notes = notes.map((n) => (n.label === 'b5' && /\u266d\u266d|^[CF]\u266d$/.test(n.name) && notes.some((m) => m.label === '5') ? Object.assign(spell(rootName, '#4'), { label: 'b5', semis: n.semis }) : n));
   return { keyName, rootName, notes };
 }
 function buildPattern(entry, keyPc, useFlats) {
   const a = spellAll(entry, keyPc, useFlats);
-  // keys that would need double sharps or flats (D♯ major, G♭ minor) are written the usual way instead (E♭ major, F♯ minor),
-  // when that is simpler; keys that are fine either way (F♯ / G♭ major, G♯ minor with its F𝄪 leading note) follow the choice
-  // so are keys that need a C♭, F♭, E♯ or B♯ when the other spelling needs none (A♭ minor → G♯ minor, D♭ blues → C♯ blues)
-  const odd = (ns) => ns.some((n) => /^([CF]♭|[EB]♯)$/.test(n.name));
+  // keys that would need double sharps or flats (D\u266f major, G\u266d minor) are written the usual way instead (E\u266d major, F\u266f minor),
+  // when that is simpler; keys that are fine either way (F\u266f / G\u266d major, G\u266f minor with its F\ud834\udd2a leading note) follow the choice
+  // so are keys that need a C\u266d, F\u266d, E\u266f or B\u266f when the other spelling needs none (A\u266d minor \u2192 G\u266f minor, D\u266d blues \u2192 C\u266f blues)
+  const odd = (ns) => ns.some((n) => /^([CF]\u266d|[EB]\u266f)$/.test(n.name));
   if (entry.kind !== 'drop' && entry.kind !== 'arp' && (hasDouble(a.notes) || odd(a.notes))) {
     const b = spellAll(entry, keyPc, !useFlats);
     if (accCount(b.notes) < accCount(a.notes) && (hasDouble(a.notes) || (!odd(b.notes) && !hasDouble(b.notes)))) return b;
@@ -289,12 +289,12 @@ function patternsFor(entry, notes) {
         occurrences.push({ dots, min, max });
       }
       occurrences.sort((a, b) => a.min - b.min);
-      out.push({ label: 'Pattern ' + (k + 1) + ' · starts on ' + core[k].name, occurrences });
+      out.push({ label: 'Pattern ' + (k + 1) + ' \u00b7 starts on ' + core[k].name, occurrences });
     }
   } else {
     const all = dotsFor(notes);
     for (const [a, b] of WINDOWS) {
-      out.push({ label: 'Frets ' + a + '–' + b, occurrences: [{ dots: all.filter((d) => d.f >= a && d.f <= b), min: a, max: b }] });
+      out.push({ label: 'Frets ' + a + '\u2013' + b, occurrences: [{ dots: all.filter((d) => d.f >= a && d.f <= b), min: a, max: b }] });
     }
   }
   return out;
@@ -302,10 +302,10 @@ function patternsFor(entry, notes) {
 
 /* ---------- Harmonization: chords built by stacking thirds on each degree of a 7-note scale ---------- */
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-const TRIAD_Q = { '4,7': '', '3,7': 'm', '3,6': '°', '4,8': '+' };
+const TRIAD_Q = { '4,7': '', '3,7': 'm', '3,6': '\u00b0', '4,8': '+' };
 const SEV_Q = {
-  '4,7,11': 'maj7', '4,7,10': '7', '3,7,10': 'm7', '3,6,10': 'm7♭5', '3,6,9': '°7',
-  '3,7,11': 'm(maj7)', '4,8,11': 'maj7♯5', '4,8,10': '7♯5', '4,6,10': '7♭5', '3,6,11': '°(maj7)',
+  '4,7,11': 'maj7', '4,7,10': '7', '3,7,10': 'm7', '3,6,10': 'm7\u266d5', '3,6,9': '\u00b07',
+  '3,7,11': 'm(maj7)', '4,8,11': 'maj7\u266f5', '4,8,10': '7\u266f5', '4,6,10': '7\u266d5', '3,6,11': '\u00b0(maj7)',
 };
 function chordLabel(i, semis) {
   if (i === 0) return '1';
@@ -322,12 +322,12 @@ function harmonize(notes, entry) {
       const q = (size === 3 ? TRIAD_Q : SEV_Q)[semis.slice(1).join(',')];
       const sym = q === undefined ? '' : q;
       const m = /^(bb|b|#)?(\d)/.exec(r.label);
-      const acc = m[1] === 'bb' ? '♭♭' : m[1] === 'b' ? '♭' : m[1] === '#' ? '♯' : '';
+      const acc = m[1] === 'bb' ? '\u266d\u266d' : m[1] === 'b' ? '\u266d' : m[1] === '#' ? '\u266f' : '';
       let num = ROMAN[+m[2] - 1];
       if (semis[1] === 3) num = num.toLowerCase();
       const tag = size === 3
-        ? (sym === '°' || sym === '+' ? sym : '')
-        : ({ maj7: 'maj7', '7': '7', m7: '7', 'm7♭5': 'ø7', '°7': '°7' }[sym] || sym);
+        ? (sym === '\u00b0' || sym === '+' ? sym : '')
+        : ({ maj7: 'maj7', '7': '7', m7: '7', 'm7\u266d5': '\u00f87', '\u00b07': '\u00b07' }[sym] || sym);
       return {
         roman: acc + num + tag,
         name: r.name + sym,
@@ -336,15 +336,15 @@ function harmonize(notes, entry) {
         tones: tones.map((t, k) => ({ name: t.name, pc: t.pc, label: chordLabel(k, semis[k]), semis: semis[k] })),
       };
     });
-  // 9th chords: the 7th chord plus the scale note a 9th above the root (Imaj9, ii9, V9; V7♭9 in harmonic minor).
-  // Where the key only gives a ♭9 on a minor or half-diminished chord (iii, vii), that is not a usual chord: the 7th stays.
+  // 9th chords: the 7th chord plus the scale note a 9th above the root (Imaj9, ii9, V9; V7\u266d9 in harmonic minor).
+  // Where the key only gives a \u266d9 on a minor or half-diminished chord (iii, vii), that is not a usual chord: the 7th stays.
   const sev = build(4);
   const ninths = sev.map((c, i) => {
     const r = notes[i], n9 = notes[(i + 1) % 7];
     const s9 = (n9.pc - r.pc + 12) % 12;
-    const to = s9 === 2 ? { maj7: 'maj9', '7': '9', m7: 'm9' }[c.sym] : s9 === 1 && c.sym === '7' ? '7♭9' : undefined;
+    const to = s9 === 2 ? { maj7: 'maj9', '7': '9', m7: 'm9' }[c.sym] : s9 === 1 && c.sym === '7' ? '7\u266d9' : undefined;
     if (!to) return c;
-    const tag = { maj9: 'maj9', '9': '9', m9: '9', '7♭9': '7♭9' }[to];
+    const tag = { maj9: 'maj9', '9': '9', m9: '9', '7\u266d9': '7\u266d9' }[to];
     return Object.assign({}, c, { sym: to, name: r.name + to, roman: c.roman.replace(/(maj7|7)$/, '') + tag, tones: c.tones.concat([{ name: n9.name, pc: n9.pc, label: s9 === 1 ? 'b9' : '9', semis: s9 + 12 }]) });
   });
   return { triads: build(3), sevenths: sev, ninths };
@@ -352,7 +352,7 @@ function harmonize(notes, entry) {
 
 /* ---------- Chords related to a key (beyond the seven diatonic ones) ----------
    Row: [roman as triad, roman as 7th chord, root as interval above the tonic, triad formula, 7th formula] */
-const SYM_OF = { '1 3 5': '', '1 b3 5': 'm', '1 b3 b5': '°', '1 3 5 b7': '7', '1 b3 5 b7': 'm7', '1 3 5 7': 'maj7', '1 b3 b5 bb7': '°7' };
+const SYM_OF = { '1 3 5': '', '1 b3 5': 'm', '1 b3 b5': '\u00b0', '1 3 5 b7': '7', '1 b3 5 b7': 'm7', '1 3 5 7': 'maj7', '1 b3 b5 bb7': '\u00b07' };
 const T_MAJ = '1 3 5', T_MIN = '1 b3 5', T_DIM = '1 b3 b5';
 const S_DOM = '1 3 5 b7', S_MIN7 = '1 b3 5 b7', S_MAJ7 = '1 3 5 7', S_DIM7 = '1 b3 b5 bb7';
 const SECONDARY_HINT = 'Each one points at a chord in the key. It adds tension that the next chord resolves.';
@@ -367,28 +367,28 @@ const REL = {
     ] },
     { title: 'Borrowed from the parallel minor', hint: 'Chords taken from the minor key on the same tonic. They add a darker colour.', rows: [
       ['iv', 'iv7', '4', T_MIN, S_MIN7],
-      ['♭III', '♭IIImaj7', 'b3', T_MAJ, S_MAJ7],
-      ['♭VI', '♭VImaj7', 'b6', T_MAJ, S_MAJ7],
-      ['♭VII', '♭VII7', 'b7', T_MAJ, S_DOM],
+      ['\u266dIII', '\u266dIIImaj7', 'b3', T_MAJ, S_MAJ7],
+      ['\u266dVI', '\u266dVImaj7', 'b6', T_MAJ, S_MAJ7],
+      ['\u266dVII', '\u266dVII7', 'b7', T_MAJ, S_DOM],
     ] },
-    { title: 'Substitutes and leading-tone chords', hint: '♭II is the Neapolitan chord. As a 7th chord it replaces V7 (tritone substitution). vii°7 leads up to I.', rows: [
-      ['♭II', '♭II7', 'b2', T_MAJ, S_DOM],
-      ['vii°', 'vii°7', '7', T_DIM, S_DIM7],
+    { title: 'Substitutes and leading-tone chords', hint: '\u266dII is the Neapolitan chord. As a 7th chord it replaces V7 (tritone substitution). vii\u00b07 leads up to I.', rows: [
+      ['\u266dII', '\u266dII7', 'b2', T_MAJ, S_DOM],
+      ['vii\u00b0', 'vii\u00b07', '7', T_DIM, S_DIM7],
     ] },
   ],
   minor: [
     { title: 'Dominant chords (harmonic minor)', hint: 'The raised 7th gives a major V and a leading-tone diminished chord. Both pull strongly to i.', rows: [
       ['V', 'V7', '5', T_MAJ, S_DOM],
-      ['vii°', 'vii°7', '7', T_DIM, S_DIM7],
+      ['vii\u00b0', 'vii\u00b07', '7', T_DIM, S_DIM7],
     ] },
     { title: 'Secondary dominants', hint: SECONDARY_HINT, rows: [
       ['V/III', 'V7/III', 'b7', T_MAJ, S_DOM],
       ['V/iv', 'V7/iv', '1', T_MAJ, S_DOM],
       ['V/VI', 'V7/VI', 'b3', T_MAJ, S_DOM],
     ] },
-    { title: 'Borrowed and colour chords', hint: 'IV comes from the Dorian mode. ♭II is the Neapolitan chord.', rows: [
+    { title: 'Borrowed and colour chords', hint: 'IV comes from the Dorian mode. \u266dII is the Neapolitan chord.', rows: [
       ['IV', 'IV7', '4', T_MAJ, S_DOM],
-      ['♭II', '♭IImaj7', 'b2', T_MAJ, S_MAJ7],
+      ['\u266dII', '\u266dIImaj7', 'b2', T_MAJ, S_MAJ7],
     ] },
   ],
 };
@@ -712,7 +712,7 @@ function cleanProg(raw) {
   if (Array.isArray(raw.slots)) {
     raw.slots.slice(0, PROG_MAX).forEach((s) => {
       if (!s || typeof s.name !== 'string' || !Array.isArray(s.tones) || !s.tones.length || s.tones.length > 8) return;
-      const ok = s.tones.every((t) => t && Number.isInteger(t.pc) && t.pc >= 0 && t.pc < 12 && typeof t.name === 'string' && /^(bb|b|#|♭♭|♭|♯)?\d+$/.test(t.label));
+      const ok = s.tones.every((t) => t && Number.isInteger(t.pc) && t.pc >= 0 && t.pc < 12 && typeof t.name === 'string' && /^(bb|b|#|\u266d\u266d|\u266d|\u266f)?\d+$/.test(t.label));
       if (!ok) return;
       const frets = Array.isArray(s.frets) && s.frets.length === 6 && s.frets.every((f) => Number.isInteger(f) && f >= -1 && f <= MAX_FRET) && s.frets.some((f) => f >= 0) ? s.frets.slice() : null;
       out.slots.push({
@@ -739,15 +739,15 @@ const ARP_ENTRIES = ENTRIES.filter((e) => e.kind === 'arp');
 const QUAL = {
   '': { short: 'Major', alias: ['', 'maj', 'major', 'M'] },
   m: { short: 'm', alias: ['m', 'min', 'minor', '-'] },
-  '°': { short: 'dim', alias: ['dim', '°', 'o', 'diminished'] },
+  '\u00b0': { short: 'dim', alias: ['dim', '\u00b0', 'o', 'diminished'] },
   '+': { short: 'aug', alias: ['aug', '+', 'augmented'] },
   sus2: { short: 'sus2', alias: ['sus2'] },
   sus4: { short: 'sus4', alias: ['sus4', 'sus'] },
-  maj7: { short: 'maj7', alias: ['maj7', 'M7', 'Δ', 'Δ7', 'ma7', 'major7'] },
+  maj7: { short: 'maj7', alias: ['maj7', 'M7', '\u0394', '\u03947', 'ma7', 'major7'] },
   '7': { short: '7', alias: ['7', 'dom7', 'dominant7'] },
   m7: { short: 'm7', alias: ['m7', 'min7', '-7', 'minor7'] },
-  'm7♭5': { short: 'm7♭5', alias: ['m7♭5', 'm7b5', 'ø', 'ø7', 'halfdim', 'half-dim', 'halfdiminished'] },
-  '°7': { short: 'dim7', alias: ['dim7', '°7', 'o7', 'diminished7'] },
+  'm7\u266d5': { short: 'm7\u266d5', alias: ['m7\u266d5', 'm7b5', '\u00f8', '\u00f87', 'halfdim', 'half-dim', 'halfdiminished'] },
+  '\u00b07': { short: 'dim7', alias: ['dim7', '\u00b07', 'o7', 'diminished7'] },
   'm(maj7)': { short: 'm(maj7)', alias: ['m(maj7)', 'mmaj7', 'mM7', 'm/maj7', 'minmaj7'] },
   '6': { short: '6', alias: ['6', 'maj6'] },
   m6: { short: 'm6', alias: ['m6', 'min6'] },
@@ -755,10 +755,10 @@ const QUAL = {
   maj9: { short: 'maj9', alias: ['maj9', 'M9'] },
   '9': { short: '9', alias: ['9'] },
   m9: { short: 'm9', alias: ['m9', 'min9'] },
-  '7♭9': { short: '7♭9', alias: ['7♭9', '7b9'] },
-  '7♯9': { short: '7♯9', alias: ['7♯9', '7#9'] },
+  '7\u266d9': { short: '7\u266d9', alias: ['7\u266d9', '7b9'] },
+  '7\u266f9': { short: '7\u266f9', alias: ['7\u266f9', '7#9'] },
 };
-// a chord with another note in the bass (C → C/E). The bass is spelled like the chord, unless told otherwise
+// a chord with another note in the bass (C \u2192 C/E). The bass is spelled like the chord, unless told otherwise
 function withBass(ch, bass, flats) {
   if (!Number.isInteger(bass) || bass === ch.tones[0].pc) return Object.assign({}, ch, { bass: undefined });
   const inChord = ch.tones.find((t) => t.pc === bass);
@@ -777,11 +777,11 @@ function chordSearch(text, flatsPref) {
   const raw = String(text || '').trim().replace(/\s+/g, '');
   if (!raw) return [];
   // a slash chord: the chord, then "/" and the bass note
-  const sl = /^(.+)\/([A-Ga-g])(#|♯|b|♭)?$/.exec(raw);
+  const sl = /^(.+)\/([A-Ga-g])(#|\u266f|b|\u266d)?$/.exec(raw);
   if (sl) {
     const L = sl[2].toUpperCase();
-    const bpc = ((([0, 2, 4, 5, 7, 9, 11][LETTERS.indexOf(L)] + (sl[3] === '#' || sl[3] === '♯' ? 1 : sl[3] ? -1 : 0)) % 12) + 12) % 12;
-    return chordSearch(sl[1], flatsPref).map((c) => withBass(c, bpc, sl[3] ? (sl[3] === '#' || sl[3] === '♯' ? false : true) : flatsPref));
+    const bpc = ((([0, 2, 4, 5, 7, 9, 11][LETTERS.indexOf(L)] + (sl[3] === '#' || sl[3] === '\u266f' ? 1 : sl[3] ? -1 : 0)) % 12) + 12) % 12;
+    return chordSearch(sl[1], flatsPref).map((c) => withBass(c, bpc, sl[3] ? (sl[3] === '#' || sl[3] === '\u266f' ? false : true) : flatsPref));
   }
   const s = raw;
   const out = [];
@@ -804,10 +804,10 @@ function chordSearch(text, flatsPref) {
     return exact.concat(loose, prefix);
   };
   // 1. a root letter, then the chord type
-  const m = /^([A-Ga-g])(#|♯|b|♭)?(.*)$/.exec(s);
+  const m = /^([A-Ga-g])(#|\u266f|b|\u266d)?(.*)$/.exec(s);
   if (m) {
     const L = m[1].toUpperCase();
-    const acc = m[2] === '#' || m[2] === '♯' ? 1 : m[2] ? -1 : 0;
+    const acc = m[2] === '#' || m[2] === '\u266f' ? 1 : m[2] ? -1 : 0;
     const pc = (([0, 2, 4, 5, 7, 9, 11][LETTERS.indexOf(L)] + acc) % 12 + 12) % 12;
     const forced = acc > 0 ? false : acc < 0 ? true : undefined;
     qualsFor(m[3]).forEach((qi) => push(qi, pc, forced));
@@ -1201,75 +1201,75 @@ function stringForPitch(slot, hz) {
 
 /* ---------- Common chord progressions, built in any key ----------
    Each step: [roman as triads, roman as 7th chords, root as an interval above the tonic, triad symbol, 7th symbol] */
-const CHORD_FORMULA = { '': '1 3 5', m: '1 b3 5', '°': '1 b3 b5', '+': '1 3 #5', '7': '1 3 5 b7', maj7: '1 3 5 7', m7: '1 b3 5 b7', 'm7♭5': '1 b3 b5 b7', '°7': '1 b3 b5 bb7', sus4: '1 4 5' };
+const CHORD_FORMULA = { '': '1 3 5', m: '1 b3 5', '\u00b0': '1 b3 b5', '+': '1 3 #5', '7': '1 3 5 b7', maj7: '1 3 5 7', m7: '1 b3 5 b7', 'm7\u266d5': '1 b3 b5 b7', '\u00b07': '1 b3 b5 bb7', sus4: '1 4 5' };
 const COMMON_PROGS = [
-  { id: '251', genres: ['Jazz', 'Bossa nova', 'K-pop'], mode: 'major', name: '2–5–1', alt: 'ii – V – I', tag: 'Jazz', hint: 'The most important move in jazz: the ii chord leads to V, and V pulls home to I. Learn it in every key.',
+  { id: '251', genres: ['Jazz', 'Bossa nova', 'K-pop'], mode: 'major', name: '2\u20135\u20131', alt: 'ii \u2013 V \u2013 I', tag: 'Jazz', hint: 'The most important move in jazz: the ii chord leads to V, and V pulls home to I. Learn it in every key.',
     steps: [['ii', 'ii7', '2', 'm', 'm7'], ['V', 'V7', '5', '', '7'], ['I', 'Imaj7', '1', '', 'maj7']] },
-  { id: 'axis', genres: ['Pop', 'K-pop', 'C-pop', 'Rock'], mode: 'major', name: 'Pop anthem', alt: 'I – V – vi – IV', tag: 'Pop', hint: 'Heard in hundreds of hit songs. Bright, then a little sad on vi, then hopeful on IV.',
+  { id: 'axis', genres: ['Pop', 'K-pop', 'C-pop', 'Rock'], mode: 'major', name: 'Pop anthem', alt: 'I \u2013 V \u2013 vi \u2013 IV', tag: 'Pop', hint: 'Heard in hundreds of hit songs. Bright, then a little sad on vi, then hopeful on IV.',
     steps: [['I', 'Imaj7', '1', '', 'maj7'], ['V', 'V7', '5', '', '7'], ['vi', 'vi7', '6', 'm', 'm7'], ['IV', 'IVmaj7', '4', '', 'maj7']] },
-  { id: '50s', genres: ['Pop', 'C-pop', 'Oldies'], mode: 'major', name: "'50s doo-wop", alt: 'I – vi – IV – V', tag: 'Pop', hint: 'The classic ballad loop of the 1950s and 60s.',
+  { id: '50s', genres: ['Pop', 'C-pop', 'Oldies'], mode: 'major', name: "'50s doo-wop", alt: 'I \u2013 vi \u2013 IV \u2013 V', tag: 'Pop', hint: 'The classic ballad loop of the 1950s and 60s.',
     steps: [['I', 'Imaj7', '1', '', 'maj7'], ['vi', 'vi7', '6', 'm', 'm7'], ['IV', 'IVmaj7', '4', '', 'maj7'], ['V', 'V7', '5', '', '7']] },
-  { id: 'sad', genres: ['Pop', 'K-pop', 'J-pop'], mode: 'major', name: 'Emotional pop', alt: 'vi – IV – I – V', tag: 'Pop', hint: 'The pop anthem started on vi, so it sounds more minor and moody.',
+  { id: 'sad', genres: ['Pop', 'K-pop', 'J-pop'], mode: 'major', name: 'Emotional pop', alt: 'vi \u2013 IV \u2013 I \u2013 V', tag: 'Pop', hint: 'The pop anthem started on vi, so it sounds more minor and moody.',
     steps: [['vi', 'vi7', '6', 'm', 'm7'], ['IV', 'IVmaj7', '4', '', 'maj7'], ['I', 'Imaj7', '1', '', 'maj7'], ['V', 'V7', '5', '', '7']] },
-  { id: '145', genres: ['Rock', 'Folk', 'Country'], mode: 'major', name: 'Three-chord rock', alt: 'I – IV – V – I', tag: 'Rock / folk', hint: 'The three main chords of a key. Countless folk, country and rock songs use only these.',
+  { id: '145', genres: ['Rock', 'Folk', 'Country'], mode: 'major', name: 'Three-chord rock', alt: 'I \u2013 IV \u2013 V \u2013 I', tag: 'Rock / folk', hint: 'The three main chords of a key. Countless folk, country and rock songs use only these.',
     steps: [['I', 'I7', '1', '', '7'], ['IV', 'IV7', '4', '', '7'], ['V', 'V7', '5', '', '7'], ['I', 'I7', '1', '', '7']] },
-  { id: 'blues', genres: ['Blues', 'Rock'], mode: 'major', name: '12-bar blues', alt: 'I I I I · IV IV I I · V IV I V', tag: 'Blues', hint: 'Twelve bars, one chord per bar. The foundation of blues and rock and roll. Sounds best with 7th chords.',
+  { id: 'blues', genres: ['Blues', 'Rock'], mode: 'major', name: '12-bar blues', alt: 'I I I I \u00b7 IV IV I I \u00b7 V IV I V', tag: 'Blues', hint: 'Twelve bars, one chord per bar. The foundation of blues and rock and roll. Sounds best with 7th chords.',
     steps: [['I', 'I7', '1', '', '7'], ['I', 'I7', '1', '', '7'], ['I', 'I7', '1', '', '7'], ['I', 'I7', '1', '', '7'], ['IV', 'IV7', '4', '', '7'], ['IV', 'IV7', '4', '', '7'],
       ['I', 'I7', '1', '', '7'], ['I', 'I7', '1', '', '7'], ['V', 'V7', '5', '', '7'], ['IV', 'IV7', '4', '', '7'], ['I', 'I7', '1', '', '7'], ['V', 'V7', '5', '', '7']] },
-  { id: 'turn', genres: ['Jazz', 'City pop'], mode: 'major', name: 'Jazz turnaround', alt: 'I – vi – ii – V', tag: 'Jazz', hint: 'Loops back to the start of a tune. Ends on V so it wants to begin again.',
+  { id: 'turn', genres: ['Jazz', 'City pop'], mode: 'major', name: 'Jazz turnaround', alt: 'I \u2013 vi \u2013 ii \u2013 V', tag: 'Jazz', hint: 'Loops back to the start of a tune. Ends on V so it wants to begin again.',
     steps: [['I', 'Imaj7', '1', '', 'maj7'], ['vi', 'vi7', '6', 'm', 'm7'], ['ii', 'ii7', '2', 'm', 'm7'], ['V', 'V7', '5', '', '7']] },
-  { id: 'circle', genres: ['Jazz', 'Classical', 'J-pop'], mode: 'major', name: 'Circle progression', alt: 'iii – vi – ii – V – I', tag: 'Jazz / classical', hint: 'Each chord falls a fifth to the next, all the way home. Follow it on the circle of fifths.',
+  { id: 'circle', genres: ['Jazz', 'Classical', 'J-pop'], mode: 'major', name: 'Circle progression', alt: 'iii \u2013 vi \u2013 ii \u2013 V \u2013 I', tag: 'Jazz / classical', hint: 'Each chord falls a fifth to the next, all the way home. Follow it on the circle of fifths.',
     steps: [['iii', 'iii7', '3', 'm', 'm7'], ['vi', 'vi7', '6', 'm', 'm7'], ['ii', 'ii7', '2', 'm', 'm7'], ['V', 'V7', '5', '', '7'], ['I', 'Imaj7', '1', '', 'maj7']] },
-  { id: 'canon', genres: ['Classical', 'C-pop', 'J-pop', 'Pop'], mode: 'major', name: 'Pachelbel’s Canon', alt: 'I – V – vi – iii – IV – I – IV – V', tag: 'Classical / pop', hint: 'The famous wedding piece. Its bass line steps down and many pop songs borrow it.',
+  { id: 'canon', genres: ['Classical', 'C-pop', 'J-pop', 'Pop'], mode: 'major', name: 'Pachelbel\u2019s Canon', alt: 'I \u2013 V \u2013 vi \u2013 iii \u2013 IV \u2013 I \u2013 IV \u2013 V', tag: 'Classical / pop', hint: 'The famous wedding piece. Its bass line steps down and many pop songs borrow it.',
     steps: [['I', 'Imaj7', '1', '', 'maj7'], ['V', 'V7', '5', '', '7'], ['vi', 'vi7', '6', 'm', 'm7'], ['iii', 'iii7', '3', 'm', 'm7'], ['IV', 'IVmaj7', '4', '', 'maj7'], ['I', 'Imaj7', '1', '', 'maj7'], ['IV', 'IVmaj7', '4', '', 'maj7'], ['V', 'V7', '5', '', '7']] },
-  { id: 'm251', genres: ['Jazz', 'Bossa nova'], mode: 'minor', name: 'Minor 2–5–1', alt: 'iiø – V – i', tag: 'Jazz', hint: 'The 2–5–1 in a minor key: a half-diminished ii, a dominant V, home to minor i.',
-    steps: [['ii°', 'iiø7', '2', '°', 'm7♭5'], ['V', 'V7', '5', '', '7'], ['i', 'i7', '1', 'm', 'm7']] },
-  { id: 'andalusian', genres: ['Flamenco', 'Rock', 'Film'], mode: 'minor', name: 'Andalusian cadence', alt: 'i – ♭VII – ♭VI – V', tag: 'Flamenco / rock', hint: 'Steps down to a dramatic major V. Spanish and flamenco flavour.',
-    steps: [['i', 'i7', '1', 'm', 'm7'], ['♭VII', '♭VII7', 'b7', '', '7'], ['♭VI', '♭VImaj7', 'b6', '', 'maj7'], ['V', 'V7', '5', '', '7']] },
-  { id: 'epic', genres: ['Rock', 'Film', 'K-pop'], mode: 'minor', name: 'Epic minor', alt: 'i – ♭VI – ♭III – ♭VII', tag: 'Rock / film', hint: 'A powerful minor loop used in rock ballads and film music.',
-    steps: [['i', 'i7', '1', 'm', 'm7'], ['♭VI', '♭VImaj7', 'b6', '', 'maj7'], ['♭III', '♭IIImaj7', 'b3', '', 'maj7'], ['♭VII', '♭VII7', 'b7', '', '7']] },
-  { id: 'minor145', genres: ['Blues', 'Classical'], mode: 'minor', name: 'Minor blues shape', alt: 'i – iv – V – i', tag: 'Blues / classical', hint: 'The three main chords of a minor key, with a major V for a strong pull home.',
+  { id: 'm251', genres: ['Jazz', 'Bossa nova'], mode: 'minor', name: 'Minor 2\u20135\u20131', alt: 'ii\u00f8 \u2013 V \u2013 i', tag: 'Jazz', hint: 'The 2\u20135\u20131 in a minor key: a half-diminished ii, a dominant V, home to minor i.',
+    steps: [['ii\u00b0', 'ii\u00f87', '2', '\u00b0', 'm7\u266d5'], ['V', 'V7', '5', '', '7'], ['i', 'i7', '1', 'm', 'm7']] },
+  { id: 'andalusian', genres: ['Flamenco', 'Rock', 'Film'], mode: 'minor', name: 'Andalusian cadence', alt: 'i \u2013 \u266dVII \u2013 \u266dVI \u2013 V', tag: 'Flamenco / rock', hint: 'Steps down to a dramatic major V. Spanish and flamenco flavour.',
+    steps: [['i', 'i7', '1', 'm', 'm7'], ['\u266dVII', '\u266dVII7', 'b7', '', '7'], ['\u266dVI', '\u266dVImaj7', 'b6', '', 'maj7'], ['V', 'V7', '5', '', '7']] },
+  { id: 'epic', genres: ['Rock', 'Film', 'K-pop'], mode: 'minor', name: 'Epic minor', alt: 'i \u2013 \u266dVI \u2013 \u266dIII \u2013 \u266dVII', tag: 'Rock / film', hint: 'A powerful minor loop used in rock ballads and film music.',
+    steps: [['i', 'i7', '1', 'm', 'm7'], ['\u266dVI', '\u266dVImaj7', 'b6', '', 'maj7'], ['\u266dIII', '\u266dIIImaj7', 'b3', '', 'maj7'], ['\u266dVII', '\u266dVII7', 'b7', '', '7']] },
+  { id: 'minor145', genres: ['Blues', 'Classical'], mode: 'minor', name: 'Minor blues shape', alt: 'i \u2013 iv \u2013 V \u2013 i', tag: 'Blues / classical', hint: 'The three main chords of a minor key, with a major V for a strong pull home.',
     steps: [['i', 'i7', '1', 'm', 'm7'], ['iv', 'iv7', '4', 'm', 'm7'], ['V', 'V7', '5', '', '7'], ['i', 'i7', '1', 'm', 'm7']] },
-  { id: 'minorpop', genres: ['Pop', 'Rock'], mode: 'minor', name: 'Minor pop loop', alt: 'i – ♭VII – ♭VI – ♭VII', tag: 'Pop / rock', hint: 'Rocks between i, ♭VII and ♭VI, three chords of the natural minor, without the major V.',
-    steps: [['i', 'i7', '1', 'm', 'm7'], ['♭VII', '♭VII7', 'b7', '', '7'], ['♭VI', '♭VImaj7', 'b6', '', 'maj7'], ['♭VII', '♭VII7', 'b7', '', '7']] },
+  { id: 'minorpop', genres: ['Pop', 'Rock'], mode: 'minor', name: 'Minor pop loop', alt: 'i \u2013 \u266dVII \u2013 \u266dVI \u2013 \u266dVII', tag: 'Pop / rock', hint: 'Rocks between i, \u266dVII and \u266dVI, three chords of the natural minor, without the major V.',
+    steps: [['i', 'i7', '1', 'm', 'm7'], ['\u266dVII', '\u266dVII7', 'b7', '', '7'], ['\u266dVI', '\u266dVImaj7', 'b6', '', 'maj7'], ['\u266dVII', '\u266dVII7', 'b7', '', '7']] },
   // J-pop, anime, city pop
-  { id: 'royal', genres: ['J-pop', 'Anime', 'C-pop'], mode: 'major', name: 'Royal road (王道進行)', alt: 'IV – V – iii – vi', tag: 'J-pop / anime', hint: 'The signature J-pop chorus: it lifts from IV to V, then lands on the minor chords instead of going home, so it feels bittersweet and keeps moving. Very common in anime themes.',
+  { id: 'royal', genres: ['J-pop', 'Anime', 'C-pop'], mode: 'major', name: 'Royal road (\u738b\u9053\u9032\u884c)', alt: 'IV \u2013 V \u2013 iii \u2013 vi', tag: 'J-pop / anime', hint: 'The signature J-pop chorus: it lifts from IV to V, then lands on the minor chords instead of going home, so it feels bittersweet and keeps moving. Very common in anime themes.',
     steps: [['IV', 'IVmaj7', '4', '', 'maj7'], ['V', 'V7', '5', '', '7'], ['iii', 'iii7', '3', 'm', 'm7'], ['vi', 'vi7', '6', 'm', 'm7']] },
-  { id: 'royalhome', genres: ['J-pop', 'Anime', 'C-pop', 'Ballad'], mode: 'major', name: 'Royal road, going home (4536251)', alt: 'IV – V – iii – vi – ii – V – I', tag: 'J-pop / C-pop', hint: 'The royal road continued down the circle of fifths (vi – ii – V – I) until it resolves. A big, satisfying chorus ending. Chinese-language pop calls it 4536251, after its scale numbers.',
+  { id: 'royalhome', genres: ['J-pop', 'Anime', 'C-pop', 'Ballad'], mode: 'major', name: 'Royal road, going home (4536251)', alt: 'IV \u2013 V \u2013 iii \u2013 vi \u2013 ii \u2013 V \u2013 I', tag: 'J-pop / C-pop', hint: 'The royal road continued down the circle of fifths (vi \u2013 ii \u2013 V \u2013 I) until it resolves. A big, satisfying chorus ending. Chinese-language pop calls it 4536251, after its scale numbers.',
     steps: [['IV', 'IVmaj7', '4', '', 'maj7'], ['V', 'V7', '5', '', '7'], ['iii', 'iii7', '3', 'm', 'm7'], ['vi', 'vi7', '6', 'm', 'm7'], ['ii', 'ii7', '2', 'm', 'm7'], ['V', 'V7', '5', '', '7'], ['I', 'Imaj7', '1', '', 'maj7']] },
-  { id: 'royalsec', genres: ['J-pop', 'K-pop', 'Anime'], mode: 'major', name: 'Royal road with a push', alt: 'IV – V – III – vi', tag: 'J-pop / K-pop', hint: 'The royal road with iii turned major (III, the V of vi). That secondary dominant pulls hard into vi: a dramatic pre-chorus or chorus lift.',
+  { id: 'royalsec', genres: ['J-pop', 'K-pop', 'Anime'], mode: 'major', name: 'Royal road with a push', alt: 'IV \u2013 V \u2013 III \u2013 vi', tag: 'J-pop / K-pop', hint: 'The royal road with iii turned major (III, the V of vi). That secondary dominant pulls hard into vi: a dramatic pre-chorus or chorus lift.',
     steps: [['IV', 'IVmaj7', '4', '', 'maj7'], ['V', 'V7', '5', '', '7'], ['III', 'III7', '3', '', '7'], ['vi', 'vi7', '6', 'm', 'm7']] },
-  { id: 'komuro', genres: ['J-pop', 'C-pop', 'Anime'], mode: 'major', name: 'Komuro progression (小室進行)', alt: 'vi – IV – V – I', tag: 'J-pop / C-pop', hint: 'Named after producer Tetsuya Komuro. Starts on the minor vi and climbs back home to I, so every repeat feels like a payoff. Written 6–4–5–1 in scale numbers; in Chinese-language pop it is called 小室进行, the Komuro progression.',
+  { id: 'komuro', genres: ['J-pop', 'C-pop', 'Anime'], mode: 'major', name: 'Komuro progression (\u5c0f\u5ba4\u9032\u884c)', alt: 'vi \u2013 IV \u2013 V \u2013 I', tag: 'J-pop / C-pop', hint: 'Named after producer Tetsuya Komuro. Starts on the minor vi and climbs back home to I, so every repeat feels like a payoff. Written 6\u20134\u20135\u20131 in scale numbers; in Chinese-language pop it is called \u5c0f\u5ba4\u8fdb\u884c, the Komuro progression.',
     steps: [['vi', 'vi7', '6', 'm', 'm7'], ['IV', 'IVmaj7', '4', '', 'maj7'], ['V', 'V7', '5', '', '7'], ['I', 'Imaj7', '1', '', 'maj7']] },
-  { id: '6453', genres: ['J-pop', 'Anime'], mode: 'major', name: '6–4–5–3', alt: 'vi – IV – V – iii', tag: 'J-pop', hint: 'The Komuro progression ending on iii instead of home. It stays unresolved, so it suits verses and bittersweet moments; many songs use 6–4–5–3 in the verse and 6–4–5–1 in the chorus.',
+  { id: '6453', genres: ['J-pop', 'Anime'], mode: 'major', name: '6\u20134\u20135\u20133', alt: 'vi \u2013 IV \u2013 V \u2013 iii', tag: 'J-pop', hint: 'The Komuro progression ending on iii instead of home. It stays unresolved, so it suits verses and bittersweet moments; many songs use 6\u20134\u20135\u20133 in the verse and 6\u20134\u20135\u20131 in the chorus.',
     steps: [['vi', 'vi7', '6', 'm', 'm7'], ['IV', 'IVmaj7', '4', '', 'maj7'], ['V', 'V7', '5', '', '7'], ['iii', 'iii7', '3', 'm', 'm7']] },
-  { id: 'marusa', genres: ['J-pop', 'City pop', 'R&B / soul'], mode: 'major', name: 'Just the Two of Us (丸サ進行)', alt: 'IVmaj7 – III7 – vi7 – v7 I7', tag: 'City pop / J-pop', hint: 'The jazzy loop from the 1981 soul hit, now everywhere in J-pop. The major III7 pulls into vi, then a minor v and I7 lead back to IV. Floating, stylish and a little melancholy. Best with 7th chords.',
+  { id: 'marusa', genres: ['J-pop', 'City pop', 'R&B / soul'], mode: 'major', name: 'Just the Two of Us (\u4e38\u30b5\u9032\u884c)', alt: 'IVmaj7 \u2013 III7 \u2013 vi7 \u2013 v7 I7', tag: 'City pop / J-pop', hint: 'The jazzy loop from the 1981 soul hit, now everywhere in J-pop. The major III7 pulls into vi, then a minor v and I7 lead back to IV. Floating, stylish and a little melancholy. Best with 7th chords.',
     steps: [['IV', 'IVmaj7', '4', '', 'maj7'], ['III', 'III7', '3', '', '7'], ['vi', 'vi7', '6', 'm', 'm7'], ['v', 'v7', '5', 'm', 'm7'], ['I', 'I7', '1', '', '7']] },
   // C-pop (Mandopop / Cantopop)
-  { id: '4536251', genres: ['Pop'], mode: 'major', name: 'Falling fifths from III7', alt: 'IV – III7 – vi – ii – V – I', tag: 'Pop', hint: 'Like 4536251 with the V left out and iii turned into III7, the V of vi: from III7 it falls down the circle of fifths (vi – ii – V – I) all the way home. Rich, and always pulling forward.',
+  { id: '4536251', genres: ['Pop'], mode: 'major', name: 'Falling fifths from III7', alt: 'IV \u2013 III7 \u2013 vi \u2013 ii \u2013 V \u2013 I', tag: 'Pop', hint: 'Like 4536251 with the V left out and iii turned into III7, the V of vi: from III7 it falls down the circle of fifths (vi \u2013 ii \u2013 V \u2013 I) all the way home. Rich, and always pulling forward.',
     steps: [['IV', 'IVmaj7', '4', '', 'maj7'], ['III', 'III7', '3', '', '7'], ['vi', 'vi7', '6', 'm', 'm7'], ['ii', 'ii7', '2', 'm', 'm7'], ['V', 'V7', '5', '', '7'], ['I', 'Imaj7', '1', '', 'maj7']] },
-  { id: '4321', genres: ['C-pop', 'R&B / soul', 'Neo-soul'], mode: 'major', name: 'Stepping down 4–3–2–1', alt: 'IV – iii – ii – I', tag: 'C-pop / R&B', hint: 'Each chord is one step lower than the last, a smooth slide home. With 7th chords (IVmaj7 – iii7 – ii7 – Imaj7) it is a classic R&B and neo-soul sound.',
+  { id: '4321', genres: ['C-pop', 'R&B / soul', 'Neo-soul'], mode: 'major', name: 'Stepping down 4\u20133\u20132\u20131', alt: 'IV \u2013 iii \u2013 ii \u2013 I', tag: 'C-pop / R&B', hint: 'Each chord is one step lower than the last, a smooth slide home. With 7th chords (IVmaj7 \u2013 iii7 \u2013 ii7 \u2013 Imaj7) it is a classic R&B and neo-soul sound.',
     steps: [['IV', 'IVmaj7', '4', '', 'maj7'], ['iii', 'iii7', '3', 'm', 'm7'], ['ii', 'ii7', '2', 'm', 'm7'], ['I', 'Imaj7', '1', '', 'maj7']] },
-  { id: '1564', genres: ['C-pop', 'Pop'], mode: 'major', name: 'Canon, first half', alt: 'I – V – vi – iii – IV', tag: 'C-pop / pop', hint: 'The opening of the Canon progression, used on its own in many Mandopop and Cantopop ballads before it turns to IV – I – IV – V or IV – V – I.',
+  { id: '1564', genres: ['C-pop', 'Pop'], mode: 'major', name: 'Canon, first half', alt: 'I \u2013 V \u2013 vi \u2013 iii \u2013 IV', tag: 'C-pop / pop', hint: 'The opening of the Canon progression, used on its own in many Mandopop and Cantopop ballads before it turns to IV \u2013 I \u2013 IV \u2013 V or IV \u2013 V \u2013 I.',
     steps: [['I', 'Imaj7', '1', '', 'maj7'], ['V', 'V7', '5', '', '7'], ['vi', 'vi7', '6', 'm', 'm7'], ['iii', 'iii7', '3', 'm', 'm7'], ['IV', 'IVmaj7', '4', '', 'maj7']] },
   // K-pop, R&B, gospel, rock
-  { id: 'kpoplift', genres: ['Pop'], mode: 'major', name: 'Step-up climb', alt: 'ii – iii – IV – V', tag: 'Pop', hint: 'Climbs one scale step per chord up to V, building tension, for example just before a chorus.',
+  { id: 'kpoplift', genres: ['Pop'], mode: 'major', name: 'Step-up climb', alt: 'ii \u2013 iii \u2013 IV \u2013 V', tag: 'Pop', hint: 'Climbs one scale step per chord up to V, building tension, for example just before a chorus.',
     steps: [['ii', 'ii7', '2', 'm', 'm7'], ['iii', 'iii7', '3', 'm', 'm7'], ['IV', 'IVmaj7', '4', '', 'maj7'], ['V', 'V7', '5', '', '7']] },
-  { id: 'gospel', genres: ['Gospel', 'R&B / soul', 'Pop'], mode: 'major', name: 'Minor plagal (gospel)', alt: 'I – IV – iv – I', tag: 'Gospel / soul', hint: 'IV turns minor (iv, borrowed from the minor key) before going home. A warm, tearful "amen" sound used in gospel, soul and big ballads.',
+  { id: 'gospel', genres: ['Gospel', 'R&B / soul', 'Pop'], mode: 'major', name: 'Minor plagal (gospel)', alt: 'I \u2013 IV \u2013 iv \u2013 I', tag: 'Gospel / soul', hint: 'IV turns minor (iv, borrowed from the minor key) before going home. A warm, tearful "amen" sound used in gospel, soul and big ballads.',
     steps: [['I', 'Imaj7', '1', '', 'maj7'], ['IV', 'IVmaj7', '4', '', 'maj7'], ['iv', 'iv7', '4', 'm', 'm7'], ['I', 'Imaj7', '1', '', 'maj7']] },
-  { id: 'mixo', genres: ['Rock', 'Folk'], mode: 'major', name: 'Mixolydian rock', alt: 'I – ♭VII – IV – I', tag: 'Rock', hint: 'The borrowed ♭VII chord gives a laid-back classic-rock and anthem sound, instead of the usual V.',
-    steps: [['I', 'I7', '1', '', '7'], ['♭VII', '♭VIImaj7', 'b7', '', 'maj7'], ['IV', 'IVmaj7', '4', '', 'maj7'], ['I', 'I7', '1', '', '7']] },
-  { id: 'neosoul', genres: ['Neo-soul', 'R&B / soul', 'Jazz'], mode: 'major', name: 'Neo-soul loop', alt: 'ii7 – iii7 – IVmaj7 – iii7', tag: 'Neo-soul', hint: 'Rocks gently around ii, iii and IV without ever landing on I, so it floats. Play it with 7th chords for the smooth neo-soul colour.',
+  { id: 'mixo', genres: ['Rock', 'Folk'], mode: 'major', name: 'Mixolydian rock', alt: 'I \u2013 \u266dVII \u2013 IV \u2013 I', tag: 'Rock', hint: 'The borrowed \u266dVII chord gives a laid-back classic-rock and anthem sound, instead of the usual V.',
+    steps: [['I', 'I7', '1', '', '7'], ['\u266dVII', '\u266dVIImaj7', 'b7', '', 'maj7'], ['IV', 'IVmaj7', '4', '', 'maj7'], ['I', 'I7', '1', '', '7']] },
+  { id: 'neosoul', genres: ['Neo-soul', 'R&B / soul', 'Jazz'], mode: 'major', name: 'Neo-soul loop', alt: 'ii7 \u2013 iii7 \u2013 IVmaj7 \u2013 iii7', tag: 'Neo-soul', hint: 'Rocks gently around ii, iii and IV without ever landing on I, so it floats. Play it with 7th chords for the smooth neo-soul colour.',
     steps: [['ii', 'ii7', '2', 'm', 'm7'], ['iii', 'iii7', '3', 'm', 'm7'], ['IV', 'IVmaj7', '4', '', 'maj7'], ['iii', 'iii7', '3', 'm', 'm7']] },
   // minor keys
-  { id: 'mroyal', genres: ['J-pop', 'Anime'], mode: 'minor', name: 'Royal road in minor', alt: '♭VI – ♭VII – v – i', tag: 'J-pop / anime', hint: 'The royal road shape in a minor key: up from ♭VI to ♭VII, then down to the minor home. Dramatic and emotional, common in anime openings.',
-    steps: [['♭VI', '♭VImaj7', 'b6', '', 'maj7'], ['♭VII', '♭VII7', 'b7', '', '7'], ['v', 'v7', '5', 'm', 'm7'], ['i', 'i7', '1', 'm', 'm7']] },
-  { id: 'mroyalV', genres: ['J-pop', 'Anime', 'C-pop'], mode: 'minor', name: 'Minor climb to V', alt: '♭VI – ♭VII – V – i', tag: 'J-pop / C-pop', hint: 'Like the minor royal road, but with a major V for a much stronger pull home. A favourite for powerful minor-key choruses.',
-    steps: [['♭VI', '♭VImaj7', 'b6', '', 'maj7'], ['♭VII', '♭VII7', 'b7', '', '7'], ['V', 'V7', '5', '', '7'], ['i', 'i7', '1', 'm', 'm7']] },
-  { id: 'mcircle', genres: ['K-pop', 'Pop', 'Jazz'], mode: 'minor', name: 'Minor circle', alt: 'i – iv – ♭VII – ♭III', tag: 'K-pop / pop', hint: 'Falls by fifths through the minor key (i, iv, ♭VII, ♭III), ending on the bright relative major. Moody but hopeful.',
-    steps: [['i', 'i7', '1', 'm', 'm7'], ['iv', 'iv7', '4', 'm', 'm7'], ['♭VII', '♭VII7', 'b7', '', '7'], ['♭III', '♭IIImaj7', 'b3', '', 'maj7']] },
-  { id: 'aeolian', genres: ['K-pop', 'Rock', 'Film'], mode: 'minor', name: 'Aeolian cadence', alt: 'i – ♭VI – ♭VII – i', tag: 'Rock / K-pop', hint: 'Climbs ♭VI – ♭VII back to the minor home: a powerful, heroic minor ending used in rock, film and dark pop.',
-    steps: [['i', 'i7', '1', 'm', 'm7'], ['♭VI', '♭VImaj7', 'b6', '', 'maj7'], ['♭VII', '♭VII7', 'b7', '', '7'], ['i', 'i7', '1', 'm', 'm7']] },
+  { id: 'mroyal', genres: ['J-pop', 'Anime'], mode: 'minor', name: 'Royal road in minor', alt: '\u266dVI \u2013 \u266dVII \u2013 v \u2013 i', tag: 'J-pop / anime', hint: 'The royal road shape in a minor key: up from \u266dVI to \u266dVII, then down to the minor home. Dramatic and emotional, common in anime openings.',
+    steps: [['\u266dVI', '\u266dVImaj7', 'b6', '', 'maj7'], ['\u266dVII', '\u266dVII7', 'b7', '', '7'], ['v', 'v7', '5', 'm', 'm7'], ['i', 'i7', '1', 'm', 'm7']] },
+  { id: 'mroyalV', genres: ['J-pop', 'Anime', 'C-pop'], mode: 'minor', name: 'Minor climb to V', alt: '\u266dVI \u2013 \u266dVII \u2013 V \u2013 i', tag: 'J-pop / C-pop', hint: 'Like the minor royal road, but with a major V for a much stronger pull home. A favourite for powerful minor-key choruses.',
+    steps: [['\u266dVI', '\u266dVImaj7', 'b6', '', 'maj7'], ['\u266dVII', '\u266dVII7', 'b7', '', '7'], ['V', 'V7', '5', '', '7'], ['i', 'i7', '1', 'm', 'm7']] },
+  { id: 'mcircle', genres: ['K-pop', 'Pop', 'Jazz'], mode: 'minor', name: 'Minor circle', alt: 'i \u2013 iv \u2013 \u266dVII \u2013 \u266dIII', tag: 'K-pop / pop', hint: 'Falls by fifths through the minor key (i, iv, \u266dVII, \u266dIII), ending on the bright relative major. Moody but hopeful.',
+    steps: [['i', 'i7', '1', 'm', 'm7'], ['iv', 'iv7', '4', 'm', 'm7'], ['\u266dVII', '\u266dVII7', 'b7', '', '7'], ['\u266dIII', '\u266dIIImaj7', 'b3', '', 'maj7']] },
+  { id: 'aeolian', genres: ['K-pop', 'Rock', 'Film'], mode: 'minor', name: 'Aeolian cadence', alt: 'i \u2013 \u266dVI \u2013 \u266dVII \u2013 i', tag: 'Rock / K-pop', hint: 'Climbs \u266dVI \u2013 \u266dVII back to the minor home: a powerful, heroic minor ending used in rock, film and dark pop.',
+    steps: [['i', 'i7', '1', 'm', 'm7'], ['\u266dVI', '\u266dVImaj7', 'b6', '', 'maj7'], ['\u266dVII', '\u266dVII7', 'b7', '', '7'], ['i', 'i7', '1', 'm', 'm7']] },
 ];
 function progChords(def, tonicName, seventh) {
   return def.steps.map((s) => {
@@ -1279,7 +1279,7 @@ function progChords(def, tonicName, seventh) {
   });
 }
 
-/* ---------- Modelled guitar strings (Karplus–Strong with a tuned loop) ----------
+/* ---------- Modelled guitar strings (Karplus\u2013Strong with a tuned loop) ----------
    A burst of noise shaped like a pick or a finger goes round a delay line as long as one cycle of the note;
    a gentle low-pass on each trip makes the high harmonics die first, the way a real string does. */
 const GUITARS = {
@@ -1335,40 +1335,40 @@ function ksRender(sr, freq, g, seed) {
 /* ---------- What usually comes next: common chord moves, by job in the key ----------
    strong = the move the ear expects; common = used all the time; colour = a surprise or a borrowed flavour */
 function romanBase(r) {
-  return String(r).replace('maj7', '').replace('ø7', '°').replace('°7', '°').replace(/7/g, '');
+  return String(r).replace('maj7', '').replace('\u00f87', '\u00b0').replace('\u00b07', '\u00b0').replace(/7/g, '');
 }
 const NEXT = {
   major: {
-    'I': [['IV', 'strong', 'Steps away from home. Bright and open.'], ['V', 'strong', 'Builds tension that wants to come back.'], ['vi', 'common', 'The sad cousin of I.'], ['ii', 'common', 'Starts a 2–5–1.'], ['iii', 'colour', 'A soft, dreamy step.'], ['V/vi', 'colour', 'Pulls hard toward vi.'], ['♭VII', 'colour', 'Borrowed rock flavour.']],
-    'ii': [['V', 'strong', 'The 2–5: the most common move in jazz.'], ['vii°', 'common', 'Another way to lead home.'], ['IV', 'colour', 'Steps down gently.'], ['V/V', 'colour', 'Extra push toward V.']],
-    'iii': [['vi', 'strong', 'Falls a fifth, round the circle.'], ['IV', 'common', 'Steps up to IV.'], ['ii', 'colour', 'Slides toward a 2–5.']],
+    'I': [['IV', 'strong', 'Steps away from home. Bright and open.'], ['V', 'strong', 'Builds tension that wants to come back.'], ['vi', 'common', 'The sad cousin of I.'], ['ii', 'common', 'Starts a 2\u20135\u20131.'], ['iii', 'colour', 'A soft, dreamy step.'], ['V/vi', 'colour', 'Pulls hard toward vi.'], ['\u266dVII', 'colour', 'Borrowed rock flavour.']],
+    'ii': [['V', 'strong', 'The 2\u20135: the most common move in jazz.'], ['vii\u00b0', 'common', 'Another way to lead home.'], ['IV', 'colour', 'Steps down gently.'], ['V/V', 'colour', 'Extra push toward V.']],
+    'iii': [['vi', 'strong', 'Falls a fifth, round the circle.'], ['IV', 'common', 'Steps up to IV.'], ['ii', 'colour', 'Slides toward a 2\u20135.']],
     'IV': [['V', 'strong', 'Lifts to V, ready to go home.'], ['I', 'common', 'The "amen" ending.'], ['ii', 'common', 'A gentle step down.'], ['iv', 'colour', 'Borrowed minor iv: bittersweet.'], ['vi', 'colour', 'Turns the mood darker.']],
     'V': [['I', 'strong', 'Home! The strongest ending there is.'], ['vi', 'common', 'A surprise ending (deceptive cadence).'], ['IV', 'colour', 'A rock and blues move.']],
-    'vi': [['ii', 'strong', 'Falls a fifth toward V.'], ['IV', 'common', 'Pop’s favourite move.'], ['V', 'common', 'Climbs back toward home.'], ['iii', 'colour', 'A wistful step down.']],
-    'vii°': [['I', 'strong', 'Resolves up to home.'], ['iii', 'colour', 'A softer landing.']],
+    'vi': [['ii', 'strong', 'Falls a fifth toward V.'], ['IV', 'common', 'Pop\u2019s favourite move.'], ['V', 'common', 'Climbs back toward home.'], ['iii', 'colour', 'A wistful step down.']],
+    'vii\u00b0': [['I', 'strong', 'Resolves up to home.'], ['iii', 'colour', 'A softer landing.']],
     'V/ii': [['ii', 'strong', 'Resolves to the chord it points at.']], 'V/iii': [['iii', 'strong', 'Resolves to the chord it points at.']],
     'V/IV': [['IV', 'strong', 'Resolves to the chord it points at.']], 'V/V': [['V', 'strong', 'Resolves to the chord it points at.']],
     'V/vi': [['vi', 'strong', 'Resolves to the chord it points at.']],
     'iv': [['I', 'strong', 'A bittersweet return home.'], ['V', 'common', 'Heads for V.']],
-    '♭III': [['♭VI', 'common', 'Falls a fifth.'], ['IV', 'common', 'Steps back into the key.']],
-    '♭VI': [['♭VII', 'strong', 'An epic climb...'], ['V', 'common', 'Drops a half step to V.']],
-    '♭VII': [['I', 'strong', 'Rock-style return home.'], ['IV', 'common', 'Steps down to IV.']],
-    '♭II': [['I', 'strong', 'As ♭II7 it is the tritone substitute for V7 and slides down a half step to home.'], ['V', 'common', 'As a plain major chord it is the Neapolitan, which leads to V.']],
+    '\u266dIII': [['\u266dVI', 'common', 'Falls a fifth.'], ['IV', 'common', 'Steps back into the key.']],
+    '\u266dVI': [['\u266dVII', 'strong', 'An epic climb...'], ['V', 'common', 'Drops a half step to V.']],
+    '\u266dVII': [['I', 'strong', 'Rock-style return home.'], ['IV', 'common', 'Steps down to IV.']],
+    '\u266dII': [['I', 'strong', 'As \u266dII7 it is the tritone substitute for V7 and slides down a half step to home.'], ['V', 'common', 'As a plain major chord it is the Neapolitan, which leads to V.']],
   },
   minor: {
-    'i': [['iv', 'strong', 'Steps away from home.'], ['V', 'strong', 'Tension that wants to come back.'], ['♭VI', 'common', 'Warm and dramatic.'], ['♭VII', 'common', 'Rock and folk favourite.'], ['ii°', 'common', 'Starts a minor 2–5–1.'], ['♭III', 'colour', 'Opens up to the relative major.']],
-    'ii°': [['V', 'strong', 'The minor 2–5.']],
-    '♭III': [['♭VI', 'strong', 'Falls a fifth.'], ['iv', 'common', 'Heads back to minor.'], ['♭VII', 'common', 'Climbs a step.']],
-    'iv': [['V', 'strong', 'Lifts to V, ready to go home.'], ['i', 'common', 'A soft return home.'], ['♭VII', 'common', 'Rock-style move.']],
-    'v': [['i', 'common', 'A gentle return home.'], ['♭VI', 'common', 'Keeps it moving.']],
-    'V': [['i', 'strong', 'Home! The strongest ending.'], ['♭VI', 'common', 'A surprise ending (deceptive cadence).']],
-    '♭VI': [['♭VII', 'strong', 'An epic climb...'], ['V', 'common', 'Steps down to V (the Andalusian move).'], ['iv', 'colour', 'Gentle and sad.'], ['♭III', 'colour', 'Brighter and lifting.']],
-    '♭VII': [['♭III', 'strong', 'Falls a fifth.'], ['i', 'common', 'Back home, rock style.'], ['♭VI', 'common', 'Steps back down.']],
-    'vii°': [['i', 'strong', 'Resolves up to home.']],
-    'IV': [['i', 'common', 'Dorian flavour, back home.'], ['♭VII', 'common', 'Keeps the Dorian sound.']],
-    '♭II': [['V', 'strong', 'The Neapolitan leading to V.']],
-    'V/III': [['♭III', 'strong', 'Resolves to the chord it points at.']], 'V/iv': [['iv', 'strong', 'Resolves to the chord it points at.']],
-    'V/VI': [['♭VI', 'strong', 'Resolves to the chord it points at.']],
+    'i': [['iv', 'strong', 'Steps away from home.'], ['V', 'strong', 'Tension that wants to come back.'], ['\u266dVI', 'common', 'Warm and dramatic.'], ['\u266dVII', 'common', 'Rock and folk favourite.'], ['ii\u00b0', 'common', 'Starts a minor 2\u20135\u20131.'], ['\u266dIII', 'colour', 'Opens up to the relative major.']],
+    'ii\u00b0': [['V', 'strong', 'The minor 2\u20135.']],
+    '\u266dIII': [['\u266dVI', 'strong', 'Falls a fifth.'], ['iv', 'common', 'Heads back to minor.'], ['\u266dVII', 'common', 'Climbs a step.']],
+    'iv': [['V', 'strong', 'Lifts to V, ready to go home.'], ['i', 'common', 'A soft return home.'], ['\u266dVII', 'common', 'Rock-style move.']],
+    'v': [['i', 'common', 'A gentle return home.'], ['\u266dVI', 'common', 'Keeps it moving.']],
+    'V': [['i', 'strong', 'Home! The strongest ending.'], ['\u266dVI', 'common', 'A surprise ending (deceptive cadence).']],
+    '\u266dVI': [['\u266dVII', 'strong', 'An epic climb...'], ['V', 'common', 'Steps down to V (the Andalusian move).'], ['iv', 'colour', 'Gentle and sad.'], ['\u266dIII', 'colour', 'Brighter and lifting.']],
+    '\u266dVII': [['\u266dIII', 'strong', 'Falls a fifth.'], ['i', 'common', 'Back home, rock style.'], ['\u266dVI', 'common', 'Steps back down.']],
+    'vii\u00b0': [['i', 'strong', 'Resolves up to home.']],
+    'IV': [['i', 'common', 'Dorian flavour, back home.'], ['\u266dVII', 'common', 'Keeps the Dorian sound.']],
+    '\u266dII': [['V', 'strong', 'The Neapolitan leading to V.']],
+    'V/III': [['\u266dIII', 'strong', 'Resolves to the chord it points at.']], 'V/iv': [['iv', 'strong', 'Resolves to the chord it points at.']],
+    'V/VI': [['\u266dVI', 'strong', 'Resolves to the chord it points at.']],
   },
 };
 function nextMoves(roman, mode) {
@@ -1492,10 +1492,10 @@ const HEAR_TYPES = [
   { sym: 'm7', iv: [0, 3, 7, 10], w: [1, 0.85, 0.75, 0.8], bias: 0.95 },
   { sym: 'sus4', iv: [0, 5, 7], w: [1, 0.9, 0.8], bias: 0.95 },
   { sym: 'sus2', iv: [0, 2, 7], w: [1, 0.9, 0.8], bias: 0.95 },
-  { sym: '°', iv: [0, 3, 6], w: [1, 0.9, 0.9], bias: 0.93 },
+  { sym: '\u00b0', iv: [0, 3, 6], w: [1, 0.9, 0.9], bias: 0.93 },
   // the darker and stranger ones: dim7 and aug repeat every few frets, so their root comes from the bass note
-  { sym: '°7', iv: [0, 3, 6, 9], w: [1, 0.9, 0.9, 0.9], bias: 0.94 , refine: true },
-  { sym: 'm7♭5', iv: [0, 3, 6, 10], w: [1, 0.85, 0.85, 0.8], bias: 0.94 , refine: true },
+  { sym: '\u00b07', iv: [0, 3, 6, 9], w: [1, 0.9, 0.9, 0.9], bias: 0.94 , refine: true },
+  { sym: 'm7\u266d5', iv: [0, 3, 6, 10], w: [1, 0.85, 0.85, 0.8], bias: 0.94 , refine: true },
   { sym: '+', iv: [0, 4, 8], w: [1, 0.9, 0.9], bias: 0.92 , refine: true },
   { sym: '6', iv: [0, 4, 7, 9], w: [1, 0.85, 0.75, 0.8], bias: 0.91 , refine: true },
   { sym: 'm6', iv: [0, 3, 7, 9], w: [1, 0.85, 0.75, 0.8], bias: 0.91 , refine: true },
@@ -1554,7 +1554,7 @@ function seventhOf(chroma, r, sym, allow) {
 // (thresholds measured on recorded guitars). This is what tells C from C6, Cmaj7, C9, Cdim from Cm, Csus4 from C7sus4.
 const HEAR_9 = { n9: 0.45 };
 const HEAR_X = { third: 0.25, sus4: 0.67, sus2: 0.5, dim5: 0.27, aug5: 0.4, six: 0.3, dim7: 0.3, s7: 0.45, susRatio: 2 };
-const HEAR_FALLBACK = { '°7': '°', 'm7♭5': 'm7', '+': '', '6': '', 'm6': 'm', '7sus4': 'sus4', '9': '7', maj9: 'maj7', m9: 'm7' };
+const HEAR_FALLBACK = { '\u00b07': '\u00b0', 'm7\u266d5': 'm7', '+': '', '6': '', 'm6': 'm', '7sus4': 'sus4', '9': '7', maj9: 'maj7', m9: 'm7' };
 function extendOf(chroma, r, sym, allow) {
   const X = HEAR_X;
   const ok = (s) => !allow || allow.has(s);
@@ -1569,13 +1569,13 @@ function extendOf(chroma, r, sym, allow) {
   let out;
   if (sus === 4) out = g(10) >= X.s7 ? '7sus4' : 'sus4';
   else if (sus === 2) out = 'sus2';
-  else if (hasm && g(6) >= X.dim5 && g(6) > g(7)) out = g(9) >= X.dim7 && g(9) > g(10) ? '°7' : g(10) >= X.s7 ? 'm7♭5' : '°';
+  else if (hasm && g(6) >= X.dim5 && g(6) > g(7)) out = g(9) >= X.dim7 && g(9) > g(10) ? '\u00b07' : g(10) >= X.s7 ? 'm7\u266d5' : '\u00b0';
   else if (hasM && g(8) >= X.aug5 && g(8) > g(7)) out = '+';
   else if (hasM || hasm) {
     out = seventhOf(chroma, r, hasM ? '' : 'm');
     if ((out === '' || out === 'm') && g(9) >= X.six && g(10) < X.s7) out = hasM ? '6' : 'm6';
     const up = { 7: '9', maj7: 'maj9', m7: 'm9' }[out];
-    // the 5th's own overtone lands on the 9th (G × 3 = D), so part of what sounds there is not a played 9th
+    // the 5th's own overtone lands on the 9th (G \u00d7 3 = D), so part of what sounds there is not a played 9th
     if (up && g(2) - 0.5 * g(7) >= HEAR_9.n9) out = up;
   } else if (g(5) >= X.sus4 && g(5) > g(2)) out = g(10) >= X.s7 ? '7sus4' : 'sus4';
   else if (g(2) >= X.sus2) out = 'sus2';
@@ -1757,7 +1757,7 @@ function chordTrack(x, sr, opts) {
    Krumhansl's profiles and the chords themselves; the melody from harmonic summation (the salience idea behind Klapuri's
    and Salamon's melody extractors); drums separated by median filtering (Fitzgerald, 2010) in the deeper "recheck" pass.
    songJob() returns a job that does a little work at a time (job.step(ms)), so the page never freezes. */
-const SONG_TYPES = ['', 'm', '7', 'maj7', 'm7', 'sus4', 'sus2', '°'];
+const SONG_TYPES = ['', 'm', '7', 'maj7', 'm7', 'sus4', 'sus2', '\u00b0'];
 function songChord(root, sym, bass, flats) {
   let qi = ARP_ENTRIES.findIndex((e) => e.sym === sym);
   if (qi < 0) qi = 0;
@@ -2196,11 +2196,11 @@ function* songWork(x, sr, o) {
       else if (h) { sym = extendOf(c, root, sym, null) || sym; }
       conf = h ? h.conf : 0.4;
       // a richer name (7th, 6th, 9th, sus, dim) only when it fits the sound clearly better than the plain chord
-      const plainOf = (q) => ({ '°': 'm', '°7': 'm', 'm7♭5': 'm', 'm6': 'm', m7: 'm', m9: 'm', '6': '', '+': '', maj7: '', '7': '', '9': '', maj9: '', '7sus4': 'sus4', sus2: '', sus4: '' })[q];
+      const plainOf = (q) => ({ '\u00b0': 'm', '\u00b07': 'm', 'm7\u266d5': 'm', 'm6': 'm', m7: 'm', m9: 'm', '6': '', '+': '', maj7: '', '7': '', '9': '', maj9: '', '7sus4': 'sus4', sus2: '', sus4: '' })[q];
       const pl = plainOf(sym);
       if (pl !== undefined && pl !== sym) {
         const gain = chordFit(c, root, sym) - chordFit(c, root, pl);
-        const need = ['°', '°7', 'm7♭5', '+'].includes(sym) ? 0.05 : ['sus2', 'sus4', '6', 'm6'].includes(sym) ? 0.03 : (o.need7 === undefined ? 0.016 : o.need7);
+        const need = ['\u00b0', '\u00b07', 'm7\u266d5', '+'].includes(sym) ? 0.05 : ['sus2', 'sus4', '6', 'm6'].includes(sym) ? 0.03 : (o.need7 === undefined ? 0.016 : o.need7);
         // a 7th can hide in the overtones of the chord's 3rd (E's overtone is B, so C sounds a little like Cmaj7); but a 7th that is
         // clearly louder than the 3rd itself cannot be an overtone of it, so it is real (Bbmaj7 voiced with a quiet D)
         const sev = { maj7: [11, 4], m7: [10, 3], '7': [10, 4] }[sym];
@@ -2378,13 +2378,13 @@ function tunerPitch(x, sr) {
 const TUNINGS = [
   { id: 'std', name: 'Standard (E A D G B E)', notes: [40, 45, 50, 55, 59, 64] },
   { id: 'dropd', name: 'Drop D (D A D G B E)', notes: [38, 45, 50, 55, 59, 64] },
-  { id: 'half', name: 'Half step down (E♭ A♭ D♭ G♭ B♭ E♭)', notes: [39, 44, 49, 54, 58, 63] },
+  { id: 'half', name: 'Half step down (E\u266d A\u266d D\u266d G\u266d B\u266d E\u266d)', notes: [39, 44, 49, 54, 58, 63] },
   { id: 'whole', name: 'Whole step down (D G C F A D)', notes: [38, 43, 48, 53, 57, 62] },
   { id: 'dropc', name: 'Drop C (C G C F A D)', notes: [36, 43, 48, 53, 57, 62] },
   { id: 'dadgad', name: 'DADGAD', notes: [38, 45, 50, 55, 57, 62] },
   { id: 'openg', name: 'Open G (D G D G B D)', notes: [38, 43, 50, 55, 59, 62] },
-  { id: 'opend', name: 'Open D (D A D F♯ A D)', notes: [38, 45, 50, 54, 57, 62] },
-  { id: 'opene', name: 'Open E (E B E G♯ B E)', notes: [40, 47, 52, 56, 59, 64] },
+  { id: 'opend', name: 'Open D (D A D F\u266f A D)', notes: [38, 45, 50, 54, 57, 62] },
+  { id: 'opene', name: 'Open E (E B E G\u266f B E)', notes: [40, 47, 52, 56, 59, 64] },
 ];
 // which string you are tuning, and how far off: cents (100 = one fret), for a reference A
 function tunerRead(f, tuning, a4, lockString) {
@@ -2433,9 +2433,9 @@ function guessKey(chroma, chords) {
 }
 
 /* ---------- Analysing a progression: its key, each chord's number and job, cadences, and familiar patterns ---------- */
-const DEG_NUM = ['I', '♭II', 'II', '♭III', 'III', 'IV', '♯IV', 'V', '♭VI', 'VI', '♭VII', 'VII'];
-const SYM_SUFFIX = { '': '', m: '', '°': '°', '+': '+', sus2: 'sus2', sus4: 'sus4', maj7: 'maj7', '7': '7', m7: '7', 'm7♭5': 'ø7', '°7': '°7', 'm(maj7)': '(maj7)', '6': '6', m6: '6', '7sus4': '7sus4', maj9: 'maj9', '9': '9', m9: '9', '7♭9': '7♭9', '7♯9': '7♯9' };
-const MINORISH = new Set(['m', '°', 'm7', 'm7♭5', '°7', 'm(maj7)', 'm6', 'm9']);
+const DEG_NUM = ['I', '\u266dII', 'II', '\u266dIII', 'III', 'IV', '\u266fIV', 'V', '\u266dVI', 'VI', '\u266dVII', 'VII'];
+const SYM_SUFFIX = { '': '', m: '', '\u00b0': '\u00b0', '+': '+', sus2: 'sus2', sus4: 'sus4', maj7: 'maj7', '7': '7', m7: '7', 'm7\u266d5': '\u00f87', '\u00b07': '\u00b07', 'm(maj7)': '(maj7)', '6': '6', m6: '6', '7sus4': '7sus4', maj9: 'maj9', '9': '9', m9: '9', '7\u266d9': '7\u266d9', '7\u266f9': '7\u266f9' };
+const MINORISH = new Set(['m', '\u00b0', 'm7', 'm7\u266d5', '\u00b07', 'm(maj7)', 'm6', 'm9']);
 const KEY_STEPS = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10] };
 // what kind of chord a set of notes is, counted from its root (null when it has no standard name)
 function chordSym(root, pcs) {
@@ -2464,7 +2464,7 @@ function analyzeProg(slots, hint) {
   });
   if (!chords.length) return null;
   const total = chords.reduce((a, c) => a + c.beats, 0);
-  const DOM7 = new Set(['7', '9', '7♭9', '7♯9']);
+  const DOM7 = new Set(['7', '9', '7\u266d9', '7\u266f9']);
   const domRoots = new Set(chords.filter((c) => DOM7.has(c.sym)).map((c) => c.root));
   // a blues: dominant sevenths on I and IV (and usually V). In the blues every chord can be a dominant 7th and I7 is home (Open Music Theory, "Blues harmony")
   const bluesKey = (t) => domRoots.has(t) && domRoots.has((t + 5) % 12) && chords.every((c) => [0, 5, 7].indexOf(((c.root - t) % 12 + 12) % 12) >= 0 || !DOM7.has(c.sym));
@@ -2473,7 +2473,7 @@ function analyzeProg(slots, hint) {
   for (let t = 0; t < 12; t++) {
     for (const m of ['major', 'minor']) {
       const sc = keyScale(t, m);
-      if (m === 'minor') sc.push((t + 11) % 12);   // the raised 7th of harmonic minor (for V and vii°)
+      if (m === 'minor') sc.push((t + 11) % 12);   // the raised 7th of harmonic minor (for V and vii\u00b0)
       let s = 0;
       chords.forEach((c) => {
         const inn = c.keyPcs.filter((p) => sc.indexOf(p) >= 0).length / c.keyPcs.length;
@@ -2510,27 +2510,27 @@ function analyzeProg(slots, hint) {
       // the blues: I7, IV7 and V7 are the key's own chords, and they don't have to resolve
       kind = 'blues'; fn = rel === 0 ? 'T' : rel === 5 ? 'PD' : 'D';
     } else if (!diatonic && DOM7.has(c.sym) && next && ((c.root - next.root) % 12 + 12) % 12 === 1) {
-      // a tritone substitute: the dominant 7th a half step above its target, sharing its 3rd and 7th with the target's V7 (D♭7 for G7 → C)
+      // a tritone substitute: the dominant 7th a half step above its target, sharing its 3rd and 7th with the target's V7 (D\u266d7 for G7 \u2192 C)
       const tr = relOf(next.root);
-      const tq = tr === 0 ? '' : (M === 'major' ? { 2: 'ii', 4: 'iii', 5: 'IV', 7: 'V', 9: 'vi' } : { 3: '♭III', 5: 'iv', 7: 'v', 8: '♭VI', 10: '♭VII' })[tr];
+      const tq = tr === 0 ? '' : (M === 'major' ? { 2: 'ii', 4: 'iii', 5: 'IV', 7: 'V', 9: 'vi' } : { 3: '\u266dIII', 5: 'iv', 7: 'v', 8: '\u266dVI', 10: '\u266dVII' })[tr];
       if (tq !== undefined) { kind = 'tritone'; target = tq || (M === 'major' ? 'I' : 'i'); label = 'subV' + SYM_SUFFIX[c.sym] + (tq ? '/' + tq : ''); fn = 'D'; }
     }
     if (kind === 'chromatic' && dominantish) {
       // a secondary dominant: the V of another chord in the key (its root is a fifth above that chord's root)
       const tr = (c.root + 5) % 12, trel = relOf(tr);
-      const tq = scale.indexOf(tr) >= 0 && trel !== 0 ? (M === 'major' ? { 2: 'ii', 4: 'iii', 5: 'IV', 7: 'V', 9: 'vi' }[trel] : { 3: '♭III', 5: 'iv', 7: 'v', 8: '♭VI', 10: '♭VII' }[trel]) : null;
+      const tq = scale.indexOf(tr) >= 0 && trel !== 0 ? (M === 'major' ? { 2: 'ii', 4: 'iii', 5: 'IV', 7: 'V', 9: 'vi' }[trel] : { 3: '\u266dIII', 5: 'iv', 7: 'v', 8: '\u266dVI', 10: '\u266dVII' }[trel]) : null;
       const targetHere = chords.some((d) => d.root === tr);
       if (M === 'minor' && rel === 5 && !targetHere) {
-        // a major IV in a minor key, going nowhere in particular: the raised 6th of the Dorian mode (Dm – G7, "Get Lucky")
+        // a major IV in a minor key, going nowhere in particular: the raised 6th of the Dorian mode (Dm \u2013 G7, "Get Lucky")
         kind = 'modal'; label = 'IV' + (c.sym === '' ? '' : SYM_SUFFIX[c.sym]); fn = 'PD';
       } else if (tq) { kind = 'secondary'; target = tq; label = 'V' + (c.sym === '' ? '' : SYM_SUFFIX[c.sym]) + '/' + tq; fn = 'D'; }
     }
     if (kind === 'chromatic' && rel === 1 && (c.sym === '' || c.sym === 'maj7')) {
       // the Neapolitan: a major chord on the lowered 2nd degree, a predominant that usually moves to V
-      kind = 'neapolitan'; label = 'N (♭II' + (c.sym === 'maj7' ? 'maj7' : '') + ')'; fn = 'PD';
+      kind = 'neapolitan'; label = 'N (\u266dII' + (c.sym === 'maj7' ? 'maj7' : '') + ')'; fn = 'PD';
     }
     if (kind === 'chromatic' && c.pcs.every((p) => parallel.indexOf(p) >= 0)) kind = 'borrowed';
-    const base = roman.replace(/(maj7|7|9|6|sus2|sus4|ø7|°7|\(maj7\)|7sus4|maj9|7♭9|7♯9)$/, '').replace(/[°+ø]$/, '');
+    const base = roman.replace(/(maj7|7|9|6|sus2|sus4|\u00f87|\u00b07|\(maj7\)|7sus4|maj9|7\u266d9|7\u266f9)$/, '').replace(/[\u00b0+\u00f8]$/, '');
     if (!fn) {
       if (M === 'major') fn = { 0: 'T', 4: 'T', 9: 'T', 2: 'PD', 5: 'PD', 7: 'D', 11: 'D', 8: 'PD', 10: 'PD', 3: 'T', 1: 'PD' }[rel] || '';
       else fn = { 0: 'T', 3: 'T', 8: 'PD', 2: 'PD', 5: 'PD', 7: 'D', 11: 'D', 10: 'D', 1: 'PD' }[rel] || '';
@@ -2541,11 +2541,11 @@ function analyzeProg(slots, hint) {
   const notes = [];
   const isI = (x) => x && x.rel === 0 && x.kind !== 'secondary';
   const isV = (x) => x && x.rel === 7 && x.kind !== 'secondary' && !MINORISH.has(x.sym) && x.kind !== 'blues';
-  const isVii = (x) => x && x.rel === 11 && (x.sym === '°' || x.sym === 'm7♭5' || x.sym === '°7');
+  const isVii = (x) => x && x.rel === 11 && (x.sym === '\u00b0' || x.sym === 'm7\u266d5' || x.sym === '\u00b07');
   const isIV = (x) => x && x.rel === 5 && x.kind !== 'secondary';
   const isvi = (x) => x && ((M === 'major' && x.rel === 9) || (M === 'minor' && x.rel === 8));
-  // a real ii: a minor or half-diminished chord (D7 – G7 – C is V7/V – V7 – I, a chain of dominants, not a 2–5–1)
-  const isii = (x) => x && x.rel === 2 && MINORISH.has(x.sym) && x.sym !== '°7';
+  // a real ii: a minor or half-diminished chord (D7 \u2013 G7 \u2013 C is V7/V \u2013 V7 \u2013 I, a chain of dominants, not a 2\u20135\u20131)
+  const isii = (x) => x && x.rel === 2 && MINORISH.has(x.sym) && x.sym !== '\u00b07';
   const isbVI = (x) => x && M === 'major' && x.rel === 8 && !MINORISH.has(x.sym);
   const isbVII = (x) => x && M === 'major' && x.rel === 10 && !MINORISH.has(x.sym);
   const seen = new Set();
@@ -2556,26 +2556,26 @@ function analyzeProg(slots, hint) {
     const wrap = i === n - 1;
     if (n < 2 || (wrap && n < 3)) break;
     const where = wrap ? ' (when it loops back to the start)' : '';
-    if (isii(a) && isV(b) && isI(c) && n >= 3) add('251:' + i, `${a.name} → ${b.name} → ${c.name} is a 2–5–1 (${a.roman} – ${b.roman} – ${c.roman}): the strongest way home, and the heart of jazz.`, i);
-    if (isV(a) && isI(b)) add('auth:' + a.name + b.name, `${a.name} → ${b.name} is an authentic cadence (${a.roman} → ${b.roman})${where}: tension resolving home. It sounds finished.`, i);
-    if (isVii(a) && isI(b)) add('auth:' + a.name + b.name, `${a.name} → ${b.name} (${a.roman} → ${b.roman})${where}: the leading-tone chord stands in for V, so this is an imperfect authentic cadence. It resolves home, a little more softly than V → I.`, i);
+    if (isii(a) && isV(b) && isI(c) && n >= 3) add('251:' + i, `${a.name} \u2192 ${b.name} \u2192 ${c.name} is a 2\u20135\u20131 (${a.roman} \u2013 ${b.roman} \u2013 ${c.roman}): the strongest way home, and the heart of jazz.`, i);
+    if (isV(a) && isI(b)) add('auth:' + a.name + b.name, `${a.name} \u2192 ${b.name} is an authentic cadence (${a.roman} \u2192 ${b.roman})${where}: tension resolving home. It sounds finished.`, i);
+    if (isVii(a) && isI(b)) add('auth:' + a.name + b.name, `${a.name} \u2192 ${b.name} (${a.roman} \u2192 ${b.roman})${where}: the leading-tone chord stands in for V, so this is an imperfect authentic cadence. It resolves home, a little more softly than V \u2192 I.`, i);
     if (a.kind === 'tritone' && !wrap) add('sub:' + i, `${a.name} is a tritone substitute (${a.label}): it replaces the usual V7 of ${b.name}, sharing that chord's 3rd and 7th, and slides down a half step into ${b.name}.`, i);
-    if (a.kind === 'neapolitan' && isV(b)) add('nea:' + i, `${a.name} → ${b.name} is the Neapolitan (♭II) going to V: a dark, dramatic predominant.`, i);
-    if (isbVI(a) && isbVII(b) && isI(c) && n >= 3) add('aeol:' + i, `${a.name} → ${b.name} → ${c.name} is the ♭VI – ♭VII – I cadence: two chords borrowed from the minor key rising by whole step into a major home (often called the "Mario cadence").`, i);
-    else if (isbVII(a) && isIV(b) && isI(c) && n >= 3) add('dplag:' + i, `${a.name} → ${b.name} → ${c.name} is a double plagal cadence (♭VII – IV – I): ♭VII acts as the IV of IV, a classic rock way home.`, i);
-    else if (isbVII(a) && isI(b) && !seen.has('aeol:' + ((i - 1 + n) % n))) add('mixo:' + a.name + b.name, `${a.name} → ${b.name} (♭VII → I)${where} is a Mixolydian-flavoured way home, common in rock, instead of the usual V → I.`, i);
-    if (isIV(a) && isI(b)) add('plagal:' + a.name + b.name, `${a.name} → ${b.name} is a plagal cadence (${a.roman} → ${b.roman})${where}, the soft "amen" ending.`, i);
-    if (isV(a) && isvi(b)) add('decep:' + a.name + b.name, `${a.name} → ${b.name} is a deceptive cadence (${a.roman} → ${b.roman})${where}: the ear expects home, and gets a surprise.`, i);
+    if (a.kind === 'neapolitan' && isV(b)) add('nea:' + i, `${a.name} \u2192 ${b.name} is the Neapolitan (\u266dII) going to V: a dark, dramatic predominant.`, i);
+    if (isbVI(a) && isbVII(b) && isI(c) && n >= 3) add('aeol:' + i, `${a.name} \u2192 ${b.name} \u2192 ${c.name} is the \u266dVI \u2013 \u266dVII \u2013 I cadence: two chords borrowed from the minor key rising by whole step into a major home (often called the "Mario cadence").`, i);
+    else if (isbVII(a) && isIV(b) && isI(c) && n >= 3) add('dplag:' + i, `${a.name} \u2192 ${b.name} \u2192 ${c.name} is a double plagal cadence (\u266dVII \u2013 IV \u2013 I): \u266dVII acts as the IV of IV, a classic rock way home.`, i);
+    else if (isbVII(a) && isI(b) && !seen.has('aeol:' + ((i - 1 + n) % n))) add('mixo:' + a.name + b.name, `${a.name} \u2192 ${b.name} (\u266dVII \u2192 I)${where} is a Mixolydian-flavoured way home, common in rock, instead of the usual V \u2192 I.`, i);
+    if (isIV(a) && isI(b)) add('plagal:' + a.name + b.name, `${a.name} \u2192 ${b.name} is a plagal cadence (${a.roman} \u2192 ${b.roman})${where}, the soft "amen" ending.`, i);
+    if (isV(a) && isvi(b)) add('decep:' + a.name + b.name, `${a.name} \u2192 ${b.name} is a deceptive cadence (${a.roman} \u2192 ${b.roman})${where}: the ear expects home, and gets a surprise.`, i);
     if (a.kind === 'secondary' && b.base && a.target && b.base.toLowerCase() === a.target.toLowerCase() && !wrap) add('sec:' + i, `${a.name} is a secondary dominant (${a.label}): it acts as the V of ${b.name} and pulls hard into it.`, i);
   }
   out.forEach((x, i) => {
     if (x.kind === 'secondary' && !seen.has('sec:' + i)) add('sec2:' + x.name, `${x.name} works as ${x.label}: the V of ${x.target}. It sounds strongest when ${x.target} comes right after it.`, i);
     if (x.kind === 'borrowed') add('bor:' + x.name, `${x.name} (${x.roman}) is borrowed from the parallel ${M === 'major' ? 'minor' : 'major'} key: it adds a ${M === 'major' ? 'darker, bittersweet' : 'brighter'} colour.`, i);
     if (x.kind === 'modal') add('dor:' + x.name, `${x.name} (${x.label}) is a major IV in a minor key: it comes from the Dorian mode (natural minor with a raised 6th), the sound of many funk, soul and rock vamps.`, i);
-    if (x.kind === 'neapolitan' && !seen.has('nea:' + i)) add('nea2:' + x.name, `${x.name} is the Neapolitan chord (♭II): a predominant that usually moves to V.`, i);
+    if (x.kind === 'neapolitan' && !seen.has('nea:' + i)) add('nea2:' + x.name, `${x.name} is the Neapolitan chord (\u266dII): a predominant that usually moves to V.`, i);
     if (x.kind === 'chromatic') add('chr:' + x.name, `${x.name} (${x.roman}) is outside the key: a bold, surprising colour. Make sure the melody avoids clashing notes over it.`, i);
   });
-  if (blues) add('blues', `This is a blues in ${FLAT_NAMES[T]}: every chord is a dominant 7th, and they don't need to resolve the way V7 does in other music. The structure leans on IV → I (plagal) moves instead.`, 0);
+  if (blues) add('blues', `This is a blues in ${FLAT_NAMES[T]}: every chord is a dominant 7th, and they don't need to resolve the way V7 does in other music. The structure leans on IV \u2192 I (plagal) moves instead.`, 0);
   const last = out[n - 1];
   if (n >= 2 && (isV(last) || (blues && last.rel === 7))) add('half', `It ends on ${last.name} (V), a half cadence: it sounds unfinished and pulls you back to the start.`, n - 1);
   else if (n >= 2 && isI(last)) add('home', `It ends on ${last.name}, the home chord, so it sounds resolved.`, n - 1);
@@ -2585,9 +2585,9 @@ function analyzeProg(slots, hint) {
     if (best >= 3) add('fifths', `${best} chords in a row fall by fifths (one step anticlockwise on the circle each time): the strongest kind of chord movement.`, 0);
   }
   // familiar progressions inside this one (anywhere, also across the loop). A song can borrow a progression
-  // in a nearby key (the J-pop royal road F – G – Em – Am is in C even when the song sits in A minor), so every key is tried, the song's own first
-  const norm = (s) => s.replace(/[°ø+]/g, '');
-  const baseIn = (c, t) => romanOf(c.root, c.sym, c.pcs, t).replace(/(maj7|7|9|6|sus2|sus4|ø7|°7|\(maj7\)|7sus4|maj9|7♭9|7♯9)$/, '').replace(/[°+ø]$/, '');
+  // in a nearby key (the J-pop royal road F \u2013 G \u2013 Em \u2013 Am is in C even when the song sits in A minor), so every key is tried, the song's own first
+  const norm = (s) => s.replace(/[\u00b0\u00f8+]/g, '');
+  const baseIn = (c, t) => romanOf(c.root, c.sym, c.pcs, t).replace(/(maj7|7|9|6|sus2|sus4|\u00f87|\u00b07|\(maj7\)|7sus4|maj9|7\u266d9|7\u266f9)$/, '').replace(/[\u00b0+\u00f8]$/, '');
   const matches = [];
   const tryKey = (t, m) => {
     const bases = chords.map((c) => norm(baseIn(c, t)));
@@ -2612,24 +2612,24 @@ function analyzeProg(slots, hint) {
 }
 // a chord from a Roman numeral in a key: its root and chord type
 function chordFromRoman(roman, tonic) {
-  const m = /^(♭|♯)?(iii|ii|iv|i|vii|vi|v|III|II|IV|I|VII|VI|V)(.*)$/.exec(String(roman));
+  const m = /^(\u266d|\u266f)?(iii|ii|iv|i|vii|vi|v|III|II|IV|I|VII|VI|V)(.*)$/.exec(String(roman));
   if (!m) return null;
   const nums = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'], steps = [0, 2, 4, 5, 7, 9, 11];
   const d = nums.indexOf(m[2].toUpperCase());
   if (d < 0) return null;
-  const root = (tonic + steps[d] + (m[1] === '♭' ? -1 : m[1] === '♯' ? 1 : 0) + 12) % 12;
+  const root = (tonic + steps[d] + (m[1] === '\u266d' ? -1 : m[1] === '\u266f' ? 1 : 0) + 12) % 12;
   const lower = m[2] === m[2].toLowerCase();
   const rest = m[3] || '';
   let sym = lower ? 'm' : '';
-  if (rest.indexOf('°') >= 0) sym = '°';
-  else if (rest.indexOf('ø') >= 0) sym = 'm7♭5';
+  if (rest.indexOf('\u00b0') >= 0) sym = '\u00b0';
+  else if (rest.indexOf('\u00f8') >= 0) sym = 'm7\u266d5';
   else if (rest === '7') sym = lower ? 'm7' : '7';
   else if (rest === 'maj7') sym = 'maj7';
   return { root, sym };
 }
 
 /* ---------- Hearing a scale: which notes were played, then which scales fit them ---------- */
-// weights: how long each of the 12 notes sounded. opts: { first, last, lowest } (note numbers 0–11) help pick the home note
+// weights: how long each of the 12 notes sounded. opts: { first, last, lowest } (note numbers 0\u201311) help pick the home note
 function scaleMatches(weights, opts) {
   const o = opts || {};
   const mx = Math.max.apply(null, weights);
@@ -2661,7 +2661,7 @@ function scaleMatches(weights, opts) {
 /* ---------- Scale map: which scales fit each chord of a progression, and how to move from one chord to the next ----------
    Pairings follow Open Music Theory, "Chord-scale theory" (Ionian or Lydian over major 7ths; Dorian, Phrygian or Aeolian over minor
    7ths depending on where the chord sits in the key; Mixolydian over dominant 7ths; Locrian over half-diminished chords) and Gary
-   Burton's essential jazz scales (Berklee Online: Lydian ♭7, altered and symmetrical diminished over dominant 7ths, diminished over
+   Burton's essential jazz scales (Berklee Online: Lydian \u266d7, altered and symmetrical diminished over dominant 7ths, diminished over
    diminished chords). Pentatonic advice follows Yamaha's guide to major and minor pentatonics (relative pairs share their notes;
    over a dominant 7th the major pentatonic sounds settled, the minor one bluesier) and Premier Guitar on mixing them in a blues.
    Borrowed chords take the parallel minor's notes (Open Music Theory, "Modal mixture"), and a minor key's V7 takes the harmonic
@@ -2695,7 +2695,7 @@ function chordQuality(root, pcs) {
   else q = 'five';
   return q;
 }
-const IV_NAME = { 0: 'root', 1: '♭9', 2: '9th', 3: '♭3rd', 4: '3rd', 5: '4th', 6: '♭5th', 7: '5th', 8: '♯5th', 9: '6th', 10: '♭7th', 11: '7th' };
+const IV_NAME = { 0: 'root', 1: '\u266d9', 2: '9th', 3: '\u266d3rd', 4: '3rd', 5: '4th', 6: '\u266d5th', 7: '5th', 8: '\u266f5th', 9: '6th', 10: '\u266d7th', 11: '7th' };
 function toneRole(root, pc, q) {
   const iv = ((pc - root) % 12 + 12) % 12;
   if (iv === 3 && (q === 'min' || q === 'm6' || q === 'mmaj7' || q === 'hdim' || q === 'dim' || q === 'dim7')) return '3rd';
@@ -2731,15 +2731,15 @@ function chordScales(chord, key, o) {
     out.push({ name, root: r, pcs: sp, tag, why, src });
   };
   const modeName = (m) => MODE_ENTRY[m] || m;
-  const ROMAN_MAJ = { Ionian: 'I', Dorian: 'ii', Phrygian: 'iii', Lydian: 'IV', Mixolydian: 'V', Aeolian: 'vi', Locrian: 'vii°' };
-  const ROMAN_MIN = { Aeolian: 'i', Locrian: 'ii°', Ionian: '♭III', Dorian: 'iv', Phrygian: 'v', Lydian: '♭VI', Mixolydian: '♭VII' };
+  const ROMAN_MAJ = { Ionian: 'I', Dorian: 'ii', Phrygian: 'iii', Lydian: 'IV', Mixolydian: 'V', Aeolian: 'vi', Locrian: 'vii\u00b0' };
+  const ROMAN_MIN = { Aeolian: 'i', Locrian: 'ii\u00b0', Ionian: '\u266dIII', Dorian: 'iv', Phrygian: 'v', Lydian: '\u266dVI', Mixolydian: '\u266dVII' };
   // 1. the key's own notes, centred on the chord's root
   if (diatonic && MAJOR_MODE_AT[deg]) {
     const m = MAJOR_MODE_AT[deg];
     const rn = (minorKey ? ROMAN_MIN : ROMAN_MAJ)[m];
     add(modeName(m), root, 'key', `The notes of ${keyName}, played from ${R}. Here ${R} is the ${rn} chord, and chord-scale theory pairs a chord with the key's scale started on its root: ${R} ${m === 'Ionian' ? 'Ionian (major)' : m === 'Aeolian' ? 'Aeolian (natural minor)' : m}. You stay in the key, so it always fits.`, 'omt');
   }
-  // 2. a minor key's V7 and vii°7 come from the harmonic minor (its raised 7th)
+  // 2. a minor key's V7 and vii\u00b07 come from the harmonic minor (its raised 7th)
   if (minorKey && root === (tonic + 7) % 12 && (q === 'dom' || q === 'maj')) {
     add('Harmonic minor', tonic, 'key', `${names[tonic]} harmonic minor: ${keyName} with the 7th raised to ${names[(tonic + 11) % 12]}, which makes this V chord major. It is the scale for V in a minor key, not for the i chord. (The same notes from ${R} are ${R} Phrygian dominant.)`, 'hmin');
   }
@@ -2764,40 +2764,40 @@ function chordScales(chord, key, o) {
   }
   // 5. by the kind of chord
   if (q === 'dom') {
-    add('Mixolydian', root, 'easy', `The standard scale for a dominant 7th: a major scale with a ♭7 (${names[(root + 10) % 12]}), matching the chord.`, 'omt');
+    add('Mixolydian', root, 'easy', `The standard scale for a dominant 7th: a major scale with a \u266d7 (${names[(root + 10) % 12]}), matching the chord.`, 'omt');
     add('Major pentatonic', root, 'easy', `Five notes with no half steps. Over a dominant 7th it sounds settled and sweet.`, 'yamaha');
-    add('Minor pentatonic', root, 'blues', `The bluesy choice: its ♭3rd (${names[(root + 3) % 12]}) rubs against the chord's 3rd (${names[(root + 4) % 12]}) on purpose. Bend the ♭3rd up a little toward the 3rd.`, 'yamaha', true);
-    add('Blues', root, 'blues', `Minor pentatonic plus the ♭5 (${names[(root + 6) % 12]}), a passing "blue" note.`, 'yamaha', true);
+    add('Minor pentatonic', root, 'blues', `The bluesy choice: its \u266d3rd (${names[(root + 3) % 12]}) rubs against the chord's 3rd (${names[(root + 4) % 12]}) on purpose. Bend the \u266d3rd up a little toward the 3rd.`, 'yamaha', true);
+    add('Blues', root, 'blues', `Minor pentatonic plus the \u266d5 (${names[(root + 6) % 12]}), a passing "blue" note.`, 'yamaha', true);
     add('Lydian dominant', root, 'tension', `Mixolydian with a raised 4th (${names[(root + 6) % 12]}): a brighter, jazzier dominant sound.`, 'burton');
-    add('Altered', root, 'tension', `Every tension a dominant can carry (♭9, ♯9, ♭5, ♯5): strong pull into the next chord. Best just before the chord resolves.`, 'burton', true);
-    add('Diminished (half-whole)', root, 'tension', `Symmetrical half-step, whole-step scale: ♭9 and ♯9 tension over the dominant.`, 'burton');
+    add('Altered', root, 'tension', `Every tension a dominant can carry (\u266d9, \u266f9, \u266d5, \u266f5): strong pull into the next chord. Best just before the chord resolves.`, 'burton', true);
+    add('Diminished (half-whole)', root, 'tension', `Symmetrical half-step, whole-step scale: \u266d9 and \u266f9 tension over the dominant.`, 'burton');
   } else if (q === 'maj') {
     add('Major (Ionian)', root, 'color', `${R} major scale: fits the chord, but adds notes from outside ${keyName}.`, 'omt');
     add('Major pentatonic', root, 'easy', `Five notes with no half steps: the safest melody notes over a major chord.`, 'yamaha');
     add('Lydian', root, 'color', `A major scale with a raised 4th (${names[(root + 6) % 12]}): a dreamy, floating major sound.`, 'burton');
-    if (pcs.includes((root + 10) % 12)) add('Mixolydian', root, 'easy', `The chord has a ♭7, so Mixolydian matches it.`, 'omt');
+    if (pcs.includes((root + 10) % 12)) add('Mixolydian', root, 'easy', `The chord has a \u266d7, so Mixolydian matches it.`, 'omt');
   } else if (q === 'min' || q === 'm6') {
-    add('Minor pentatonic', root, 'easy', `Five notes with no half steps: root, ♭3rd, 4th, 5th and ♭7th. It fits any minor chord.`, 'yamaha');
+    add('Minor pentatonic', root, 'easy', `Five notes with no half steps: root, \u266d3rd, 4th, 5th and \u266d7th. It fits any minor chord.`, 'yamaha');
     add('Dorian', root, 'color', `Natural minor with a major 6th (${names[(root + 9) % 12]}): a brighter minor, the usual choice over a minor 7th in rock and jazz.`, 'yamahaDorian');
-    add('Natural minor (Aeolian)', root, 'color', `${R} natural minor: the darker minor sound, with a ♭6th (${names[(root + 8) % 12]}).`, 'omt');
+    add('Natural minor (Aeolian)', root, 'color', `${R} natural minor: the darker minor sound, with a \u266d6th (${names[(root + 8) % 12]}).`, 'omt');
     if (q === 'm6') add('Melodic minor', root, 'color', `Minor with a major 6th and 7th: it matches a minor 6 chord.`, 'omt');
   } else if (q === 'mmaj7') {
-    add('Melodic minor', root, 'easy', `Its 1, ♭3, 5 and 7 are this minor-major 7th chord.`, 'omt');
-    add('Harmonic minor', root, 'color', `Also holds 1, ♭3, 5 and 7, with a darker ♭6th.`, 'hmin');
+    add('Melodic minor', root, 'easy', `Its 1, \u266d3, 5 and 7 are this minor-major 7th chord.`, 'omt');
+    add('Harmonic minor', root, 'color', `Also holds 1, \u266d3, 5 and 7, with a darker \u266d6th.`, 'hmin');
   } else if (q === 'hdim') {
-    add('Locrian', root, 'easy', `The scale chord-scale theory pairs with a half-diminished (m7♭5) chord.`, 'omt');
-    add('Minor pentatonic', (root + 3) % 12, 'easy', `${names[(root + 3) % 12]} minor pentatonic: five notes of ${R} Locrian that hold the chord's ♭3rd, ♭5th and ♭7th. An easy shortcut; its ${names[(root + 1) % 12]} sits a half step above the root, so pass through it rather than stopping on it.`, 'calc', true);
+    add('Locrian', root, 'easy', `The scale chord-scale theory pairs with a half-diminished (m7\u266d5) chord.`, 'omt');
+    add('Minor pentatonic', (root + 3) % 12, 'easy', `${names[(root + 3) % 12]} minor pentatonic: five notes of ${R} Locrian that hold the chord's \u266d3rd, \u266d5th and \u266d7th. An easy shortcut; its ${names[(root + 1) % 12]} sits a half step above the root, so pass through it rather than stopping on it.`, 'calc', true);
   } else if (q === 'dim' || q === 'dim7') {
     add('Diminished (whole-half)', root, 'easy', `Symmetrical whole-step, half-step scale: the scale for a diminished chord.`, 'burton');
   } else if (q === 'aug') {
-    add('Whole tone', root, 'easy', `Six notes a whole step apart. It holds the augmented chord's 1, 3 and ♯5.`, 'calc');
+    add('Whole tone', root, 'easy', `Six notes a whole step apart. It holds the augmented chord's 1, 3 and \u266f5.`, 'calc');
   } else if (q === 'sus' || q === 'sus7') {
-    add('Mixolydian', root, 'easy', `Holds the sus chord's 1, 4, 5 (and ♭7).`, 'omt');
-    add('Major pentatonic', (root + 10) % 12, 'easy', `${names[(root + 10) % 12]} major pentatonic: 1, 2, 4, 5 and ♭7 of ${R}, no 3rd, so it keeps the open sus sound.`, 'calc', true);
+    add('Mixolydian', root, 'easy', `Holds the sus chord's 1, 4, 5 (and \u266d7).`, 'omt');
+    add('Major pentatonic', (root + 10) % 12, 'easy', `${names[(root + 10) % 12]} major pentatonic: 1, 2, 4, 5 and \u266d7 of ${R}, no 3rd, so it keeps the open sus sound.`, 'calc', true);
   } else if (q === 'five') {
     add('Minor pentatonic', root, 'easy', `A power chord has no 3rd, so both minor and major pentatonics fit. Minor sounds like rock.`, 'yamaha');
     add('Major pentatonic', root, 'easy', `Major pentatonic over a power chord: a brighter, country-rock sound.`, 'yamaha');
-    add('Blues', root, 'blues', `Minor pentatonic plus the ♭5 blue note.`, 'yamaha');
+    add('Blues', root, 'blues', `Minor pentatonic plus the \u266d5 blue note.`, 'yamaha');
   }
   // 6. the whole-key pentatonics: easy home bases over any chord of the key
   if (o.blues) {
@@ -2838,7 +2838,7 @@ function progressionScales(chords, key, o) {
 function chordTransition(a, b, scaleA, scaleB) {
   const qa = chordQuality(a.root, a.pcs), qb = chordQuality(b.root, b.pcs);
   const common = a.pcs.filter((p, i) => b.pcs.includes(p) && a.pcs.indexOf(p) === i);
-  const guidesOf = (c, q) => c.pcs.filter((p) => ['3rd', '7th', '♭3rd'].includes(toneRole(c.root, p, q)) || (q === 'sus' || q === 'sus7' || q === 'five') && toneRole(c.root, p, q) === '4th');
+  const guidesOf = (c, q) => c.pcs.filter((p) => ['3rd', '7th', '\u266d3rd'].includes(toneRole(c.root, p, q)) || (q === 'sus' || q === 'sus7' || q === 'five') && toneRole(c.root, p, q) === '4th');
   const ga = guidesOf(a, qa), gb = guidesOf(b, qb);
   const moves = ga.map((p) => {
     let best = null;
@@ -2914,9 +2914,9 @@ function notesFromPitch(frames, o) {
 
 /* ---------- Turning a chord into its triad, 7th or 9th, the way the key would ----------
    A chord that belongs to the key (or to its harmonic minor, or to the parallel key) gets the 7th and 9th from that scale,
-   stacking 3rds: I → Imaj7 → Imaj9, ii → ii7 → ii9, V → V7 → V9, and in a minor key V7 → V7♭9 and IV → IV7 (Dorian). Notes outside every
-   scale fall back to the usual choice: major → 7 (a secondary dominant), minor → m7, diminished → dim7. */
-const SYM_OF_7 = { '4,7,11': 'maj7', '4,7,10': '7', '3,7,10': 'm7', '3,6,10': 'm7♭5', '3,6,9': '°7', '3,7,11': 'm(maj7)', '4,8,11': null, '4,8,10': null };
+   stacking 3rds: I \u2192 Imaj7 \u2192 Imaj9, ii \u2192 ii7 \u2192 ii9, V \u2192 V7 \u2192 V9, and in a minor key V7 \u2192 V7\u266d9 and IV \u2192 IV7 (Dorian). Notes outside every
+   scale fall back to the usual choice: major \u2192 7 (a secondary dominant), minor \u2192 m7, diminished \u2192 dim7. */
+const SYM_OF_7 = { '4,7,11': 'maj7', '4,7,10': '7', '3,7,10': 'm7', '3,6,10': 'm7\u266d5', '3,6,9': '\u00b07', '3,7,11': 'm(maj7)', '4,8,11': null, '4,8,10': null };
 function chordFamily(root, pcs) {
   const iv = new Set(pcs.map((p) => ((p - root) % 12 + 12) % 12));
   if (iv.has(3) && iv.has(6) && !iv.has(7)) return 'dim';
@@ -2928,7 +2928,7 @@ function chordFamily(root, pcs) {
 function chordAtLevel(root, pcs, level, key) {
   root = ((root % 12) + 12) % 12;
   const fam = chordFamily(root, pcs);
-  if (level === 'triad') return { maj: '', dom: '', min: 'm', dim: '°', aug: '+', sus4: 'sus4', sus2: 'sus2' }[fam];
+  if (level === 'triad') return { maj: '', dom: '', min: 'm', dim: '\u00b0', aug: '+', sus4: 'sus4', sus2: 'sus2' }[fam];
   if (fam === 'sus4' || fam === 'sus2') return '7sus4';
   if (fam === 'aug') return '+';
   const triad = [root, (root + (fam === 'min' || fam === 'dim' ? 3 : 4)) % 12, (root + (fam === 'dim' ? 6 : 7)) % 12];
@@ -2936,8 +2936,8 @@ function chordAtLevel(root, pcs, level, key) {
   if (key && Number.isInteger(key.tonic)) {
     const T = key.tonic, minor = key.mode === 'minor';
     scales.push(keyScale(T, minor ? 'minor' : 'major'));
-    if (minor) scales.push([0, 2, 3, 5, 7, 8, 11].map((s) => (T + s) % 12));   // harmonic minor: V7, vii°7
-    if (minor) scales.push([0, 2, 3, 5, 7, 9, 10].map((s) => (T + s) % 12));  // Dorian: the major IV of a minor key (Am – D7)
+    if (minor) scales.push([0, 2, 3, 5, 7, 8, 11].map((s) => (T + s) % 12));   // harmonic minor: V7, vii\u00b07
+    if (minor) scales.push([0, 2, 3, 5, 7, 9, 10].map((s) => (T + s) % 12));  // Dorian: the major IV of a minor key (Am \u2013 D7)
     scales.push(keyScale(T, minor ? 'major' : 'minor'));                         // the parallel key: borrowed chords
   }
   for (const sc of scales) {
@@ -2949,17 +2949,17 @@ function chordAtLevel(root, pcs, level, key) {
     if (level === '7th') return s7;
     const n9 = at(1);
     if (n9 === 2) return { maj7: 'maj9', '7': '9', m7: 'm9' }[s7] || s7;
-    if (n9 === 1 && s7 === '7') return '7♭9';
-    return s7;   // a ♭9 on a minor or diminished chord is not a usual 9th chord: keep the 7th
+    if (n9 === 1 && s7 === '7') return '7\u266d9';
+    return s7;   // a \u266d9 on a minor or diminished chord is not a usual 9th chord: keep the 7th
   }
-  if (level === '7th') return { maj: '7', dom: '7', min: 'm7', dim: '°7' }[fam];
-  return { maj: '9', dom: '9', min: 'm9', dim: '°7' }[fam];
+  if (level === '7th') return { maj: '7', dom: '7', min: 'm7', dim: '\u00b07' }[fam];
+  return { maj: '9', dom: '9', min: 'm9', dim: '\u00b07' }[fam];
 }
 
 /* ---------- MIDI files for a DAW ----------
    A standard MIDI file (type 1, 480 ticks per quarter note): a first track with the name, tempo, time signature, key
    signature and the chord names as markers, then one track per part (chords, bass, melody), each with its own channel and
-   General MIDI instrument. Any DAW opens it: Ableton, Logic, FL Studio, Cubase, Reaper, GarageBand… */
+   General MIDI instrument. Any DAW opens it: Ableton, Logic, FL Studio, Cubase, Reaper, GarageBand\u2026 */
 const MIDI_PPQ = 480;
 const KEY_SHARPS = { 0: 0, 7: 1, 2: 2, 9: 3, 4: 4, 11: 5, 6: 6, 1: -5, 8: -4, 3: -3, 10: -2, 5: -1 };   // major keys on the circle
 function midiFile(song) {
@@ -3028,7 +3028,7 @@ function chordParts(chords, bpm, o) {
       play.forEach((n) => { if (n.tick >= t0 && n.tick < t0 + c.beats * MIDI_PPQ) n.dur = Math.max(30, t0 + c.beats * MIDI_PPQ - n.tick - 10); });
     }
     let b = Number.isInteger(c.bass) ? c.bass : c.tones[0].pc;
-    let m = 36 + ((b - 0 + 12) % 12); if (m > 43) m -= 12;   // E1–B1 / C2–G2: the low register of a bass guitar
+    let m = 36 + ((b - 0 + 12) % 12); if (m > 43) m -= 12;   // E1\u2013B1 / C2\u2013G2: the low register of a bass guitar
     bass.push({ tick: t0, dur: Math.max(60, c.beats * MIDI_PPQ - 20), midi: m, vel: 96 });
   });
   return { chords: play, bass, markers };
