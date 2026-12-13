@@ -12,7 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="Fretboard">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
-<body><title>Fretboard Library</title>
+<body>
+<title>Fretboard Library</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7126,40 +7127,71 @@ if (typeof module !== 'undefined') {
     if (a.d) o.d = 1;                                    // the lower note of a double-stop
     return o;
   }
-  // pitch moves on a detune parameter (cents)
+  // pitch moves on a detune parameter (cents).
+  // How a real bend moves: the note is picked, the finger starts pushing a moment later, the pitch rises along an S-curve
+  // (slow start, fast middle, easing in at the top), lands a hair under the target and settles onto it. A release
+  // falls the same way. Exponential snaps or straight lines sound robotic, so every move here uses that curve.
+  const BEND_CURVE = (() => { const c = new Float32Array(48); for (let i = 0; i < 48; i++) { const x = i / 47; c[i] = x * x * (3 - 2 * x); } return c; })();
+  function artMove(param, from, to, at, len) {
+    const c = new Float32Array(BEND_CURVE.length);
+    for (let i = 0; i < c.length; i++) c[i] = from + (to - from) * BEND_CURVE[i];
+    param.setValueCurveAtTime(c, at, len);
+  }
   function artPitch(param, A, t, dur, legato) {
     if (!A || !param || !param.setValueAtTime) return;
-    if (A.k === 'bend' && !A.m) {   // pick the fretted note, then push the string up: quick at first, easing into the target
-      const t1 = t + Math.min(0.08, dur * 0.16), rise = Math.max(0.07, Math.min(0.2, dur * 0.3));
-      param.setValueAtTime(0, t); param.setValueAtTime(0, t1); param.setTargetAtTime(A.s * 100, t1, rise / 3);
-    } else if (A.k === 'rel') {   // already bent up: hold it a moment, then let it down
-      const t1 = t + (legato ? 0.02 : Math.min(0.24, dur * 0.4)), fall = legato ? 0.06 : 0.09;
-      param.setValueAtTime(A.s * 100, t); param.setValueAtTime(A.s * 100, t1); param.setTargetAtTime(0, t1, fall / 3);
-    } else if (A.k === 'bend' && A.m) {   // two-step: up a step less, hold it, then on to the top
-      const t1 = t + Math.min(0.08, dur * 0.14), t2 = t + Math.max(0.3, dur * 0.5);
-      param.setValueAtTime(0, t); param.setValueAtTime(0, t1); param.setTargetAtTime((A.s - 1) * 100, t1, 0.05);
-      param.setValueAtTime((A.s - 1) * 100, t2); param.setTargetAtTime(A.s * 100, t2, 0.05);
-    } else if (A.k === 'curl') {   // a quarter-tone blues curl: nudged sharp and left there
-      param.setValueAtTime(0, t); param.setTargetAtTime(32, t + 0.04, 0.05);
-    } else if (A.k === 'slide') {
-      const from = legato && Number.isFinite(A.from) ? A.from : (A.f || -2);
-      const glide = legato ? Math.min(0.11, 0.03 + Math.abs(from) * 0.014) : Math.min(0.09, 0.03 + Math.abs(from) * 0.012);
-      param.setValueAtTime(from * 100, t); param.linearRampToValueAtTime(0, t + glide);
-    }
+    try {
+      param.setValueAtTime(0, t);
+      if (A.k === 'bend' && !A.m) {
+        const t1 = t + Math.min(0.06, dur * 0.12), rise = Math.max(0.1, Math.min(0.24, dur * 0.28));
+        artMove(param, 0, A.s * 97, t1, rise);                       // a touch under the pitch\u2026
+        param.setTargetAtTime(A.s * 100, t1 + rise + 0.002, 0.035);  // \u2026then settled onto it by ear
+      } else if (A.k === 'bend' && A.m) {   // two-step: up to a step below the top, held in tune, then on to the top
+        const t1 = t + Math.min(0.06, dur * 0.1), r1 = Math.max(0.1, Math.min(0.2, dur * 0.2));
+        const t2 = Math.max(t1 + r1 + 0.12, t + dur * 0.48), r2 = Math.max(0.08, Math.min(0.16, dur * 0.15));
+        artMove(param, 0, (A.s - 1) * 98, t1, r1);
+        param.setTargetAtTime((A.s - 1) * 100, t1 + r1 + 0.002, 0.03);
+        param.setValueAtTime((A.s - 1) * 100, t2);
+        artMove(param, (A.s - 1) * 100, A.s * 98, t2 + 0.001, r2);
+        param.setTargetAtTime(A.s * 100, t2 + r2 + 0.003, 0.03);
+      } else if (A.k === 'rel') {   // already bent up: hold it a moment, then let it down
+        const t1 = t + (legato ? 0.015 : Math.min(0.22, dur * 0.38)), fall = legato ? 0.07 : Math.max(0.1, Math.min(0.18, dur * 0.25));
+        param.setValueAtTime(A.s * 100, t);
+        artMove(param, A.s * 100, 0, t1, fall);
+      } else if (A.k === 'curl') {   // a quarter-tone blues curl: nudged sharp and left there
+        artMove(param, 0, 30, t + 0.03, 0.1);
+      } else if (A.k === 'slide') {
+        const from = legato && Number.isFinite(A.from) ? A.from : (A.f || -2);
+        const glide = legato ? Math.min(0.11, 0.03 + Math.abs(from) * 0.014) : Math.min(0.09, 0.03 + Math.abs(from) * 0.012);
+        param.setValueAtTime(from * 100, t); param.linearRampToValueAtTime(0, t + glide);
+      }
+    } catch (e) { try { param.cancelScheduledValues(t); param.setValueAtTime(A.k === 'bend' ? A.s * 100 : 0, t); } catch (e2) {} }
   }
+  // Vibrato as a guitarist makes it: on a fretted note the finger pushes the string, so the pitch only goes UP and back;
+  // on a bent note the finger lets it off a little, so the pitch only goes DOWN and back (never sharp of the target).
+  // The rate wanders slightly, as a hand does.
   function artVibrato(c, param, A, t, dur) {
     if (!A || !A.v || !param) return;
-    const start = t + (A.k === 'bend' ? Math.max(0.22, Math.min(0.45, dur * 0.35)) : Math.max(0.1, Math.min(0.28, dur * 0.25)));
+    const bentUp = A.k === 'bend';
+    const start = t + (bentUp ? Math.max(0.3, Math.min(0.5, dur * 0.4)) : Math.max(0.1, Math.min(0.28, dur * 0.25)));
     const end = t + dur + 0.35;
     if (start >= end - 0.08) return;
+    const d = A.v === 2 ? 42 : 22;   // full swing in cents: wide rock and blues vibrato, or a gentle singing one
+    const rate = (A.v === 2 ? 5.0 : 5.7) + (Math.random() - 0.5) * 0.5;
     const lfo = c.createOscillator();
     lfo.type = 'sine';
-    lfo.frequency.value = A.v === 2 ? 5.1 : 5.8;
-    const depth = c.createGain();
-    const d = A.v === 2 ? 38 : 19;   // cents: wide rock and blues vibrato, or a gentle singing one
-    depth.gain.setValueAtTime(0, t); depth.gain.setValueAtTime(0, start); depth.gain.linearRampToValueAtTime(d, start + 0.22);
-    lfo.connect(depth); depth.connect(param);
+    lfo.frequency.setValueAtTime(rate, t);
+    lfo.frequency.linearRampToValueAtTime(rate * (0.94 + Math.random() * 0.1), end);
+    const amp = c.createGain();
+    amp.gain.setValueAtTime(0, t); amp.gain.setValueAtTime(0, start); amp.gain.linearRampToValueAtTime(d / 2, start + 0.25);
+    lfo.connect(amp); amp.connect(param);
     lfo.start(t); lfo.stop(end);
+    if (c.createConstantSource) {   // the centre of the swing sits above (fretted) or below (bent) the note
+      const k = c.createConstantSource();
+      const off = c.createGain();
+      off.gain.setValueAtTime(0, t); off.gain.setValueAtTime(0, start); off.gain.linearRampToValueAtTime((bentUp ? -1 : 1) * d / 2, start + 0.25);
+      k.connect(off); off.connect(param);
+      k.start(t); k.stop(end);
+    }
   }
   let NOISE = null;
   function noiseAt(c, t, len, type, freq, q, vol, dest) {
@@ -7265,11 +7297,16 @@ if (typeof module !== 'undefined') {
       if (A.k === 'slide') noiseAt(c, t, o.legato ? 0.08 : 0.06, 'bandpass', 2600, 1.1, (o.vol || 0.2) * 0.05, out);   // the finger along the wound string
       if (A.k === 'tap') noiseAt(c, t, 0.014, 'bandpass', 2800, 0.8, (o.vol || 0.2) * 0.12, out);   // the fingertip striking the fret
       if (o.legato && (A.k === 'ham' || A.k === 'pull')) noiseAt(c, t, 0.018, 'bandpass', A.k === 'ham' ? 900 : 1600, 0.9, (o.vol || 0.2) * 0.07, out);
-      if (A.p) {   // pinch harmonic: the squeal a twelfth above, riding the same bend
-        const os = c.createOscillator(); os.type = 'triangle'; os.frequency.value = 440 * Math.pow(2, (play + 19 - 69) / 12);
-        const pg = c.createGain(); pg.gain.setValueAtTime(0.0001, t); pg.gain.linearRampToValueAtTime((o.vol || 0.2) * 0.35, t + 0.01); pg.gain.setTargetAtTime(0, t + 0.05, Math.max(0.15, dur * 0.4));
-        os.connect(pg); pg.connect(out); artPitch(os.detune, A, t, dur, false); artVibrato(c, os.detune, A, t, dur);
-        os.start(t); os.stop(t + dur + 0.6);
+      if (A.p) {   // pinch harmonic: the same string played back a 12th higher (the 3rd harmonic), filtered to its squeal, riding the same bend
+        const s2 = c.createBufferSource();
+        s2.buffer = buf;
+        s2.playbackRate.value = 3 * (o.tune ? Math.pow(2, o.tune / 1200) : 1);
+        const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 440 * Math.pow(2, (play - 69) / 12) * 2.4;
+        const pkf = c.createBiquadFilter(); pkf.type = 'peaking'; pkf.frequency.value = Math.min(9000, 440 * Math.pow(2, (play - 69) / 12) * 3); pkf.Q.value = 2; pkf.gain.value = 9;
+        const pg = c.createGain(); pg.gain.setValueAtTime(0.0001, t); pg.gain.linearRampToValueAtTime(v * 0.55, t + 0.008); pg.gain.setTargetAtTime(0, t + 0.06, Math.max(0.2, dur * 0.45));
+        s2.connect(hp); hp.connect(pkf); pkf.connect(pg); pg.connect(out);
+        artPitch(s2.detune, A, t, dur, false); artVibrato(c, s2.detune, A, t, dur);
+        s2.start(t, off); s2.stop(t + Math.min((buf.duration - off) / 3, dur + 0.6));
       }
     }
     src.start(t, off);
@@ -13362,6 +13399,7 @@ if (typeof module !== 'undefined') {
     for (const [pl, ws] of players) if (has.apply(null, ws)) { o.style = pl; o.player = pl; o.heard.push('like ' + AI_STYLES[pl].name); break; }
     if (!o.style) for (const [st, ws] of styles) if (has.apply(null, ws)) { o.style = st; o.heard.push(SNAME[st] || st); break; }
     if (!o.style && AI.player && AI_STYLES[AI.player]) { o.style = AI.player; o.player = AI.player; o.heard.push('like ' + AI_STYLES[AI.player].name); }
+    if (o.style === 'mayer' && !o.qa) o.qa = true;
     if (has('percussive', 'body tap', 'golpe', 'percussion')) { o.perc = true; o.heard.push('percussive'); }
     if (has('tapping', 'tapped', 'two-hand', 'two hand')) { o.tapMul = 3; o.heard.push('tapping'); }
     if (has('double stop', 'double-stop', 'doublestop', 'in thirds', 'in sixths')) { o.dsMul = 3; o.heard.push('double-stops'); }
@@ -13466,6 +13504,12 @@ if (typeof module !== 'undefined') {
     mayer: ['Guitar World: John Mayer\u2019s lyrical solos', 'https://www.guitarworld.com/lessons/john-mayer-lyrical-solos'],
     mayer2: ['Guitar World: blues intros like Kenny Wayne Shepherd and John Mayer', 'https://guitarworld.com/lessons/blues-guitar-intros-kenny-wayne-shepherd-and-john-mayer'],
     norgaard: ['Norgaard (2014), How jazz musicians improvise, Music Perception', 'https://scholarworks.gsu.edu/music_facpub/78'],
+    gilmour3: ['Guitar Player: David Gilmour sings his solos first', 'https://www.guitarplayer.com/guitarists/david-gilmour-on-appraoaching-eaching-guitar-solo-differently'],
+    perks: ['Perks: David Gilmour, defining the \u201cmelodic\u201d guitarist (University of Kent)', 'https://kar.kent.ac.uk/id/document/3443102'],
+    mayer3: ['MusicRadar: John Mayer on keeping motifs and phrasing', 'https://www.musicradar.com/news/john-mayer-blues-player'],
+    henson3: ['MusicRadar: Polyphia, \u201cwe make rap music through guitars\u201d', 'https://www.musicradar.com/news/polyphia-we-make-rap-music-through-guitars'],
+    asato2: ['Gearnews: Mateus Asato on phrasing like a singer', 'https://gearnews.com/?p=180326'],
+    flamenco: ['Foggo: flamenco, musical structure and improvisation (ITU)', 'https://dergipark.org.tr/en/download/article-file/1578543'],
     pressing: ['Pressing, Improvisation: methods and models (Oxford)', 'https://academic.oup.com/book/8555/chapter/154434270'],
     berklee: ['Berklee Online: Basic Improvisation', 'https://online.berklee.edu/courses/basic-improvisation'],
     yamaha: ['Yamaha: major and minor pentatonic scales', 'https://hub.yamaha.com/guitars/g-how-to/a-guitarists-guide-to-major-and-minor-pentatonic-scales'],
@@ -13527,12 +13571,12 @@ if (typeof module !== 'undefined') {
     lukthung: { name: 'Luk thung', desc: 'a constrained major pentatonic line (1 2 3 5 6) with little turning ornaments at the phrase ends, like the khran in Thai singing', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 3, 5, 7, 10]) : at(k, [0, 2, 4, 7, 9])), rh: (g) => [[[0, 2], [2, 1], [3, 1], [4, 2], [6, 2]], [[0, 1], [1, 1], [2, 2], [4, 4]], [[0, 3], [3, 1], [4, 4]]], turns: true, motif: 0.5, src: ['thai'] },
     morlam: { name: 'Mor lam', desc: 'a khaen lai mode over one drone chord: lai yai (the minor pentatonic) or lai sutsanaen, in quick repeating cells', scale: (k, mode, o) => (mode === 'minor' || (o && o.mood < 0) ? at(k, [0, 3, 5, 7, 10]) : at(k, [0, 2, 5, 7, 9])), rh: (g) => (g === 4 ? [[[0, 0.5], [0.5, 0.5], [1, 1], [2, 0.5], [2.5, 0.5], [3, 1], [4, 0.5], [4.5, 0.5], [5, 1], [6, 2]]] : [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 2]]]), repeatOK: true, motif: 0.8, src: ['khaen', 'thai'] },
     // players: each one's vocabulary (scale, rhythm, techniques), from lessons and interviews about how they play
-    ichika: { name: 'Ichika Nito', player: true, desc: 'a ringing clean tone, sparse phrases that open into rhythmic two-hand tapping, smooth legato, finger slides and chiming harmonics over lush 7th and 9th chords', chordScale: true, rh: (g) => [[[0, 1], [1.5, 0.5], [2, 1], [3.5, 0.5], [4, 2], [6.5, 1.5]], [[0, 2], [2.5, 0.5], [3, 1], [4, 4]], [[0.5, 0.5], [1, 1], [2, 2], [4, 1], [5, 3]], [[0, 3], [3, 1], [4, 4]]].map((r) => (g === 4 ? r : r.map(([a, l]) => [Math.round(a), Math.max(1, Math.round(l))]))), guide: true, motif: 0.7, src: ['ichika', 'ichika2'] },
-    henson: { name: 'Tim Henson (Polyphia)', player: true, desc: 'hybrid-picked lines over trap-style rhythms: quick bursts and sudden rests, a tapped note grabbed here and there, harmonics and harmonic-minor flamenco colour, and no blues bends', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 8, 11]) : at(k, MAJ)), rh: (g) => (g === 4 ? [[[0, 0.5], [0.5, 0.5], [1, 0.5], [1.5, 0.5], [2, 1], [4, 0.5], [4.5, 0.5], [5, 1], [6.5, 1.5]], [[0, 1], [1, 0.5], [1.5, 0.5], [2, 0.5], [2.5, 0.5], [3, 1], [5, 0.5], [5.5, 0.5], [6, 2]], [[0.5, 0.5], [1, 0.5], [1.5, 0.5], [2, 2], [4, 0.5], [4.5, 0.5], [5, 0.5], [5.5, 0.5], [6, 1], [7, 1]]] : [[[0, 1], [1, 1], [2, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 2], [5, 1], [6, 2]], [[1, 1], [2, 1], [3, 1], [4, 2], [7, 1]]]), approach: true, arp: true, motif: 0.6, src: ['henson', 'henson2'] },
-    marcin: { name: 'Marcin', player: true, desc: 'a classical left hand and flamenco drive: harmonic-minor runs, hammer-ons and two-hand tapping, harmonics, and the guitar body played as a drum (palm for the kick, nails for the golpe)', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 8, 11]) : at(k, MAJ)), rh: (g) => (g === 4 ? [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 0.5], [4.5, 0.5], [5, 0.5], [5.5, 0.5], [6, 2]], [[0, 0.5], [0.5, 0.5], [1, 0.5], [1.5, 0.5], [2, 2], [4, 1], [5, 1], [6, 2]], [[0, 2], [2, 0.5], [2.5, 0.5], [3, 1], [4, 4]]] : [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 2], [6, 2]], [[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 2]], [[0, 2], [2, 1], [3, 1], [4, 4]]]), arp: true, motif: 0.6, src: ['marcin', 'marcin2'] },
-    asato: { name: 'Mateus Asato', player: true, desc: 'lyrical neo-soul: double-stops in 3rds and 6ths around the chords, single-string melodies with slides, ghost notes, and a quick pentatonic run now and then', chordScale: true, rh: (g) => [[[0, 1.5], [1.5, 0.5], [2, 2], [4, 1], [5, 1], [6, 2]], [[0.5, 0.5], [1, 1], [2, 1], [3, 1], [4, 4]], [[0, 2], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]]].map((r) => (g === 4 ? r : r.map(([a, l]) => [Math.round(a), Math.max(1, Math.round(l))]))), guide: true, approach: true, motif: 0.6, src: ['asato'] },
-    gilmour: { name: 'David Gilmour', player: true, desc: 'few notes and lots of space: the minor pentatonic with the natural minor\u2019s colours, slow whole-step and two-step bends, pre-bends, backward slides and a singing vibrato on long notes', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 10]) : at(k, [0, 2, 4, 5, 7, 9])), rh: (g) => [[[0, 3], [3, 1], [4, 4]], [[0, 6]], [[1, 1], [2, 6]], [[0, 2], [4, 4]], [[0, 1], [1, 1], [2, 2], [4, 4]]], guide: true, motif: 0.5, src: ['gilmour', 'gilmour2'] },
-    mayer: { name: 'John Mayer', player: true, desc: 'vocal blues phrasing: minor and major pentatonic mixed (the \u266d3 curled toward the 3rd), the 9th added, B.B. King\u2019s vibrato, double-stops and question-and-answer phrases', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 10]) : at(k, [0, 2, 3, 4, 7, 9, 10])), rh: (g) => [[[0, 1], [1, 1], [2, 2], [4, 3], [7, 1]], [[0, 2], [2, 1], [3, 1], [4, 4]], [[1, 1], [2, 1], [3, 1], [4, 4]], [[0, 3], [3, 1], [4, 2], [6, 2]]], guide: true, motif: 0.7, src: ['mayer', 'mayer2'] },
+    ichika: { name: 'Ichika Nito', player: true, desc: 'math-rock rhythm and jazz chord tones in a ringing clean tone: sparse phrases that open into melodies tapped with both hands, smooth legato, finger slides and harmonic chimes at the ends of phrases', chordScale: true, rh: (g) => [[[0, 1], [1.5, 0.5], [2, 1], [3.5, 0.5], [4, 2], [6.5, 1.5]], [[0, 2], [2.5, 0.5], [3, 1], [4, 4]], [[0.5, 0.5], [1, 1], [2, 2], [4, 1], [5, 3]], [[0, 3], [3, 1], [4, 4]], [[0, 1.5], [1.5, 1.5], [3, 1], [4, 1.5], [5.5, 1.5], [7, 1]]].map((r) => (g === 4 ? r : r.map(([a, l]) => [Math.round(a), Math.max(1, Math.round(l))]))), guide: true, motif: 0.7, src: ['ichika', 'ichika2'] },
+    henson: { name: 'Tim Henson (Polyphia)', player: true, desc: 'rhythm first, like rap through a guitar: one catchy hook cell repeated bar after bar, repeated-note \u201cflows\u201d, quick bursts and sudden rests, a tapped note grabbed here and there, harmonics, harmonic-minor colour and no blues bends', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 8, 11]) : at(k, MAJ)), rh: (g) => (g === 4 ? [[[0, 0.5], [0.5, 0.5], [1, 0.5], [1.5, 0.5], [2, 1], [4, 0.5], [4.5, 0.5], [5, 1], [6.5, 1.5]], [[0, 1], [1, 0.5], [1.5, 0.5], [2, 0.5], [2.5, 0.5], [3, 1], [5, 0.5], [5.5, 0.5], [6, 2]], [[0.5, 0.5], [1, 0.5], [1.5, 0.5], [2, 2], [4, 0.5], [4.5, 0.5], [5, 0.5], [5.5, 0.5], [6, 1], [7, 1]]] : [[[0, 1], [1, 1], [2, 1], [4, 1], [5, 1], [6, 2]], [[0, 1], [1, 1], [2, 2], [5, 1], [6, 2]], [[1, 1], [2, 1], [3, 1], [4, 2], [7, 1]]]), approach: true, arp: true, motif: 0.9, repeatOK: true, src: ['henson', 'henson2', 'henson3'] },
+    marcin: { name: 'Marcin', player: true, desc: 'one guitar playing a whole band: the thumb on the bass, the fingers on the melody, the body as the drums (palm for the kick, nails for the golpe), with flamenco picado runs, hammer-ons, tapping and harmonics in harmonic minor', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 8, 11]) : at(k, MAJ)), rh: (g) => (g === 4 ? [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 0.5], [4.5, 0.5], [5, 0.5], [5.5, 0.5], [6, 2]], [[0, 0.5], [0.5, 0.5], [1, 0.5], [1.5, 0.5], [2, 2], [4, 1], [5, 1], [6, 2]], [[0, 2], [2, 0.5], [2.5, 0.5], [3, 1], [4, 4]]] : [[[0, 1], [1, 1], [2, 1], [3, 1], [4, 2], [6, 2]], [[0, 1], [1, 1], [2, 2], [4, 1], [5, 1], [6, 2]], [[0, 2], [2, 1], [3, 1], [4, 4]]]), arp: true, motif: 0.6, src: ['marcin', 'marcin2'] },
+    asato: { name: 'Mateus Asato', player: true, desc: 'phrasing like an R&B singer: melody first, tiny \u201cmicro slides\u201d into notes, quick vocal-style runs into held notes, double-stops in 3rds and 6ths, ghost notes, and room to breathe', chordScale: true, rh: (g) => [[[0, 1.5], [1.5, 0.5], [2, 2], [4, 1], [5, 1], [6, 2]], [[0.5, 0.5], [1, 1], [2, 1], [3, 1], [4, 4]], [[0, 2], [2, 1], [3, 1], [4, 1], [5, 1], [6, 2]]].map((r) => (g === 4 ? r : r.map(([a, l]) => [Math.round(a), Math.max(1, Math.round(l))]))), guide: true, approach: true, motif: 0.6, src: ['asato', 'asato2'] },
+    gilmour: { name: 'David Gilmour', player: true, desc: 'solos that are melodies you could sing: few notes, lots of space, an unusual vocal leap now and then, slow whole-step and two-step bends, pre-bends and a singing vibrato on long notes', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 10]) : at(k, [0, 2, 4, 5, 7, 9])), rh: (g) => [[[0, 3], [3, 1], [4, 4]], [[0, 6]], [[1, 1], [2, 6]], [[0, 2], [4, 4]], [[0, 1], [1, 1], [2, 2], [4, 4]]], guide: true, motif: 0.6, src: ['gilmour', 'gilmour2', 'gilmour3'] },
+    mayer: { name: 'John Mayer', player: true, desc: 'short, vocal blues phrases built on a motif: starting low and building, question and answer, major and minor pentatonic mixed (the \u266d3 curled toward the 3rd), the 9th added, a shallow, quick vibrato and double-stop \u201cpiano\u201d licks', scale: (k, mode) => (mode === 'minor' ? at(k, [0, 2, 3, 5, 7, 10]) : at(k, [0, 2, 3, 4, 7, 9, 10])), rh: (g) => [[[0, 1], [1, 1], [2, 2], [4, 3], [7, 1]], [[0, 2], [2, 1], [3, 1], [4, 4]], [[1, 1], [2, 1], [3, 1], [4, 4]], [[0, 3], [3, 1], [4, 2], [6, 2]]], guide: true, motif: 0.85, src: ['mayer', 'mayer2', 'mayer3'] },
   };
   // chords for each style's own progression (Roman numerals against the major scale; \u266d lowers)
   const AI_STYLE_PROGS = {
@@ -13947,8 +13991,10 @@ if (typeof module !== 'undefined') {
     const tlvl = o.techLvl !== undefined ? o.techLvl : (AI.tech === undefined ? 1 : AI.tech);
     fixed.notes = aiDevices(aiArticulate(fixed.notes, X, aiRng((seed * 48271 + 11) >>> 0), tlvl), X, aiRng((seed * 69621 + 7) >>> 0), tlvl);
     const used = {};
-    fixed.notes.forEach((n) => { if (n.ds) used.ds = (used.ds || 0) + 1; if (n.a && !n.ds) { const k = n.a.k === 'bend' && n.a.m ? 'multi' : n.a.k; used[k] = (used[k] || 0) + 1; if (n.a.v && n.a.k !== 'vib') used.vib = (used.vib || 0) + 1; } });
+    fixed.notes.forEach((n) => { if (n.run) used[n.run] = (used[n.run] || 0) + 1; if (n.flow) used.flow = (used.flow || 0) + 1; if (n.leap) used.leap = 1; if (n.bs) used.bs = (used.bs || 0) + 1; if (n.ds) used.ds = (used.ds || 0) + 1; if (n.a && !n.ds) { const k = n.a.k === 'bend' && n.a.m ? 'multi' : n.a.k; used[k] = (used[k] || 0) + 1; if (n.a.v && n.a.k !== 'vib') used.vib = (used.vib || 0) + 1; } });
     if (used.multi) used.bend = (used.bend || 0) + used.multi;
+    ['rnb', 'picado', 'flow'].forEach((k) => { if (used[k]) used[k] = Math.max(1, Math.round(used[k] / (k === 'rnb' ? 3 : 4))); });
+    if (used.bs) used.bs = 1;
     const nm = (m) => imNames()[((m % 12) + 12) % 12];
     const degOf = (m, bi) => AI_DEG[((m % 12) - info[bi].root + 12) % 12];
     // explain each bar from the notes it really has
@@ -13957,7 +14003,7 @@ if (typeof module !== 'undefined') {
     form.forEach((f, k) => {
       const b = info[k].b, m = metas[k];
       const inBar = fixed.notes.filter((n) => n.step >= b.start && n.step < b.start + b.steps);
-      const own = inBar.filter((n) => !n.ds && !(n.a && n.a.k === 'perc'));
+      const own = inBar.filter((n) => !n.ds && !n.bs && !(n.a && n.a.k === 'perc'));
       if (f.role === 'rest' || !m || !own.length) { expl.push({ bar: from + k, chord: b.name, tech: 'rest', text: 'Rest: a breath between phrases. A rest before the hook makes it land harder (Berklee).' }); return; }
       const first = own[0].midi, last = own[own.length - 1].midi, pen = own.length > 1 ? own[own.length - 2].midi : null, pen2 = own.length > 2 ? own[own.length - 3].midi : null;
       const isT = (x) => info[k].tones.includes(x % 12);
@@ -13977,12 +14023,17 @@ if (typeof module !== 'undefined') {
       else if (m.cad === 'full') t += ` It lands on ${nm(last)}${isT(last) ? ', the ' + degOf(last, k) + ' of ' + b.name : ''}.`;
       else if (m.cad === 'half') t += ` Half cadence: it stops on ${nm(last)}${isT(last) ? ' (the ' + degOf(last, k) + ' of ' + b.name + ')' : ''}, not the key note, so it sounds like a question.`;
       const says = [];
-      const mel = fixed.notes.filter((n) => !n.ds && !(n.a && n.a.k === 'perc'));
+      const mel = fixed.notes.filter((n) => !n.ds && !n.bs && !(n.a && n.a.k === 'perc'));
       own.forEach((n) => { if (!n.a) return; const j = mel.indexOf(n); const x = aiArtSay(n, j > 0 ? mel[j - 1] : null); if (x && says.indexOf(x) < 0) says.push(x); });
       const nmx = (m) => imNames()[((m % 12) + 12) % 12];
       inBar.filter((n) => n.ds).slice(0, 1).forEach((n) => { const top = own.find((x) => x.step === n.step && x.midi > n.midi); if (top) says.push(`double-stop ${nmx(top.midi)} with ${nmx(n.midi)} a ${top.midi - n.midi <= 4 ? '3rd' : '6th'} below`); });
+      { const r = inBar.find((n) => n.run); if (r) { const tgt = own.find((x) => !x.run && x.step >= r.step); if (tgt) says.unshift(r.run === 'rnb' ? `an R&B vocal run down into ${nmx(tgt.midi)}` : `a flamenco picado run up into ${nmx(tgt.midi)}`); } }
+      { const f = inBar.find((n) => n.flow); if (f) says.unshift(`a rap \u201cflow\u201d: quick repeated ${nmx(f.midi)}s, one of them ghosted`); }
+      { const l = inBar.find((n) => n.leap); if (l) says.unshift(`a vocal leap up an octave to ${nmx(l.midi)}, the kind of jump a singer makes`); }
+      if (inBar.some((n) => n.tapmel)) says.unshift('the melody tapped with both hands');
+      if (inBar.some((n) => n.bs)) says.push('thumb bass under it: the root on beat 1, the 5th on beat 3');
       if (inBar.some((n) => n.a && n.a.k === 'perc')) says.push('body percussion under it: palm thumps on beats 1 and 3, nail golpes on 2 and 4');
-      if (says.length) t += ' On guitar: ' + says.slice(0, 3).join('; ') + (says.length > 3 ? '; and more' : '') + '.';
+      if (says.length) t += ' On guitar: ' + says.slice(0, 4).join('; ') + (says.length > 4 ? '; and more' : '') + '.';
       expl.push({ bar: from + k, chord: b.name, tech: m.role, text: t });
       before = last;
     });
@@ -14365,7 +14416,7 @@ if (typeof module !== 'undefined') {
     marcin: { bend: 0.05, rel: 0, vib: 0.6, slide: 0.6, leg: 1, harm: 0.8, tap: 0.9, perc: 1, curl: 0 },
     asato: { bend: 0.35, rel: 0.2, vib: 0.6, slide: 1, leg: 0.6, harm: 0.25, ghost: 0.5, ds: 1, curl: 0.2 },
     gilmour: { bend: 1.2, rel: 0.7, vib: 1.1, slide: 0.6, leg: 0.8, harm: 0, ds: 0.25, curl: 0.5, multi: 1, wide: 1 },
-    mayer: { bend: 1, rel: 0.5, vib: 1.1, slide: 0.5, leg: 0.7, harm: 0, ds: 0.4, curl: 1, wide: 1 },
+    mayer: { bend: 1, rel: 0.5, vib: 1.1, slide: 0.5, leg: 0.7, harm: 0, ds: 0.6, curl: 1 },
   };
   // the sound a style is usually played with (only for an idea track whose sound you have not chosen)
   const AI_STYLE_INST = { ichika: 'clean', henson: 'nylon', marcin: 'steel', asato: 'clean', gilmour: 'overdrive', mayer: 'clean', rock: 'overdrive', metal: 'distortion', blues: 'overdrive', jazz: 'jazz', funk: 'clean', neosoul: 'clean', country: 'clean', lukthung: 'clean', morlam: 'clean', latin: 'nylon' };
@@ -14405,9 +14456,11 @@ if (typeof module !== 'undefined') {
     const HARM = new Set();
     OPEN.forEach((o) => [12, 19, 24].forEach((k) => HARM.add(o + k)));
     let run = 0;
+    const secStep = 60 / Math.max(30, songEff()) / IM.grid;   // a bend needs time to sound like one: about a third of a second at least
     out.forEach((n, i) => {
       const p = i ? out[i - 1] : null, q = out[i + 1];
       const e8 = n.len / g;
+      const secs = n.len * secStep;
       const touch = !!p && p.step < n.step && p.step + p.len >= n.step && p.midi !== n.midi;
       const endsPhrase = !q || q.step - (n.step + n.len) >= g;
       const wide = W.wide ? 2 : 1;
@@ -14427,9 +14480,9 @@ if (typeof module !== 'undefined') {
       // a natural harmonic to end a phrase, when the note is one the open strings give
       if (e8 >= 2 && endsPhrase && HARM.has(n.midi) && rnd() < P('harm', 1.2)) { n.a = { k: 'harm' }; return; }
       // bends: a held note reached by pushing up the scale note below it (whole step on the plain strings, half step lower down)
-      if (e8 >= 1.5 && n.midi >= 54 && !(p && p.a && p.a.k === 'bend' && p.midi === n.midi)) {
+      if (e8 >= 1.5 && secs >= 0.32 && n.midi >= 54 && !(p && p.a && p.a.k === 'bend' && p.midi === n.midi)) {
         const s = n.midi >= 55 && inSc(n.midi - 2, n.step) ? 2 : inSc(n.midi - 1, n.step) ? 1 : 0;
-        if (W.multi && e8 >= 3 && n.midi >= 60 && inSc(n.midi - 1, n.step) && inSc(n.midi - 3, n.step) && rnd() < P('multi', 0.45)) {
+        if (W.multi && e8 >= 3 && secs >= 0.65 && n.midi >= 60 && inSc(n.midi - 1, n.step) && inSc(n.midi - 3, n.step) && rnd() < P('multi', 0.45)) {
           n.a = { k: 'bend', s: 3, m: 1 };
           if (rnd() < P('vib', 0.9)) n.a.v = wide;
           return;
@@ -14486,7 +14539,7 @@ if (typeof module !== 'undefined') {
       const cand = out.filter((n, i) => n.len >= 2 * g && i < out.length - 1 && !(n.a && n.a.k === 'harm'));
       const pick = cand.filter(() => rnd() < Math.min(0.9, tapW * 0.45)).slice(0, lvl === 2 ? 3 : 2);
       pick.forEach((n) => {
-        const up = [7, 12, 5, 8, 9].map((d) => n.midi + d).find((m) => inSc(m, n.step) && m <= 88);
+        const up = [7, 5, 8, 9, 10].map((d) => n.midi + d).find((m) => inSc(m, n.step) && m <= 88);
         const mid = [2, 3, 1].map((d) => n.midi + d).find((m) => inSc(m, n.step));
         if (!up || !mid) return;
         const cell = [];
@@ -14498,6 +14551,87 @@ if (typeof module !== 'undefined') {
       });
       out.sort((a, b) => a.step - b.step || b.midi - a.midi);
     }
+    // ---- how each player improvises: habits from interviews and lessons ----
+    const P2 = (x) => Math.min(0.95, x * lf);
+    const unit = g >= 2 ? Math.max(1, Math.round(g / 2)) : 1;
+    const melo = () => out.filter((n) => !n.ds && !n.bs && !(n.a && n.a.k === 'perc')).sort((a, b) => a.step - b.step);
+    const isTone = (m, stp) => barOf(stp).tones.includes(pcOf(m));
+    const scaleRun = (from, to, stp) => {   // the scale notes strictly between two pitches, in order from `from`
+      const r = [], d = to > from ? 1 : -1;
+      for (let m = from + d; d > 0 ? m < to : m > to; m += d) if (inSc(m, stp)) r.push(m);
+      return r;
+    };
+    const gapBefore = (list, i) => (i ? list[i].step - (list[i - 1].step + list[i - 1].len) : list[i].step - X.span[0].start);
+    if (st === 'asato') {
+      // micro slides: a tiny slide up from a half step below into a chord tone (he took it from the singers he backs)
+      melo().forEach((n) => { if (!n.a && n.len >= g && isTone(n.midi, n.step) && rnd() < P2(0.35)) n.a = { k: 'slide', f: -1 }; });
+      // R&B vocal runs: after a breath, a quick run down the scale into a held note
+      let made = 0;
+      const list = melo();
+      list.forEach((n, i) => {
+        const gu = Math.floor(gapBefore(list, i) / unit);
+        if (made >= (lvl === 2 ? 3 : 2) || n.len < 2 * g || gu < 2 || rnd() >= P2(0.6)) return;
+        const notesUp = scaleRun(n.midi, n.midi + 9, n.step).slice(0, Math.min(4, gu));
+        if (notesUp.length < 2) return;
+        const seq = notesUp.reverse();
+        seq.forEach((m, k) => out.push({ step: n.step - (seq.length - k) * unit, len: unit, midi: m, v: (n.v || 0.8) * 0.8, run: 'rnb', a: k ? { k: 'pull' } : undefined }));
+        if (!n.a || n.a.k === 'slide') n.a = { k: 'pull' };
+        made++;
+      });
+    }
+    if (st === 'marcin') {
+      // picado: a fast picked scale run (flamenco) climbing into the note that ends a phrase
+      let made = 0;
+      const list = melo();
+      list.forEach((n, i) => {
+        const gu = Math.floor(gapBefore(list, i) / unit);
+        if (made >= 2 || n.len < 2 * g || gu < 3 || rnd() >= P2(0.65)) return;
+        const seq = scaleRun(n.midi - 10, n.midi, n.step).slice(-Math.min(5, gu));
+        if (seq.length < 3) return;
+        seq.forEach((m, k) => out.push({ step: n.step - (seq.length - k) * unit, len: unit, midi: m, v: 0.75 + k * 0.04, run: 'picado' }));
+        made++;
+      });
+      // the thumb plays the bass under the melody: the chord's root on beat 1, its 5th on beat 3
+      X.span.forEach((b) => {
+        const root = b.tones[0].pc, fifth = (root + 7) % 12;
+        const low = (pc) => { let m = 40 + ((pc - 40) % 12 + 12) % 12; return m > 50 ? m - 12 < 40 ? m : m - 12 : m; };
+        for (let k = 0; k * 4 * g < b.steps; k++) {
+          out.push({ step: b.start + k * 4 * g, len: Math.min(2 * g, b.steps - k * 4 * g), midi: low(root), v: 0.7, bs: 1 });
+          if (k * 4 * g + 2 * g < b.steps) out.push({ step: b.start + k * 4 * g + 2 * g, len: Math.min(2 * g, b.steps - k * 4 * g - 2 * g), midi: low(fifth), v: 0.62, bs: 1 });
+        }
+      });
+    }
+    if (st === 'henson') {
+      // rap flow: a beat of quick repeated notes on one pitch, like syllables or a trap hi-hat roll, the middle one ghosted
+      let made = 0;
+      const list = melo();
+      list.forEach((n, i) => {
+        const nx = list[i + 1];
+        const room = (nx ? nx.step : X.span[X.span.length - 1].start + X.span[X.span.length - 1].steps) - n.step;
+        const cnt = g >= 2 ? 4 : 3;
+        if (made >= 2 || room < cnt * unit || n.len > 2 * g || rnd() >= P2(0.4)) return;
+        out = out.filter((x) => x !== n);
+        for (let k = 0; k < cnt; k++) out.push({ step: n.step + k * unit, len: unit, midi: n.midi, v: k === cnt - 1 ? 0.95 : 0.78, flow: 1, a: k === cnt - 2 ? { k: 'ghost' } : undefined });
+        made++;
+      });
+    }
+    if (st === 'ichika') {
+      // a melody tapped with both hands: one phrase up high played entirely as taps, closing on a harmonic chime
+      const list = melo();
+      const bars = X.span.filter((b) => list.filter((n) => n.step >= b.start && n.step < b.start + b.steps && n.midi >= 62).length >= 3);
+      if (bars.length && rnd() < P2(0.75)) {
+        const b = bars[Math.floor(rnd() * bars.length)];
+        list.forEach((n) => { if (n.step >= b.start && n.step < b.start + b.steps && n.midi >= 62 && !(n.a && n.a.k === 'harm')) { n.a = { k: 'tap' }; n.tapmel = 1; } });
+      }
+    }
+    if (st === 'gilmour') {
+      // a vocal leap: one held note jumps up an octave, the unusual leap a voice makes, then sings back down
+      const list = melo();
+      const c = list.filter((n, i) => i > 0 && n.len >= 3 * g && n.midi + 12 <= 86 && Math.abs(n.midi - list[i - 1].midi) <= 4);
+      if (c.length && rnd() < P2(0.8)) { const n = c[Math.floor(rnd() * c.length)]; n.midi += 12; n.leap = 1; if (!n.a) n.a = { k: 'vib', v: 2 }; }
+    }
+    out.forEach((n) => { if (n.a === undefined) delete n.a; else if (n.a) { const a = artClean(n.a); if (a) n.a = a; else delete n.a; } });
+    out.sort((a, b) => a.step - b.step || b.midi - a.midi);
     // double-stops: a held note on a strong beat gets a 3rd or a 6th below it from the scale (neo-soul and blues)
     const dsW = (W.ds || 0) * (X.o.dsMul || 1) * lf;
     if (dsW > 0) {
@@ -14515,7 +14649,7 @@ if (typeof module !== 'undefined') {
     }
     // body percussion under the line: palm thumps on 1 and 3, nail golpes on 2 and 4
     if (st === 'marcin' || X.o.perc) {
-      const low0 = out.reduce((m, n) => Math.min(m, n.midi), 127);
+      const low0 = out.filter((n) => !n.bs).reduce((m, n) => Math.min(m, n.midi), 127);
       const lowest = [1, 2, 3, 4, 5].map((d) => low0 - d).find((m) => inSc(m, X.span[0].start)) || low0 - 2;   // their own row, just under the line
       const beat = 2 * g;
       X.span.forEach((b) => { for (let k = 0; k * beat < b.steps; k++) out.push({ step: b.start + k * beat, len: g, midi: lowest, v: k % 2 ? 0.7 : 0.85, a: { k: 'perc', s: k % 2 ? 2 : 1 } }); });
@@ -14555,6 +14689,11 @@ if (typeof module !== 'undefined') {
     if (used.multi) t.push('Two-step bends: bend to the first pitch, hold it in tune, then push further to the second one, David Gilmour\u2019s trademark.');
     if (used.curl) t.push('Curls: push the minor 3rd a little sharp, not all the way to the major 3rd: that bluesy in-between note.');
     if (used.ds) t.push('Double-stops: two notes on neighbouring strings at once, a 3rd or a 6th apart; slide them together with one hand shape.');
+    if (used.rnb) t.push('Vocal runs: play them light and quick, picking only the first note and pulling off down the scale, and land on the held note right on its beat, the way a singer ends a run.');
+    if (used.picado) t.push('Picado runs: alternate index and middle finger (or strict alternate picking) and accent the note the run lands on.');
+    if (used.flow) t.push('Flows: keep the repeated notes short and even, ghost the third one with the fretting hand, and lean on the fourth.');
+    if (used.leap) t.push('The vocal leap: hear the high note before you play it; sing it first if you can, as David Gilmour does.');
+    if (used.bs) t.push('Thumb bass: let the thumb take the bass notes on the low strings while the fingers play the melody, so one guitar sounds like two.');
     if (used.perc) t.push('Body percussion: slap the top of the guitar near the neck with the palm for the kick, and tap the top with your nails (the golpe) for the snare.');
     if (used.ghost) t.push('Ghost notes: lay the fretting fingers on the strings without pressing, so the pick only gets a click.');
     return t;
@@ -14608,12 +14747,12 @@ if (typeof module !== 'undefined') {
         + (r.style ? `<p class="imai-prog"><b>${AI_STYLES[r.style.id] && AI_STYLES[r.style.id].player ? 'Plays like' : 'Style:'} ${esc(r.style.name)}.</b> ${esc(r.style.desc.charAt(0).toUpperCase() + r.style.desc.slice(1))}. <span class="imai-srcs">From: ${r.style.src.map((k) => `<a href="${AI_SRC[k][1]}" target="_blank" rel="noopener">${esc(AI_SRC[k][0])}</a>`).join(' \u00b7 ')}</span></p>` : '')
         + (r.scaleName ? `<p class="imai-prog"><b>Scale: ${esc(r.scaleName)}.</b> Why: ${esc(r.scaleWhy)}.${r.scaleSrc ? ` <span class="imai-srcs">From: <a href="${r.scaleSrc[1]}" target="_blank" rel="noopener">${esc(r.scaleSrc[0])}</a></span>` : ''}</p>` : '')
         + (AI.scaleNote ? `<p class="imai-prog">${esc(AI.scaleNote)}</p>` : '')
-        + (() => { const u = r.used || {}; const parts = [['bend', 'bend', 'bends'], ['rel', 'release', 'releases'], ['vib', 'vibrato', 'vibratos'], ['slide', 'slide', 'slides'], ['ham', 'hammer-on', 'hammer-ons'], ['pull', 'pull-off', 'pull-offs'], ['harm', 'harmonic', 'harmonics'], ['tap', 'tapped note', 'tapped notes'], ['curl', 'curl', 'curls'], ['ds', 'double-stop', 'double-stops'], ['perc', 'body tap', 'body taps'], ['pm', 'palm mute', 'palm mutes'], ['ghost', 'ghost note', 'ghost notes']].filter(([k]) => u[k]).map(([k, a, b]) => u[k] + ' ' + (u[k] === 1 ? a : b)); const snd = r.inst ? SAMPLED[r.inst] || 'Synth' : null; return (parts.length || snd) ? `<p class="imai-prog"><b>Guitar techniques:</b> ${parts.length ? esc(parts.join(', ')) + ', marked on the roll and in the tab' : r.techLvl ? 'none this time (the line has few held notes)' : 'off'}.${snd ? ` <b>Sound:</b> ${esc(snd)}, the usual sound for this style (change it under the track).` : ''}</p>` : ''; })()
+        + (() => { const u = r.used || {}; const parts = [['bend', 'bend', 'bends'], ['rel', 'release', 'releases'], ['vib', 'vibrato', 'vibratos'], ['slide', 'slide', 'slides'], ['ham', 'hammer-on', 'hammer-ons'], ['pull', 'pull-off', 'pull-offs'], ['harm', 'harmonic', 'harmonics'], ['tap', 'tapped note', 'tapped notes'], ['curl', 'curl', 'curls'], ['ds', 'double-stop', 'double-stops'], ['perc', 'body tap', 'body taps'], ['rnb', 'R&B vocal run', 'R&B vocal runs'], ['picado', 'picado run', 'picado runs'], ['flow', 'rap flow', 'rap flows'], ['leap', 'vocal leap', 'vocal leaps'], ['bs', 'thumb bass line', 'thumb bass lines'], ['pm', 'palm mute', 'palm mutes'], ['ghost', 'ghost note', 'ghost notes']].filter(([k]) => u[k]).map(([k, a, b]) => u[k] + ' ' + (u[k] === 1 ? a : b)); const snd = r.inst ? SAMPLED[r.inst] || 'Synth' : null; return (parts.length || snd) ? `<p class="imai-prog"><b>Guitar techniques:</b> ${parts.length ? esc(parts.join(', ')) + ', marked on the roll and in the tab' : r.techLvl ? 'none this time (the line has few held notes)' : 'off'}.${snd ? ` <b>Sound:</b> ${esc(snd)}, the usual sound for this style (change it under the track).` : ''}</p>` : ''; })()
         + (r.formName ? `<p class="imai-prog"><b>Shape of the idea:</b> ${esc(r.formName)}.${r.hookName ? ' <b>The hook:</b> ' + esc(r.hookName) + '.' : ''}</p>` : '')
         + (AI.chordExpl ? `<p class="imai-prog"><b>Why these chords:</b> ${esc(AI.chordExpl)}.</p>` : '')
         + `<ol class="imai-bars">${r.expl.map((x) => `<li><span>Bar ${x.bar + 1} \u00b7 ${esc(x.chord)}</span>${esc(x.text)}</li>`).join('')}</ol>`
         + `<details class="imai-teach"><summary>Teach me the ideas behind it</summary><ul>${r.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${r.techTips && r.techTips.length ? `<p><b>Playing the techniques</b></p><ul>${r.techTips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="imai-srcs">From: ${AI_TECH_SRC.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' \u00b7 ')}</p>` : ''}<p>Words you can use: slow, fast, sad, happy, high, low, dreamy, dark, mysterious, bittersweet, Spanish, Japanese, rising, falling, blues, jazz, rock, country, funk, pop, question and answer, repeat the riff, lots of space, approach notes, build to a peak, 2 bars, from bar 5, start on Am, end on C, in E minor, with bends, vibrato, slides, legato, harmonics, pinch harmonics, palm mutes, ghost notes, expressive, no techniques. Name a scale to use it: Dorian, Phrygian, Lydian, Mixolydian, natural or harmonic or melodic minor, major or minor pentatonic, blues scale, Phrygian dominant, double harmonic, Hungarian minor, Hirajoshi.</p>`
-        + `<p class="imai-src"><b>How it plays like a guitarist.</b> Studies of improvisers find that they join learned patterns of sound and movement, and that every player\u2019s vocabulary is their own (Charlie Parker\u2019s 48 solos in Norgaard\u2019s study); Pressing\u2019s model describes improvising as chaining event clusters drawn from a knowledge base. So a player style keeps the music-school rules (chord tones on strong beats, a shape, a cadence) and adds that player\u2019s own scale, rhythm, techniques and signature devices: Ichika Nito\u2019s tapping cells and harmonics, Tim Henson\u2019s trap-rhythm bursts and single tapped notes without blues bends, Marcin\u2019s harmonic-minor runs over body percussion, Mateus Asato\u2019s double-stops and slides, David Gilmour\u2019s space and two-step bends, John Mayer\u2019s curled \u266d3s and B.B. King vibrato. It is a sketch of each style, not a copy of their solos. Sources: ${['norgaard', 'pressing', 'ichika', 'henson', 'marcin', 'asato', 'gilmour', 'mayer'].map(srcLink).join(' \u00b7 ')}.</p><p class="imai-src"><b>How it makes it catchy.</b> Each idea starts from a short hook (a rhythm cell and a shape such as a repeated note, a leap that steps back, or a rise and fall) and builds a form around it: AABA, question and answer, a riff three times and an answer, call and response. The hook comes back note for note where the chords allow, because repetition is what makes a hook stick, and the parts between it contrast with it. It writes each idea several ways and keeps the catchiest one that is also unlike your last few takes, so \u201cAnother take\u201d really is different. Sources: <a href="https://online.berklee.edu/takenote/how-to-write-songs-with-killer-hooks/" target="_blank" rel="noopener">Berklee Online: how to write songs with killer hooks</a> \u00b7 <a href="https://www.gold.ac.uk/news/scientists-find-key-to-writing-catchy-pop-hits/" target="_blank" rel="noopener">Goldsmiths, University of London: the earworm study (Jakubowski et al., 2017)</a>.</p><p class="imai-src"><b>How it picks the scale.</b> A scale you name is used as it is. Otherwise words like dreamy, dark, bittersweet or Spanish choose a scale known for that sound (Lydian, Phrygian, Dorian, Phrygian dominant\u2026), as long as it fits your chords; if it does not, it writes chords that fit the scale. With no such words, it picks a scale that fits your chords, and sometimes a different one on the next take. Sources: <a href="https://blog.native-instruments.com/music-modes/" target="_blank" rel="noopener">Native Instruments: the moods of the modes</a> \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/modal-schemas/" target="_blank" rel="noopener">Open Music Theory: modal schemas</a>.</p><p class="imai-src"><b>How it decides.</b> Every idea follows rules taught by music schools, and a checker tests each one before you hear it: chord tones on the strong beats, no tritone or 7th leaps, a step back after a big leap, one high point, avoid notes never held, chromatic notes that resolve by a step, and an ending on a chord tone. Sources: <a href="https://online.berklee.edu/courses/basic-improvisation" target="_blank" rel="noopener">Berklee Online, Basic Improvisation</a> (motifs, call and response, anticipations, chord tones, chord scales, chromatic approach shapes) \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/phrase-archetypes-unique-forms/" target="_blank" rel="noopener">Open Music Theory: sentences and periods</a> \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/performing-harmonic-analysis-using-the-phrase-model/" target="_blank" rel="noopener">Open Music Theory: the phrase model</a> \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/first-species-counterpoint/" target="_blank" rel="noopener">Open Music Theory: melodic rules</a> \u00b7 <a href="https://antonjazz.com/approaches-enclosures" target="_blank" rel="noopener">AntonJazz: approaches and enclosures</a> \u00b7 <a href="https://syos.co/en/blogs/news/motif-development" target="_blank" rel="noopener">Syos: motif development</a> \u00b7 <a href="https://hub.yamaha.com/music-educators/prof-dev/teaching-tips/off-the-page-part-2" target="_blank" rel="noopener">Yamaha Music Educators</a> \u00b7 <a href="https://www.music.mahidol.ac.th/academic/admission-bachelor-jazz/" target="_blank" rel="noopener">Mahidol College of Music: jazz requirements</a> (arpeggios of maj7, 7 and m7 chords, blues choruses).</p></details></div>` : '')
+        + `<p class="imai-src"><b>How it plays like a guitarist.</b> Studies of improvisers find that they join learned patterns of sound and movement, and that every player\u2019s vocabulary is their own (Charlie Parker\u2019s 48 solos in Norgaard\u2019s study); Pressing\u2019s model describes improvising as chaining event clusters drawn from a knowledge base. So a player style keeps the music-school rules (chord tones on strong beats, a shape, a cadence) and adds that player\u2019s own scale, rhythm, techniques and habits, taken from what they say about how they play: David Gilmour sings a solo first, so his lines are melodies with the odd vocal leap; John Mayer keeps solos short so they never lose their motif, starts low and asks and answers; Tim Henson puts rhythm and a hook first (\u201crap music through guitars\u201d), with repeated-note flows and no blues bends; Mateus Asato phrases like the singers he backs, with micro slides and quick vocal runs; Marcin plays a whole band on one guitar (thumb bass, melody, body drums) with flamenco picado runs; Ichika Nito taps whole melodies and closes phrases with harmonic chimes. It is a sketch of each style, not a copy of their solos. Sources: ${['norgaard', 'pressing', 'perks', 'gilmour3', 'mayer3', 'henson3', 'asato2', 'marcin', 'flamenco', 'ichika'].map(srcLink).join(' \u00b7 ')}.</p><p class="imai-src"><b>How it makes it catchy.</b> Each idea starts from a short hook (a rhythm cell and a shape such as a repeated note, a leap that steps back, or a rise and fall) and builds a form around it: AABA, question and answer, a riff three times and an answer, call and response. The hook comes back note for note where the chords allow, because repetition is what makes a hook stick, and the parts between it contrast with it. It writes each idea several ways and keeps the catchiest one that is also unlike your last few takes, so \u201cAnother take\u201d really is different. Sources: <a href="https://online.berklee.edu/takenote/how-to-write-songs-with-killer-hooks/" target="_blank" rel="noopener">Berklee Online: how to write songs with killer hooks</a> \u00b7 <a href="https://www.gold.ac.uk/news/scientists-find-key-to-writing-catchy-pop-hits/" target="_blank" rel="noopener">Goldsmiths, University of London: the earworm study (Jakubowski et al., 2017)</a>.</p><p class="imai-src"><b>How it picks the scale.</b> A scale you name is used as it is. Otherwise words like dreamy, dark, bittersweet or Spanish choose a scale known for that sound (Lydian, Phrygian, Dorian, Phrygian dominant\u2026), as long as it fits your chords; if it does not, it writes chords that fit the scale. With no such words, it picks a scale that fits your chords, and sometimes a different one on the next take. Sources: <a href="https://blog.native-instruments.com/music-modes/" target="_blank" rel="noopener">Native Instruments: the moods of the modes</a> \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/modal-schemas/" target="_blank" rel="noopener">Open Music Theory: modal schemas</a>.</p><p class="imai-src"><b>How it decides.</b> Every idea follows rules taught by music schools, and a checker tests each one before you hear it: chord tones on the strong beats, no tritone or 7th leaps, a step back after a big leap, one high point, avoid notes never held, chromatic notes that resolve by a step, and an ending on a chord tone. Sources: <a href="https://online.berklee.edu/courses/basic-improvisation" target="_blank" rel="noopener">Berklee Online, Basic Improvisation</a> (motifs, call and response, anticipations, chord tones, chord scales, chromatic approach shapes) \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/phrase-archetypes-unique-forms/" target="_blank" rel="noopener">Open Music Theory: sentences and periods</a> \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/performing-harmonic-analysis-using-the-phrase-model/" target="_blank" rel="noopener">Open Music Theory: the phrase model</a> \u00b7 <a href="https://viva.pressbooks.pub/openmusictheory/chapter/first-species-counterpoint/" target="_blank" rel="noopener">Open Music Theory: melodic rules</a> \u00b7 <a href="https://antonjazz.com/approaches-enclosures" target="_blank" rel="noopener">AntonJazz: approaches and enclosures</a> \u00b7 <a href="https://syos.co/en/blogs/news/motif-development" target="_blank" rel="noopener">Syos: motif development</a> \u00b7 <a href="https://hub.yamaha.com/music-educators/prof-dev/teaching-tips/off-the-page-part-2" target="_blank" rel="noopener">Yamaha Music Educators</a> \u00b7 <a href="https://www.music.mahidol.ac.th/academic/admission-bachelor-jazz/" target="_blank" rel="noopener">Mahidol College of Music: jazz requirements</a> (arpeggios of maj7, 7 and m7 chords, blues choruses).</p></details></div>` : '')
       + `<p class="imai-note">The improviser runs inside the site from the words you type and the lessons\u2019 rules; nothing you write is sent anywhere.</p>`;
   }
   function aiGo(again) {
