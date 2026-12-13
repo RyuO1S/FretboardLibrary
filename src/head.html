@@ -2685,6 +2685,77 @@ header h1.homelink .fmark { width: 22px; height: 22px; }
 .gateform input:focus { outline: none; box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 .gateform button { min-height: 44px; border-radius: 12px; padding: 0 18px; }
 .gateerr { min-height: 18px; margin: 0; font-size: .88rem; color: #fca5a5; }
+
+/* ---- Guitar techniques: marks on the roll and the technique bar ---- */
+#imSvg .imart { font-size: 10px; font-weight: 800; fill: #041015; pointer-events: none; letter-spacing: .02em; }
+#imSvg .imnote:not(.tone) .imart { fill: #041015; }
+.imtech { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 14px; margin: 8px 0 4px; padding: 10px 12px; border-radius: 12px; background: var(--c-fill, rgba(255,255,255,.04)); box-shadow: inset 0 0 0 1px var(--c-line, rgba(255,255,255,.1)); }
+.imtech[hidden] { display: none; }
+.imtech-l { font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-2, var(--muted)); }
+.imtech-l small { display: block; letter-spacing: .02em; text-transform: none; font-size: .78rem; font-weight: 500; }
+.imtech-b { display: flex; flex-wrap: wrap; gap: 6px; }
+.imtech-b .qbtn { min-height: 30px; padding: 4px 10px; font-size: .84rem; }
+.imtech-v { grid-column: 2; font-size: .86rem; padding: 0; }
+.imtech-h { grid-column: 1 / -1; color: var(--text-2, var(--muted)); font-size: .78rem; line-height: 1.45; }
+@media (max-width: 640px) { .imtech { grid-template-columns: minmax(0, 1fr); } .imtech-v { grid-column: 1; } }
+.imtrk-snd select { min-width: 190px; }
+
+/* ==== Simpler by default (progressive disclosure): the few controls used most stay in view; the rest sit one tap away ==== */
+.iconbtn { display: inline-grid; place-items: center; width: var(--c-h, 38px); min-width: var(--c-h, 38px); padding: 0 !important; }
+.iconbtn svg { display: block; }
+.moremenu { position: relative; display: inline-block; }
+.moremenu > summary { list-style: none; cursor: pointer; }
+.moremenu > summary::-webkit-details-marker { display: none; }
+.moremenu[open] > summary { background: var(--c-fill-h); box-shadow: inset 0 0 0 1px var(--c-line-h); }
+.moremenu .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; min-width: 220px; display: grid; gap: 2px; padding: 6px; border-radius: 14px;
+  background: color-mix(in srgb, var(--panel) 96%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 0 0 1px var(--hair-strong), 0 20px 50px -18px rgba(0, 0, 0, .75); animation: menuIn .14s ease-out; }
+@keyframes menuIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.menuitem { display: grid; gap: 2px; justify-items: start; width: 100%; padding: 9px 12px; border: 0; border-radius: 9px; background: none; color: var(--fg); font: inherit; font-size: .92rem; font-weight: 500; text-align: left; cursor: pointer; }
+.menuitem small { color: var(--text-2); font-size: .78rem; font-weight: 400; }
+.menuitem:hover, .menuitem:focus-visible { background: var(--c-fill-h); outline: none; }
+.menuitem.danger { color: #fca5a5; }
+.menuitem[hidden] { display: none; }
+.imtrk-add.moremenu .menu { left: auto; right: 0; }
+/* "More settings" style disclosures: a quiet text toggle with a chevron */
+.imsettings { margin: 2px 0 0; }
+.imsettings > summary { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; list-style: none; cursor: pointer; color: var(--text-2); font-size: .86rem; font-weight: 500; }
+.imsettings > summary::-webkit-details-marker { display: none; }
+.imsettings > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translateY(-2px); transition: transform .16s; }
+.imsettings[open] > summary::after { transform: rotate(-135deg) translate(-1px, -1px); }
+.imsettings > summary:hover { color: var(--fg); }
+.imsettings > .row { margin-top: 8px; align-items: end; }
+.imsettings .check { padding-bottom: 9px; }
+.imdraw { align-items: end; margin-top: 6px; }
+.imdraw .seg button { white-space: nowrap; }
+.imideaf select { min-width: 190px; }
+.imideaf select.on { box-shadow: inset 0 0 0 1.5px var(--c-sel-line); background-color: var(--c-sel); }
+.imchecks { align-items: center; }
+.imrecmsg:empty { display: none; }
+.imtech-more, [data-aimoreideas] { padding: 4px 8px; border: 0; background: none; color: var(--accent); font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; border-radius: 6px; }
+.imtech-more:hover, [data-aimoreideas]:hover { background: var(--c-fill); }
+.imtech-x { grid-column: 2; }
+.imtrk-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.imtrk-opts .imtrk-now { flex: 1 1 260px; min-width: 0; }
+.imtrk-set { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; }
+/* the improviser: input first, options folded */
+.imai-opts { margin: 4px 0 2px; }
+.imai-opts > summary { display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 0; list-style: none; cursor: pointer; color: var(--text-2); font-size: .88rem; font-weight: 600; }
+.imai-opts > summary::-webkit-details-marker { display: none; }
+.imai-opts > summary small { font-weight: 400; color: var(--text-2); opacity: .85; }
+.imai-opts > summary::before { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .16s; align-self: center; }
+.imai-opts[open] > summary::before { transform: rotate(45deg); }
+.imai-opts > summary:hover { color: var(--fg); }
+.imai-opts[open] > .imai-chords { margin-top: 8px; }
+details.imsettings.imrecrow { margin: 0 0 6px; padding: 0; border: 0; border-radius: 0; }
+details.imsettings.imrecrow > .row { gap: 10px 14px; align-items: end; }
+.imtracks { overflow: visible; }
+.imtracks > .imtrk-top { border-radius: 12px 12px 0 0; }
+.imtrk-add.moremenu { align-self: center; margin-bottom: 6px; }
+.mapmorewrap { margin-top: 14px; }
+.mapmorewrap > summary { font-size: .92rem; }
+/* text inputs that kept an old flat style */
+#imTrkName, #imSoloName, .imsave input[type="text"], input#imName { min-height: 38px; padding: 8px 12px; }
 </style>
 <div class="sitegate" id="siteGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
   <div class="gatebox">
@@ -3029,15 +3100,17 @@ header h1.homelink .fmark { width: 22px; height: 22px; }
         <div class="lshead">
           <div style="flex:1 1 300px;min-width:0">
             <div class="h2row"><h2 style="font-size:1.15rem">Studio</h2><button type="button" class="info" data-info="improv" aria-label="About the Studio">i</button></div>
-            <p>Make your own melody over a backing: draw notes, or combine ready-made ideas built from the scale you pick.</p>
+            <p>Draw a melody over a backing, or drop in ready-made ideas from the scale.</p>
           </div>
           <div class="lsacts">
             <button type="button" class="play" id="imPlay" aria-pressed="false" title="Play / Stop (Space)">Play</button>
-            <button type="button" class="tapbtn key" id="imMine" hidden title="Write a melody over the chords on your Chords page, in their key, tempo and strumming pattern">Use my progression</button>
-            <button type="button" class="tapbtn" id="imSuggest">Suggest a start</button>
             <button type="button" class="tapbtn key" data-page="improviser" data-page-of="melody" title="Describe an idea in words and get a melody with an explanation">&#x2726; Improvise for me</button>
-            <button type="button" class="tapbtn" id="imUndo" data-kbtitle="Undo (Mod+Z)">Undo</button>
-            <button type="button" class="tapbtn" id="imClear">Clear</button>
+            <button type="button" class="tapbtn iconbtn" id="imUndo" data-kbtitle="Undo (Mod+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 14L4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            <details class="moremenu"><summary class="tapbtn iconbtn" aria-label="More actions" title="More actions"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></summary><div class="menu" role="menu">
+              <button type="button" class="menuitem" id="imSuggest" role="menuitem">Suggest a start</button>
+              <button type="button" class="menuitem" id="imMine" role="menuitem" hidden title="Write a melody over the chords on your Chords page, in their key, tempo and strumming pattern">Use my progression</button>
+              <button type="button" class="menuitem danger" id="imClear" role="menuitem">Clear this track</button>
+            </div></details>
           </div>
         </div>
         <div class="imlesson" id="imLesson" hidden data-page-of="melody"></div>
@@ -3047,28 +3120,34 @@ header h1.homelink .fmark { width: 22px; height: 22px; }
           <label class="field"><span>Key</span><select id="imKey"></select></label>
           <label class="field"><span>Scale</span><select id="imScale"></select></label>
           <label class="field imbk"><span>Backing</span><select id="imBacking"></select></label>
+        </div>
+        <details class="imsettings"><summary>More settings</summary><div class="row imctl">
           <label class="field"><span>Times</span><select id="imReps"></select></label>
           <div class="field"><span>Backing sound</span><div class="seg" id="imStyle"></div></div>
           <div class="field"><span>Grid</span><div class="seg" id="imGrid"></div></div>
+          <label class="check" data-page-of="melody"><input type="checkbox" id="imSnap" checked> Ideas land on a chord tone</label>
+          <label class="check" data-page-of="melody"><input type="checkbox" id="imChrom"> Show all 12 notes</label>
+        </div></details>
+        <div class="row imdraw" data-page-of="melody">
+          <div class="field"><span>Draw</span><div class="seg" id="imTools" role="group" aria-label="Drawing tool"></div></div>
           <div class="field"><span>Note length</span><div class="seg" id="imLen"></div></div>
+          <label class="field imideaf"><span>Drop in an idea</span><select id="imIdea" aria-label="Choose an idea, then click the roll where it should start"></select></label>
         </div>
-        <div class="field imtoolsf" data-page-of="melody"><span>Draw, erase, or drop in an idea</span><div class="qbtns tools" id="imTools"></div></div>
         <p class="imhint" id="imToolHint" data-page-of="melody"></p>
+        <div class="imtech" id="imTech" data-page-of="melody" hidden></div>
         <div class="row imchecks" data-page-of="melody">
-          <label class="check"><input type="checkbox" id="imSnap" checked> Ideas land on a chord tone</label>
-          <label class="check"><input type="checkbox" id="imChrom"> Show all 12 notes</label>
+          <button type="button" class="tapbtn imrec" id="imRec" aria-pressed="false" title="Record guitar (R)"><span class="recdot" aria-hidden="true"></span> Record guitar</button>
           <label class="check"><input type="checkbox" id="imLoop" checked> Loop</label>
           <span class="imzoom"><button type="button" class="ib" data-imzoom="out" aria-label="Zoom out">&#x2212;</button><span>Zoom</span><button type="button" class="ib" data-imzoom="in" aria-label="Zoom in">+</button></span>
           <button type="button" class="tapbtn lssmall imkbtn" id="imKeysBtn" data-info="imkeys" title="Keyboard shortcuts (?)"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" style="vertical-align:-3px;margin-right:5px"><rect x="2.5" y="6" width="19" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 9.5h1.5M9.5 9.5H11M13 9.5h1.5M16.5 9.5H18M6 12.5h1.5M16.5 12.5H18M9 15h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Shortcuts</button>
         </div>
-        <div class="row imrecrow" id="imRecRow" data-page-of="melody">
-          <button type="button" class="tapbtn imrec" id="imRec" aria-pressed="false" title="Record guitar (R)"><span class="recdot" aria-hidden="true"></span> Record guitar</button>
+        <details class="imsettings imrecrow" id="imRecRow" data-page-of="melody"><summary>Recording options</summary><div class="row">
           <label class="field"><span>Count-in</span><select id="imRecCount"></select></label>
           <label class="field"><span>While recording, hear</span><select id="imRecHear"></select></label>
           <label class="check"><input type="checkbox" id="imRecReplace" checked> Replace notes where I play</label>
           <button type="button" class="info" data-info="imrec" aria-label="About recording your guitar">i</button>
-          <p class="imrecmsg" id="imRecMsg" role="status">Play your guitar into the melody: notes land on the grid from the cursor (click the chord ruler to move it).</p>
-        </div>
+        </div></details>
+        <p class="imrecmsg" id="imRecMsg" role="status" data-page-of="melody"></p>
         <div class="imtracks" id="imTracks"></div>
         <div class="imforms" id="imForms" role="group" aria-label="Chord shapes of the backing, bar by bar" data-page-of="melody"></div>
         <div class="imroll" id="imRoll"></div>
@@ -3095,7 +3174,7 @@ header h1.homelink .fmark { width: 22px; height: 22px; }
           <div class="mapblocks" id="mapBlocks"></div>
           <div class="mapmove" id="mapMove"></div>
         </div>
-        <div class="maptogether" id="mapTogether"></div>
+        <details class="imsettings mapmorewrap"><summary>Scales for the whole progression, and scales that go together</summary><div class="maptogether" id="mapTogether"></div></details>
       </section>
 
 
