@@ -2996,7 +2996,11 @@ function midiFile(song) {
     const list = (tr.notes || []).map((n) => Object.assign({}, n)).sort((a, b) => a.tick - b.tick);
     const next = {};
     for (let i = list.length - 1; i >= 0; i--) { const n = list[i], k = Math.round(n.midi); if (next[k] !== undefined && n.tick + n.dur > next[k]) n.dur = Math.max(1, next[k] - n.tick); next[k] = n.tick; }
+    // guitar bends, releases and vibrato as pitch bends (range set to 2 semitones, the usual default, so every synth agrees)
+    if (list.some((n) => n.bends && n.bends.length)) [[101, 0], [100, 0], [6, 2], [38, 0]].forEach(([cc, val], i) => ev.push({ tick: 0, order: 1.5 + i * 0.01, bytes: [0xb0 | ch, cc, val] }));
+    const pb = (tick, semis, order) => { const v = Math.max(0, Math.min(16383, Math.round(8192 + (semis / 2) * 8191))); ev.push({ tick: Math.max(0, Math.round(tick)), order, bytes: [0xe0 | ch, v & 127, v >> 7] }); };
     list.forEach((n) => {
+      if (n.bends && n.bends.length) { n.bends.forEach((b) => pb(b.tick, b.semis, 2.6)); pb(n.tick + n.dur, 0, 2.1); }
       const m = Math.max(0, Math.min(127, Math.round(n.midi)));
       const on = Math.max(0, Math.round(n.tick)), off = Math.max(on + 1, Math.round(n.tick + n.dur));
       const v = Math.max(1, Math.min(127, Math.round(n.vel || 90)));
