@@ -31,6 +31,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (/supabase\.co$/.test(url.hostname)) return;   // accounts and saving: never from a cache
   if (url.origin === location.origin) {
+    if (/\/video\//.test(url.pathname)) return;   // the film streams from the network (seeking needs range requests; too big to keep)
     const isPage = req.mode === 'navigate' || /\/$|\.html$/.test(url.pathname) || /config\.js$/.test(url.pathname);
     if (isPage) {
       // the newest page when online; the kept one when offline (or when the network is very slow)
