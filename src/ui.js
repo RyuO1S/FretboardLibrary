@@ -2600,7 +2600,7 @@
     const tpb = MIDI_PPQ, tps = tpb * IM.bpm / 60;   // ticks per beat, per second
     let prev = null;
     return imSorted(tr.notes).filter((n) => !(n.a && n.a.k === 'perc')).map((n) => {
-      const tick = n.step * tpb / IM.grid, dur = Math.max(30, n.len * tpb / IM.grid - 12);
+      const tick = Math.round(imSw(n.step) * tpb / IM.grid), dur = Math.max(30, n.len * tpb / IM.grid - 12);
       const r = imArtFor(n, prev, tr.kind), A = r.art;
       prev = n;
       const o = { tick, dur, midi: n.midi, vel: Math.round((n.v || 0.8) * (r.legato ? 95 : 120)) };
@@ -3201,7 +3201,7 @@
     const used = new Set([P.style].concat(P.slots.map((s) => s.style)));
     const o = { v: 1, p: { b: P.bpm, st: P.style, c: (P.customs || []).filter((r) => used.has(r.id)), s: P.slots.map((s) => [s.name, s.beats, s.frets, Number.isInteger(s.bass) ? s.bass : -1, s.style || '', s.tones.map((t) => [t.name, t.pc, t.label])]) } };
     const packN = (list) => list.map((n) => [n.step, n.len, n.midi, Math.round((n.v || 0.8) * 100)]);
-    if (IM.tracks.some((tr) => tr.notes.length)) o.im = { k: IM.key, sc: IM.scale, bk: IM.backing, bpm: IM.bpm, g: IM.grid, sty: IM.style, r: IM.reps, nm: IM.name || '', n: packN(IM.tracks[0].notes), t: IM.tracks.map((tr) => [tr.name, tr.kind, tr.mute ? 1 : 0, packN(tr.notes)]) };
+    if (IM.tracks.some((tr) => tr.notes.length)) o.im = { k: IM.key, sc: IM.scale, bk: IM.backing, bpm: IM.bpm, g: IM.grid, sw: IM.swing ? 1 : 0, sty: IM.style, r: IM.reps, nm: IM.name || '', n: packN(IM.tracks[0].notes), t: IM.tracks.map((tr) => [tr.name, tr.kind, tr.mute ? 1 : 0, packN(tr.notes)]) };
     return b64u(JSON.stringify(o));
   }
   function ideaUnpack(s) {
@@ -3211,7 +3211,7 @@
       const prog = cleanProg({ bpm: o.p.b, style: o.p.st, customs: o.p.c || [], slots: (o.p.s || []).map((a) => ({ name: a[0], beats: a[1], frets: a[2], bass: a[3] >= 0 ? a[3] : undefined, style: a[4], tones: (a[5] || []).map((t) => ({ name: t[0], pc: t[1], label: t[2] })) })) });
       let im = null;
       if (o.im && Array.isArray(o.im.n)) {
-        im = { key: ((o.im.k | 0) % 12 + 12) % 12, scale: IM_SCALES.some((x) => x[0] === o.im.sc) ? o.im.sc : 'Minor pentatonic', backing: typeof o.im.bk === 'string' ? o.im.bk : 'mine', bpm: Math.max(40, Math.min(220, o.im.bpm | 0 || 92)), grid: o.im.g === 4 ? 4 : 2, style: ['strum', 'hold', 'mine', 'off'].includes(o.im.sty) ? o.im.sty : 'strum', reps: [1, 2, 3, 4].includes(o.im.r) ? o.im.r : 1, name: String(o.im.nm || '').slice(0, 40),
+        im = { key: ((o.im.k | 0) % 12 + 12) % 12, scale: IM_SCALES.some((x) => x[0] === o.im.sc) ? o.im.sc : 'Minor pentatonic', backing: typeof o.im.bk === 'string' ? o.im.bk : 'mine', bpm: Math.max(40, Math.min(220, o.im.bpm | 0 || 92)), grid: o.im.g === 4 ? 4 : 2, swing: o.im.sw ? 0.62 : 0, style: ['strum', 'hold', 'mine', 'off'].includes(o.im.sty) ? o.im.sty : 'strum', reps: [1, 2, 3, 4].includes(o.im.r) ? o.im.r : 1, name: String(o.im.nm || '').slice(0, 40),
           notes: o.im.n.slice(0, 2000).filter((n) => Array.isArray(n) && n.every((x) => Number.isInteger(x))).map((n) => ({ step: Math.max(0, n[0]), len: Math.max(1, Math.min(64, n[1])), midi: Math.max(24, Math.min(100, n[2])), v: Math.max(0.1, Math.min(1, n[3] / 100)) })) };
         const unN = (a) => (Array.isArray(a) ? a : []).slice(0, 2000).filter((n) => Array.isArray(n) && n.every((x) => Number.isInteger(x))).map((n) => ({ step: Math.max(0, n[0]), len: Math.max(1, Math.min(64, n[1])), midi: Math.max(24, Math.min(100, n[2])), v: Math.max(0.1, Math.min(1, n[3] / 100)) }));
         if (Array.isArray(o.im.t) && o.im.t.length) im.tracks = o.im.t.slice(0, 8).filter((x) => Array.isArray(x)).map((x) => ({ name: String(x[0] || '').slice(0, 24), kind: ['melody', 'bass', 'chords'].includes(x[1]) ? x[1] : 'melody', mute: !!x[2], notes: unN(x[3]) }));
@@ -5891,7 +5891,7 @@
     const sv = JSON.parse(localStorage.getItem('fretboard-improv') || 'null');
     if (sv && (Array.isArray(sv.notes) || Array.isArray(sv.tracks))) {
       // (the tempo is the song's, kept with the progression)
-      Object.assign(IM, { key: sv.key | 0, scale: sv.scale || IM.scale, backing: sv.backing || IM.backing, seventh: sv.seventh !== false, style: sv.style || 'strum', grid: sv.grid === 4 ? 4 : 2, name: sv.name || '', reps: sv.reps || 1, map: sv.map && typeof sv.map === 'object' ? sv.map : {} });
+      Object.assign(IM, { key: sv.key | 0, scale: sv.scale || IM.scale, backing: sv.backing || IM.backing, seventh: sv.seventh !== false, style: sv.style || 'strum', grid: sv.grid === 4 ? 4 : 2, swing: sv.swing ? 0.62 : 0, name: sv.name || '', reps: sv.reps || 1, map: sv.map && typeof sv.map === 'object' ? sv.map : {} });
       IM.tracks = imTracksFrom(sv.tracks, sv.notes);
       if (Array.isArray(sv.aiChords)) { IM.aiChords = sv.aiChords.filter((c) => c && c.name && Array.isArray(c.tones)).slice(0, 16); IM.aiMode = sv.aiMode === 'minor' ? 'minor' : 'major'; }
       if (IM.backing === 'ai' && !(IM.aiChords && IM.aiChords.length)) IM.backing = 'blues';
@@ -5899,7 +5899,7 @@
     }
   } catch (e) {}
   const IM_FRESH = (() => { try { return !localStorage.getItem('fretboard-improv'); } catch (e) { return false; } })();
-  const imSave = () => { try { localStorage.setItem('fretboard-improv', JSON.stringify({ key: IM.key, scale: IM.scale, backing: IM.backing, seventh: IM.seventh, style: IM.style, grid: IM.grid, bpm: IM.bpm, notes: IM.notes, name: IM.name, reps: IM.reps, map: IM.map || {}, tracks: imTracksOut(), cur: IM.cur, aiChords: IM.aiChords || null, aiMode: IM.aiMode || null })); } catch (e) {} };
+  const imSave = () => { try { localStorage.setItem('fretboard-improv', JSON.stringify({ key: IM.key, scale: IM.scale, backing: IM.backing, seventh: IM.seventh, style: IM.style, grid: IM.grid, swing: IM.swing || 0, bpm: IM.bpm, notes: IM.notes, name: IM.name, reps: IM.reps, map: IM.map || {}, tracks: imTracksOut(), cur: IM.cur, aiChords: IM.aiChords || null, aiMode: IM.aiMode || null })); } catch (e) {} };
   // note names spelled for the Studio's key (A major: C\u266f, not D\u266d; F major: B\u266d, not A\u266f)
   const IM_MINORISH = ['Minor pentatonic', 'Blues', 'Natural minor (Aeolian)', 'Dorian', 'Harmonic minor', 'Melodic minor', 'Phrygian'];
   const imNames = () => {
@@ -6435,27 +6435,30 @@
   function imPositions() {
     let hand = 5, prev = null;
     const up = imTrack().kind === 'bass' ? 12 : 0;
+    let at = -1, used = new Set();   // two notes at once need two strings
+    const put = (p) => { if (p) used.add(p.s); return p; };
     return IM.notes.map((n) => {
-      if (!up && Number.isInteger(n.s) && Number.isInteger(n.f) && OPEN[n.s] + n.f === n.midi) { if (n.f > 0) hand = hand * 0.5 + n.f * 0.5; prev = { s: n.s, f: n.f }; return prev; }
+      if (n.step !== at) { at = n.step; used = new Set(); }
+      if (!up && Number.isInteger(n.s) && Number.isInteger(n.f) && OPEN[n.s] + n.f === n.midi) { if (n.f > 0) hand = hand * 0.5 + n.f * 0.5; prev = { s: n.s, f: n.f }; return put(prev); }
       const A = up ? null : n.a;
       // a natural harmonic sits over the 12th, 7th or 5th fret of the string whose open note it rings above
       if (A && A.k === 'perc') return null;
-      if (A && A.k === 'harm') { for (const [iv, hf] of [[12, 12], [19, 7], [24, 5]]) for (let s = 0; s < 6; s++) if (OPEN[s] + iv === n.midi) { prev = { s, f: hf, harm: true }; return prev; } }
+      if (A && A.k === 'harm') { for (const [iv, hf] of [[12, 12], [19, 7], [24, 5]]) for (let s = 0; s < 6; s++) if (OPEN[s] + iv === n.midi && !used.has(s)) { prev = { s, f: hf, harm: true }; return put(prev); } }
       // a bend is fretted below the note it reaches
       const pitch = A && A.k === 'bend' ? n.midi - A.s : n.midi;
       // legato and slides stay on the string of the note before when they can
-      if (A && prev && ['ham', 'pull', 'slide', 'rel'].includes(A.k)) { const f = pitch - OPEN[prev.s]; if (f >= 0 && f <= MAX_FRET && Math.abs(f - prev.f) <= 7) { prev = { s: prev.s, f }; return prev; } }
+      if (A && prev && !used.has(prev.s) && ['ham', 'pull', 'slide', 'rel'].includes(A.k)) { const f = pitch - OPEN[prev.s]; if (f >= 0 && f <= MAX_FRET && Math.abs(f - prev.f) <= 7) { prev = { s: prev.s, f }; return put(prev); } }
       let best = null, bs = Infinity;
       for (let s = 0; s < 6; s++) {
         const f = pitch + up - OPEN[s];
-        if (f < 0 || f > MAX_FRET) continue;
+        if (f < 0 || f > MAX_FRET || used.has(s)) continue;
         const dist = f === 0 ? Math.max(0, hand - 3) * 0.8 + 0.4 : Math.abs(f - hand);
         const sc = dist + (prev ? Math.abs(s - prev.s) * 0.35 : 0);
         if (sc < bs) { bs = sc; best = { s, f }; }
       }
       if (best && best.f > 0) hand = hand * 0.7 + best.f * 0.3;
-      prev = best;
-      return best;
+      prev = best || prev;
+      return put(best);
     });
   }
   function imTab() {
@@ -6550,6 +6553,13 @@
     imFormsMark();
     try { renderMap(); } catch (e) {}
   }
+  /* swing: the first half of each beat is longer than the second. Off-beats in the jazz solos measured for the live player land at 0.62 of
+     the beat, not at 0.5. imSw turns a step into the step where it sounds; imUnSw goes back */
+  const IM_SWING = 0.62;
+  const imSw = (s) => { if (!IM.swing) return s; const g = IM.grid, b = Math.floor(s / g), f = s / g - b, k = IM.swing; return (b + (f < 0.5 ? f * 2 * k : k + (f - 0.5) * 2 * (1 - k))) * g; };
+  const imUnSw = (s) => { if (!IM.swing) return s; const g = IM.grid, b = Math.floor(s / g), f = s / g - b, k = IM.swing; return (b + (f < k ? f / k / 2 : 0.5 + (f - k) / (1 - k) / 2)) * g; };
+  const imSwT = (t, bs, st) => (IM.swing && !rhythmOf(st).swing ? imSw(t / bs * IM.grid) / IM.grid * bs : t);   // the backing swings with the line, unless its rhythm already does
+  const imBackSty = (b) => (IM.style === 'mine' ? (b.style || P.style) : IM.style === 'hold' ? 'hold' : 'strum');
   function imPlay() {
     if (IREC.on) { irStop(true); return; }
     if (IMP.on) { imStop(); return; }
@@ -6564,7 +6574,7 @@
     IMP.stepDur = bs / IM.grid;
     IMP.loopDur = imTotal(bars) * IMP.stepDur;
     const from = Math.max(0, Math.min(imTotal(bars) - 1, IM.cursor || 0));
-    IMP.start = c.currentTime + 0.12 - from * IMP.stepDur;   // starts at the cursor (set it by clicking the chord ruler)
+    IMP.start = c.currentTime + 0.12 - imSw(from) * IMP.stepDur;   // starts at the cursor (set it by clicking the chord ruler)
     IMP.next = IMP.start;
     IMP.on = true;
     IMP.lastNote = -1;
@@ -6580,7 +6590,7 @@
         bars.forEach((b) => {
           const slot = { name: b.name, tones: b.tones, beats: b.beats, frets: b.frets, bass: b.bass };
           const plan = slotPlan(slot, IM.style === 'mine' ? (b.style || P.style) : IM.style === 'hold' ? 'hold' : 'strum', bs, beat);
-          plan.notes.forEach((n) => { const t = t0 + (b.start / IM.grid) * bs + n.t; if (ok(t)) pluckAt(n.midi, t, n.dur, { vol: n.vol * 0.5, sustain: true, dest: IMP.out, cut: n.cut }); });
+          plan.notes.forEach((n) => { const t = t0 + (b.start / IM.grid) * bs + imSwT(n.t, bs, imBackSty(b)); if (ok(t)) pluckAt(n.midi, t, n.dur, { vol: n.vol * 0.5, sustain: true, dest: IMP.out, cut: n.cut }); });
           beat += b.beats;
         });
       }
@@ -6590,8 +6600,8 @@
         let prev = null, prevH = null;
         const line = imSorted(tr.notes);
         line.forEach((n, i) => {
-          const t = t0 + n.step * IMP.stepDur;
-          if (imRelJoins(prev, n)) { prev = n; if (ok(t) && !ok(t0 + line[i - 1].step * IMP.stepDur)) prevH = imVoice(tr.kind, n.midi, t, n.len * IMP.stepDur + 0.15, (n.v || 0.8) * g, IMP.out, { inst: tr.inst, human: true }); return; }
+          const t = t0 + imSw(n.step) * IMP.stepDur;
+          if (imRelJoins(prev, n)) { prev = n; if (ok(t) && !ok(t0 + imSw(line[i - 1].step) * IMP.stepDur)) prevH = imVoice(tr.kind, n.midi, t, n.len * IMP.stepDur + 0.15, (n.v || 0.8) * g, IMP.out, { inst: tr.inst, human: true }); return; }
           const r = imJoinRel(n, line[i + 1], imArtFor(n, prev, tr.kind), IMP.stepDur);
           if (ok(t)) {
             const h = imVoice(tr.kind, n.midi, t, Math.max(0.25, (r.len || n.len) * IMP.stepDur + 0.15), (n.v || 0.8) * g, IMP.out, { art: r.art, legato: r.legato, inst: tr.inst, human: true });
@@ -6611,7 +6621,7 @@
     const draw = () => {
       if (!IMP.on || !ac) return;
       const el = (ac.currentTime - IMP.start) % IMP.loopDur;
-      const step = el / IMP.stepDur;
+      const step = imUnSw(el / IMP.stepDur);
       const h = $('imHead');
       if (h && el >= 0) { const x = IM_LW + step * imCw(); h.setAttribute('x1', x); h.setAttribute('x2', x); h.style.display = ''; }
       const bi = bars.findIndex((b) => step >= b.start && step < b.start + b.steps);
@@ -6832,7 +6842,7 @@
   function imRetime() {
     if (!IMP.on || IREC.on || !ac || !IMP.loopDur) return;
     const el = ((ac.currentTime - IMP.start) % IMP.loopDur + IMP.loopDur) % IMP.loopDur;
-    const step = Math.floor(el / IMP.stepDur);
+    const step = Math.floor(imUnSw(el / IMP.stepDur));
     const keep = IM.cursor;
     imStop();
     IM.cursor = step;
@@ -7338,7 +7348,7 @@
     twist: { d: 'the hook, the hook with a twist, contrast, then the hook to finish', bars: ['A', 'V', 'B', 'A'] },
   };
   const AI_ROLE = {
-    A: 'The hook', A2: 'The hook again', V: 'The hook with a twist', S: 'Sequence', F: 'Fragment', B: 'Contrast', R: 'The answer', E: 'The ending', rest: 'Rest',
+    A: 'The hook', A2: 'The hook again', V: 'The hook with a twist', S: 'Sequence', F: 'Fragment', B: 'Contrast', R: 'The answer', E: 'The ending', rest: 'Rest', K: 'The climb', C: 'The story goes on',
   };
   /* ----- scales chosen from your words ----- */
   const AI_SCALEBOOK = {
@@ -7583,7 +7593,17 @@
     if (voice === 'hope') o.heard = o.heard.map((x) => (x === 'happy' ? 'hopeful' : x));
     const K = sung ? 1 : opts.k || 14;
     let best = null;
-    for (let c = 0; c < K; c++) {
+    const lctx = { info, span, key, blues: blues && !(usePick && pk.how === 'asked'), g, o };
+    if (!sung && aiIsLive(o, text)) for (let c = 0, got = 0; c < 40 && got < 10; c++) {
+      const cand = aiLive(X, (seed * 6007 + c * 7368787) >>> 0, lctx);
+      if (!cand) continue;
+      got++;
+      cand.fixed = { notes: cand.notes, issues: [], repairs: 0 };
+      cand.sig = aiSig(cand.notes, X, cand.picks);
+      cand.score -= 1.2 * hist.slice(0, 3).reduce((m, h) => Math.max(m, aiFeel(cand.sig, h)), 0);
+      if (!best || cand.score > best.score) best = cand;
+    }
+    for (let c = 0; !(best && best.live) && c < K; c++) {
       const cand = sung || aiCompose(X, (seed * 7919 + c * 104729) >>> 0, hist);
       if (!cand.notes.length) continue;
       cand.fixed = aiRepair(cand.notes, { info, span, key, blues: blues && !(usePick && pk.how === 'asked'), LO: cand.LO, HI: cand.HI, g, o, lean: !!cand.sung });
@@ -7596,7 +7616,8 @@
     }
     if (!best) return null;
     const fixed = best.fixed, form = best.plan, metas = best.metas;
-    if (!best.sung) aiBlueFix(fixed.notes, X);
+    if (!best.sung && !best.live) aiBlueFix(fixed.notes, X);
+    if (!best.sung && !fixed.issues.length) fixed.notes = aiSummit(fixed.notes, X, { info, span, key, blues: blues && !(usePick && pk.how === 'asked'), LO: best.LO, HI: best.HI, g, o });
     const tlvl = o.techLvl !== undefined ? o.techLvl : (AI.tech === undefined ? 1 : AI.tech);
     fixed.notes = aiArticulate(fixed.notes, X, aiRng((seed * 48271 + 11) >>> 0), tlvl);
     if ((best.sung === 'sad' || best.sung === 'hope' || best.sung === 'warm') && tlvl) aiSighs(fixed.notes, X, aiRng((seed * 39373 + 5) >>> 0));
@@ -7623,7 +7644,7 @@
       const first = own[0].midi, last = own[own.length - 1].midi, pen = own.length > 1 ? own[own.length - 2].midi : null, pen2 = own.length > 2 ? own[own.length - 3].midi : null;
       const isT = (x) => info[k].tones.includes(x % 12);
       let t = AI_ROLE[m.role] + ': ' + m.what + '.';
-      if (!m.exact) t += ` It starts on ${nm(first)}${isT(first) ? ' (the ' + degOf(first, k) + ' of ' + b.name + ')' : ''}.`;
+      if (!m.exact) t += ` ${best.live ? 'The first note in this bar is' : 'It starts on'} ${nm(first)}${isT(first) ? ' (the ' + degOf(first, k) + ' of ' + b.name + ')' : ''}.`;
       if (before !== null && (info[k].third === first % 12 || info[k].seventh === first % 12) && Math.abs(first - before) <= 2 && k && info[k - 1].b.name !== b.name) t += ` ${nm(first)} is a guide tone (the ${degOf(first, k)} of ${b.name}), ${first === before ? 'held over the change' : 'only a ' + (Math.abs(first - before) === 1 ? 'half' : 'whole') + ' step from the note before'}.`;
       if (pen !== null && pen2 !== null && pen2 > last && pen === last - 1 && pen2 - last <= 2) t += ` ${nm(pen2)} and ${nm(pen)} enclose ${nm(last)}: a note above, a half step below, then the target.`;
       else if (pen !== null && Math.abs(pen - last) === 1 && !info[k].allowed.has(pen % 12)) t += ` ${nm(pen)} is a chromatic approach note, a half step ${pen < last ? 'below' : 'above'} ${nm(last)}, sliding into it.`;
@@ -7656,6 +7677,7 @@
         if ((z = q((n) => n.lat))) tm.push('it lets the beat go by before it starts');
         if ((z = q((n) => n.trn))) tm.push(`a quick turn around ${nmx(z.midi)}`);
         if ((z = own.findIndex((n) => n.orn === 4)) >= 0 && own[z + 1]) tm.push(`two quick notes lead into ${nmx(own[z + 1].midi)}`);
+        if ((z = q((n) => n.top))) t += ` This is the high point of the whole line: ${nmx(z.midi)}, held, before it falls toward home.`;
         if (tm.length) t += ' Timing: ' + tm.join('; ') + '.'; }
       if (says.length) t += ' On guitar: ' + says.slice(0, 4).join('; ') + (says.length > 4 ? '; and more' : '') + '.';
       expl.push({ bar: from + k, chord: b.name, tech: m.role, text: t });
@@ -7674,7 +7696,7 @@
       o, notes: fixed.notes.map((n) => { const o2 = { step: n.step, len: n.len, midi: n.midi, v: n.v, a: n.a }; if (n.ds) o2.ds = 1; if (n.bs) o2.bs = 1; return o2; }), used, techLvl: tlvl, techTips: aiTechTips(used), expl, from, count, span, form: form.map((f) => f.role), issues: fixed.issues, repairs: fixed.repairs,
       style: ST ? { id: o.style, name: ST.name, desc: ST.desc, src: ST.src, scale: (() => { if (usePick) return scaleName; const sn = AI_SCALE_NAME[o.style] ? AI_SCALE_NAME[o.style](mode0, o) : ''; return /^a scale/.test(sn) ? sn : 'the ' + imNames()[key] + ' ' + sn; })() } : null,
       scaleName, scaleWhy, scaleSrc: usePick ? AI_SCALE_SRC[AI_SCALE_SRCOF[pk.id]] : null, scaleId: usePick ? pk.id : null,
-      formName: best.sung ? AI_VOICE[best.sung].form : AI_FORMS[best.picks.form] ? AI_FORMS[best.picks.form].d : best.picks.form === 'blues' ? 'the blues AAB: a line, the same line over the IV chord, then an answer' : '',
+      formName: best.sung ? AI_VOICE[best.sung].form : best.live ? 'phrases of different lengths with silence between them, starting anywhere in the bar, the way people really solo. The timing was learned from 180 improvised guitar solos' : AI_FORMS[best.picks.form] ? AI_FORMS[best.picks.form].d : best.picks.form === 'blues' ? 'the blues AAB: a line, the same line over the IV chord, then an answer' : '',
       hookName: best.sung ? AI_VOICE[best.sung].hook : AI_SHAPES[best.picks.shape] ? AI_SHAPES[best.picks.shape].d : '',
       sig: Object.assign({}, best.sig, { scale: usePick ? pk.id : null }),
       score: +best.score.toFixed(2), voice: best.sung || null,
@@ -8057,6 +8079,165 @@
     const metas = best.plan.map((p, k) => ({ role: p.role, what: WHY[p.role](k), cad: p.cad, exact: true, arp: false }));
     return { notes: best.notes.map((n) => Object.assign({}, n)), metas, plan: best.plan, LO, HI, sung: voice, picks: { form: 'sung', shape: 'sung', cell: best.cell, dens: 'sparse', reg: 'mid', peak: best.top % 12 } };
   }
+  /* ----- the live player -----
+     A line written bar by bar starts every phrase on beat 1 and never stops for breath. People do not play like that. These tables were
+     measured from 180 improvised guitar solos by six players: GuitarSet (Xi, Bittner, Pauwels, Ye and Bello, 2018, CC BY 4.0). They hold
+     no solos, only counts: where in the bar phrases start (st, in sixteenths), how long phrases and the silences between them last
+     (len and gap, in beats, from the shortest tenth to the longest), and which rhythm follows which from beat to beat (beat: a row for
+     each of the 16 ways to fill a beat, and one for the first beat of a phrase). iv holds how likely each jump is after the last one,
+     for jumps of -12 to 12 half steps. */
+  const AI_LIVE = {
+    rock: { st: [12,2,10,1,8,6,18,2,9,4,15,2,4,1,7,3], len: [1.3,2.2,2.8,4.0,5.2,6.2,8.4,10.7,14.8,33.5], gap: [0.1,0.5,0.8,0.8,1.0,1.2,1.6,1.9,2.1,2.8],
+      beat: ',21,10,10,10,28,,8,,3,3,,,,,5|,20,1,6,14,39,,3,1,6,1,1,1,2,,3|6,17,8,10,6,26,,,6,17,,,,2,,1|,24,,6,10,38,,4,2,3,,4,2,6,,2|3,11,3,1,33,30,,3,6,3,2,,1,2,,|2,15,2,5,16,46,1,2,2,3,,2,2,2,,|1,9,1,6,11,39,,6,1,11,,1,1,1,,11|2,14,2,6,6,42,,6,2,2,2,2,6,7,,2|9,10,5,4,29,13,,4,9,6,4,2,2,2,,2|4,15,13,2,21,18,,2,5,8,,1,4,2,,6|6,11,6,7,15,11,,1,1,10,12,6,1,3,,10|,16,3,3,14,11,3,3,1,6,,,3,14,8,12|,13,2,7,13,31,2,4,2,4,2,2,4,2,3,10|,12,,4,17,17,3,5,,2,5,7,4,4,5,14|1,4,1,1,5,8,5,1,1,10,,10,1,14,,38|1,6,2,,4,5,2,6,1,2,1,8,6,10,3,40|,12,4,2,37,13,1,2,5,2,4,1,12,1,3,1' },
+    funk: { st: [17,2,14,3,7,5,9,5,9,2,7,2,9,3,5,1], len: [1.2,2.0,2.5,3.2,4.7,5.8,6.7,9.8,14.2,23.9], gap: [0.2,0.5,0.8,1.0,1.0,1.2,1.4,1.8,2.2,2.7],
+      beat: ',18,6,20,7,20,3,3,,3,3,1,3,4,,7|,29,4,4,14,22,2,2,7,3,1,3,3,1,1,5|2,31,2,3,3,30,,1,5,7,,7,3,3,,3|,29,3,11,6,21,,4,2,3,2,4,,2,,13|5,7,3,4,15,39,1,4,1,3,1,3,3,4,,4|1,19,1,4,9,38,,3,,4,1,6,2,7,,5|6,21,3,3,4,17,,3,,1,3,17,1,14,,7|1,21,4,9,2,21,,5,1,5,,3,,9,,18|4,6,,7,7,13,,5,2,7,11,5,7,9,2,16|2,8,9,2,18,14,5,,2,4,6,6,9,4,4,6|2,7,2,4,8,25,,9,,6,9,6,2,2,5,13|1,10,9,3,13,8,8,4,2,2,8,11,,8,,12|,9,9,5,13,16,3,6,2,5,,3,14,5,2,8|7,2,1,3,15,9,9,10,1,1,14,3,,7,2,16|,3,1,1,2,14,4,7,1,7,4,8,1,7,,41|1,5,3,4,2,16,,10,1,2,4,8,3,6,7,29|,6,2,3,25,14,3,6,10,1,5,6,10,3,1,6' },
+    jazz: { st: [13,2,8,2,7,5,15,1,6,1,13,2,7,6,7,2], len: [1.2,2.2,3.0,4.2,5.5,7.0,7.9,9.9,13.2,20.6], gap: [0.2,0.6,0.8,1.0,1.1,1.3,1.6,2.0,2.5,3.0],
+      beat: ',38,5,3,11,26,6,3,,2,3,,,,2,|,50,1,2,10,23,2,4,1,2,,,1,2,,|2,25,14,2,5,29,5,5,2,5,3,,,2,,|6,42,1,,10,17,1,1,5,10,,,1,5,,|5,11,5,,28,31,3,5,1,2,3,,3,3,,|3,14,5,1,14,49,3,3,,2,1,,,3,1,|,12,12,,12,23,17,6,2,5,5,,,3,,3|4,18,,,8,32,3,29,,1,,,,1,3,|26,3,1,3,26,4,3,6,8,,5,,6,6,3,|11,6,6,,47,5,3,1,8,,,,6,,6,|11,4,8,,39,9,8,1,7,,7,,4,1,,|4,20,4,1,21,28,4,5,2,2,2,,2,2,1,|3,3,3,,46,4,3,1,10,,,,19,5,3,|12,3,5,,47,8,5,3,3,,2,,9,,2,|9,17,1,,17,11,13,1,9,,,,5,5,8,4|10,10,2,1,19,23,2,2,1,1,1,,10,1,9,9|,17,3,1,39,13,6,2,6,2,3,,5,1,2,' },
+    latin: { st: [12,2,8,2,11,5,16,3,9,1,12,2,8,1,10,1], len: [1.8,2.2,2.8,4.0,4.8,6.0,7.2,10.2,13.8,29.2], gap: [0.2,0.7,0.8,0.9,1.1,1.3,1.5,1.9,2.4,3.0],
+      beat: ',40,5,,11,30,,2,,4,2,,,,,5|,36,2,3,12,34,,,5,5,,,,1,,|8,23,2,2,13,26,,,4,18,,2,,,,|,33,,3,2,43,,2,2,7,2,2,,3,,2|6,15,5,3,37,24,,1,3,4,1,1,1,,,|3,21,1,5,17,45,,1,1,2,1,,1,1,,|1,23,1,16,10,35,,,1,9,,,1,,,|1,29,1,1,19,44,,,1,1,,,,,,|9,11,6,4,23,12,4,2,20,2,2,,4,2,,|6,10,14,3,30,21,,,3,5,,2,5,,,|1,20,15,1,16,14,,,1,11,15,5,,,,|1,15,15,1,16,19,,,15,2,,7,1,7,,|8,23,4,5,24,15,4,,4,5,,,4,4,,|10,6,1,5,32,39,,,1,1,,,,5,,|3,18,3,3,20,27,,1,3,4,15,1,1,1,,1|1,8,1,1,15,56,,,1,2,,,7,,6,|,11,3,3,42,19,2,2,5,3,2,1,4,1,,2' },
+    pop: { st: [13,1,5,2,8,7,7,5,7,4,10,8,7,7,6,2], len: [1.5,2.0,2.8,3.5,4.5,5.8,7.0,9.5,14.8,26.4], gap: [0.1,0.5,0.7,0.8,1.0,1.2,1.3,1.6,2.0,2.8],
+      beat: ',15,9,5,3,8,7,2,,8,18,6,7,3,7,3|,30,3,2,15,12,2,1,7,10,7,7,1,1,2,1|2,33,,4,3,12,2,2,7,10,1,14,2,3,,3|5,21,,7,1,14,,,3,6,8,21,3,5,,3|2,15,4,3,22,32,,3,1,6,,3,2,3,,3|3,17,1,3,8,44,1,3,,5,,5,1,6,,2|3,30,3,3,4,11,,,1,2,7,21,,6,,7|2,19,,,7,26,,2,4,3,1,16,,10,,8|4,11,4,2,4,8,,3,4,21,5,17,,3,6,7|4,8,5,2,7,10,1,1,3,30,9,11,3,1,1,5|4,15,7,3,3,4,,4,3,6,16,23,2,4,2,3|3,12,4,4,5,3,2,3,1,13,8,26,2,8,1,5|2,10,9,,8,19,,9,,12,3,12,,5,5,5|4,9,6,,6,5,7,2,2,1,12,19,4,8,5,10|,13,,5,3,13,4,,,5,3,8,2,9,13,20|2,10,4,1,3,4,,6,,7,3,6,2,3,5,44|,9,1,1,20,9,4,3,16,4,8,5,8,2,5,4' },
+  };
+  const AI_LIVE_IV = ['-32.-32.-45.-45.-45.-15.-45.-13.-4.-3.11.-4.15.0.8.8.-3.9.-11.5.4.2.-5.-15.-1','-51.-37.-37.-37.-37.-26.-23.-2.1.2.17.2.12.6.10.15.-1.0.-18.-18.-14.-26.-28.-37.-32','-40.-37.-37.-32.-30.-24.-24.-8.-1.9.18.10.13.8.14.-5.-11.-12.-24.-13.-24.-30.-29.-59.-46','-25.-37.-29.-31.-19.-14.-37.-7.-11.2.13.3.23.3.11.2.-10.-8.-29.-10.-29.-31.-34.-43.-28','-40.-45.-40.-25.-32.-13.-22.-1.1.1.15.8.11.10.15.10.-4.-9.-29.-23.-16.-45.-32.-40.-40','-26.-51.-32.-28.-28.-14.-21.0.1.15.6.4.10.5.16.10.2.-3.-32.-22.-19.-32.-51.-51.-51','-2.-18.-4.-9.1.4.-10.11.-9.7.12.4.14.1.7.2.-3.-6.-45.-32.-32.-45.-45.-45.-45'].map((r) => r.split('.').map((x) => +x / 10));
+  Object.values(AI_LIVE).forEach((t) => { t.B = t.beat.split('|').map((r) => r.split(',').map(Number)); });
+  const AI_LIVE_OF = { rock: 'rock', blues: 'rock', gilmour: 'rock', mayer: 'rock', country: 'rock', funk: 'funk', jazz: 'jazz', latin: 'latin', pop: 'pop', jpop: 'pop', '': 'pop' };
+  const aiIsLive = (o, text) => !!AI_LIVE_OF[o.style || ''] && !(!o.style || o.style === 'pop' ? aiVoiceOf(text, { o, g: 2, count: 4, blues: false, span: [{ steps: 16 }] }) : null);
+  const aiSpot = (s) => { const b = Math.floor(s / 4) + 1; return ['beat ' + b, 'just after beat ' + b, 'the \u201cand\u201d of ' + b, 'just before ' + (b === 4 ? 'the next bar' : 'beat ' + (b + 1))][s % 4]; };
+  function aiLive(X, seed, ctx) {
+    const o = X.o, tb = AI_LIVE[AI_LIVE_OF[o.style || '']], S0 = X.span[0].start, count = X.count, total = 16 * count;
+    if (!tb || X.g !== 2 || count < 2 || !X.span.every((b) => b.steps === 16)) return null;
+    const rnd = aiRng(seed), bpm = Math.max(40, songEff());
+    const from = (l) => { const u = rnd() * (l.length - 1), i = Math.floor(u); return l[i] + (l[Math.min(l.length - 1, i + 1)] - l[i]) * (u - i); };
+    const pick = (w) => { let t = 0; w.forEach((x) => { t += x; }); let u = rnd() * t; for (let i = 0; i < w.length; i++) { u -= w[i]; if (u < 0) return i; } return w.findIndex((x) => x > 0); };
+    const bits = (p) => (p & 1) + (p >> 1 & 1) + (p >> 2 & 1) + (p >> 3 & 1);
+    const dens = Math.max(0.35, 1 + (o.energy > 0 ? 0.45 * o.energy : 0.4 * o.energy) + (o.space < 0 ? 0.35 : o.space > 0 ? -0.35 : 0)), airy = o.space > 0 ? 1.7 : o.energy < 0 ? 1.25 : o.space < 0 || o.energy > 1 ? 0.6 : 1;
+    const fast = Math.min(1.2, Math.pow(112 / bpm, 1.6)) * ({ rock: 0.5, latin: 0.42, jazz: 0.8, funk: 0.66, pop: 0.8 })[AI_LIVE_OF[o.style || '']];   // rarer at a quick tempo; triplets in the recordings were counted here too
+    /* 1. the phrases: where each begins, where its last note falls */
+    const home = total - 16 + [0, 0, 2, 4, 6, 8][Math.floor(rnd() * 6)];
+    const ph = [];
+    let t = pick(tb.st.slice(0, 9));
+    for (let guard = 0; guard < 40; guard++) {
+      const L = o.qa ? 8 + rnd() * 10 : Math.max(5, Math.min(from(tb.len) * 4, count >= 8 ? 42 : 26));
+      let e = Math.round(t + L);
+      if (home - e < 13) { ph.push({ s: t, e: home }); break; }
+      const g0 = Math.max(3, (o.qa ? 1.6 : from(tb.gap)) * 4 * airy + 1), w = [];
+      for (let k = 0; k < 9; k++) { const s = Math.round(e + g0 - 3 + k); w.push(s > e + 2 && s <= home - 5 ? tb.st[s % 16] * ((s - ph0(ph, t)) % 4 === 0 ? 2 : 1) : 0); }
+      ph.push({ s: t, e });
+      if (!w.some((x) => x > 0)) { ph[ph.length - 1].e = home; break; }
+      t = Math.round(e + g0 - 3 + pick(w));
+    }
+    function ph0(l, x) { return l.length ? l[0].s : x; }
+    /* 2. the rhythm: beat by beat, each beat following from the last one; later phrases may open with the first one's rhythm */
+    const peakAt = total * (o.contour > 0 ? 0.88 : 0.62 + rnd() * 0.14);
+    const again = o.motif || X.blues ? 0.9 : 0.72;
+    ph.forEach((f, j) => {
+      const on = [];
+      let s = f.s, prev = 16;
+      if (j && ph[0].on.length >= 4 && (f.s - ph[0].s) % 2 === 0 && rnd() < again) {
+        const m = ph[0].on.map((x) => x - ph[0].s), n = Math.max(3, Math.min(m.length - 1, 3 + Math.floor(rnd() * 4)));
+        if (f.s + m[n - 1] < f.e - 1) { for (let i = 0; i < n; i++) on.push(f.s + m[i]); f.re = n; s = on[n - 1] + 1; prev = on.filter((x) => Math.floor(x / 4) === Math.floor(on[n - 1] / 4)).reduce((a, x) => a | 1 << x % 4, 0); if (s % 4 === 0) { /* the next beat is free */ } else s = s - s % 4 + 4; }
+      }
+      const opening = !f.re;
+      for (let b = s - s % 4; b <= f.e; b += 4) {
+        const w = tb.B[prev].map((x, p) => {
+          if (b === s - s % 4 && opening && (!(p >> s % 4 & 1) || p & (1 << s % 4) - 1)) return 0;
+          if (b + 4 > f.e && (!(p >> f.e % 4 & 1) || p >> f.e % 4 + 1)) return 0;
+          const near = 1 + 0.25 * Math.exp(-Math.pow((b - peakAt) / 14, 2));
+          return (x + 0.4) * Math.pow(dens * near * 1.12, bits(p) - 1.7) * (p & 10 ? fast : 1);
+        });
+        const p = pick(w);
+        if (p > 0) for (let q = 0; q < 4; q++) if (p >> q & 1 && !on.includes(b + q)) on.push(b + q);
+        prev = p < 0 ? 0 : p;
+      }
+      if (!on.includes(f.e)) on.push(f.e);
+      f.on = on.sort((a, b) => a - b);
+    });
+    const ev = [];
+    ph.forEach((f, j) => f.on.forEach((x, i) => {
+      const nx = i + 1 < f.on.length ? f.on[i + 1] : j + 1 < ph.length ? ph[j + 1].s : total, w = nx - x, end = i === f.on.length - 1;
+      let len = end ? (j === ph.length - 1 ? Math.min(total - x, 8 + Math.floor(rnd() * 5)) : Math.max(1, Math.min(w - 2, 2 + Math.floor(rnd() * 5)))) : w <= 2 ? w : w === 3 ? 2 + Math.floor(rnd() * 2) : Math.max(2, Math.round(w * (0.6 + rnd() * 0.4)));
+      ev.push({ step: x, len: Math.max(1, len), j, i, end });
+    }));
+    if (ev.length < 5 || ev.length > 40 * count) return null;
+    /* 3. the notes: the likeliest path through each phrase, pulled by the chords, one high point, and a way home */
+    const c = Math.max(57, Math.min(76, X.center0 - 3)), LO = Math.max(45, c - 12), HI = Math.min(87, c + 11);
+    const bar = (x) => Math.min(count - 1, Math.floor(x / 16)), tone = (p, k) => X.info[k].tones.includes(p % 12), ok = (p, k) => X.info[k].allowed.has(p % 12);
+    const rub = (p, k) => !tone(p, k) && X.info[k].tones.some((x) => (p - x + 120) % 12 === 1);
+    let pk = -1;
+    ev.forEach((n, i) => { const v = (x) => Math.min(ev[x].len, 5) * 2 - Math.abs(ev[x].step - peakAt) * 0.55; if (!(i === ev.length - 1) && (pk < 0 || v(i) > v(pk))) pk = i; });
+    let top = HI;
+    while (top > LO + 9 && !tone(top, bar(ev[pk].step))) top--;
+    if (rnd() < 0.5) { let q = top - 1; while (q > top - 5 && !tone(q, bar(ev[pk].step))) q--; if (q > LO + 9 && tone(q, bar(ev[pk].step))) top = q; }
+    const chrom = o.approach || ['jazz', 'blues', 'country', 'funk', 'mayer'].includes(o.style);
+    const cls = (d) => (d <= -5 ? 0 : d <= -3 ? 1 : d < 0 ? 2 : d === 0 ? 3 : d <= 2 ? 4 : d <= 4 ? 5 : 6);
+    const gum = () => -Math.log(-Math.log(rnd() * 0.9998 + 0.0001));   // drawn like a player's choice: the likely jump mostly, a rarer one now and then
+    const lift = ph.map(() => (rnd() - 0.5) * 0.24), low = 0.28 + rnd() * 0.14;
+    const aim = (n) => { const x = n.step, f = ph[n.j], u = f.e > f.s ? (x - f.s) / (f.e - f.s) : 0.5; const base = x <= ev[pk].step ? low + (0.86 - low) * Math.pow(x / Math.max(1, ev[pk].step), 1.5) : 0.86 - 0.52 * (x - ev[pk].step) / Math.max(1, total - ev[pk].step); return LO + (base + 0.13 * Math.sin(Math.PI * u) - 0.05 + lift[n.j]) * (top - LO); };
+    let last = null, lastC = 3;
+    const NP = HI - LO + 1, first = [];
+    for (let j = 0; j < ph.length; j++) {
+      const E = ev.filter((n) => n.j === j), f = ph[j];
+      let S = null; const back = [];
+      for (let i = 0; i < E.length; i++) {
+        const n = E[i], k = bar(n.step), strong = n.step % 8 === 0 || n.len >= 6, T = new Float64Array(NP * 7).fill(-1e9), B = new Int16Array(NP * 7).fill(-1), fin = j === ph.length - 1 && i === E.length - 1, isPk = n === ev[pk];
+        n.g = Array.from({ length: 25 }, () => gum() * 0.85);
+        for (let a = 0; a < NP; a++) {
+          const p = LO + a;
+          if (isPk ? p !== top : p >= top) continue;
+          const tn = tone(p, k), al = tn || ok(p, k);
+          let v = rnd() * 0.5;
+          if (!al) { if (!chrom || n.len > 2 || strong || i === E.length - 1 || rnd() < 0.5) continue; v -= 1.6; }
+          const lean = !tn && strong;   // a scale tone leaning on a strong beat: short, and it steps into a chord tone
+          if (!tn && (fin || (lean && (n.len > 2 || i === E.length - 1)) || (rub(p, k) && n.len >= 4))) continue;
+          if (tn) v += strong ? 0.5 : n.step % 4 === 0 ? 0.35 : 0.1;
+          if (n.end) v += tn ? 0.9 : -0.3;
+          if (fin) v += p % 12 === X.key ? (o.contour > 0 ? -1 : 1.8) : p % 12 === X.info[k].root ? 0.7 : 0;
+          v -= Math.pow((p - aim(n)) / 5, 2) * 0.5;
+          const jump = i ? n.g : null;
+          const go = (q, qc, sc, id, inside) => {
+            const d = p - q, ad = Math.abs(d);
+            if (ad === 6 || ad === 10 || ad === 11 || (ad > 9 && ad !== 12)) return;
+            if ((qc === 0 && d < 0) || (qc === 6 && d > 0)) return;
+            const pn = i ? E[i - 1] : last && last.n;
+            if (pn && !tone(q, bar(pn.step)) && ((!ok(q, bar(pn.step)) && (ad > 1 || !tn)) || (inside && pn.step % 8 === 0 && (ad > 2 || !tone(p, bar(pn.step)))))) return;
+            let w = sc + (inside ? AI_LIVE_IV[qc][d + 12] + jump[d + 12] : -0.07 * ad);
+            if (d === 0 && qc === 3) w -= 1.1;
+            if (inside && n.step - E[i - 1].step === 1 && ad > 4) w -= 1.6;   // a wide jump inside a quick pair is awkward on a guitar
+            if (f.re && i && i < f.re && first[i] !== undefined) w += d === first[i] ? 2.6 : Math.sign(d) === Math.sign(first[i]) ? 0.9 : -0.6;
+            const c2 = cls(d), z = a * 7 + c2;
+            if (w + v > T[z]) { T[z] = w + v; B[z] = id; }
+          };
+          if (!i) { if (last) go(last.p, lastC, 0, -2, false); else { T[a * 7 + 3] = v; B[a * 7 + 3] = -2; } }
+          else for (let z = 0; z < S.length; z++) if (S[z] > -1e8) go(LO + Math.floor(z / 7), z % 7, S[z], z, true);
+        }
+        back.push(B); S = T;
+      }
+      let z = -1; for (let q = 0; q < S.length; q++) if (S[q] > -1e8 && (z < 0 || S[q] > S[z])) z = q;
+      if (z < 0) return null;
+      lastC = z % 7;
+      for (let i = E.length - 1; i >= 0; i--) { E[i].midi = LO + Math.floor(z / 7); z = back[i][z]; }
+      if (!j) E.forEach((n, i) => { if (i) first[i] = n.midi - E[i - 1].midi; });
+      last = { p: E[E.length - 1].midi, n: E[E.length - 1] };
+    }
+    const notes = ev.map((n) => {
+      const k = bar(n.step), stop = (k + 1) * 16; let len = n.len;
+      if (n.step + len > stop && (k === count - 1 || !tone(n.midi, k + 1))) len = stop - n.step;   // held over the bar line only if it belongs to the next chord
+      return { step: S0 + n.step, len, midi: n.midi, v: 0.8, bar: k };
+    });
+    if (aiCheck(notes, Object.assign({}, ctx, { LO, HI, tie: true })).length) return null;
+    /* what happened, bar by bar */
+    const bl = (x) => { const q = Math.round(x / 8) / 2; return q <= 0.5 ? 'half a bar' : q === 1 ? 'about a bar' : 'about ' + String(q).replace('.5', '\u00bd').replace(/^0/, '') + ' bars'; };
+    const metas = X.span.map((b, k) => {
+      const js = ph.map((f, j) => j).filter((j) => bar(ph[j].s) === k), has = ev.some((n) => bar(n.step) === k), hi = bar(ev[pk].step) === k, end = k === count - 1;
+      const what = js.map((j) => (j ? 'a new phrase' : 'the first phrase') + ` starts on ${aiSpot(ph[j].s % 16)} and lasts ${bl(ph[j].e - ph[j].s + 2)}` + (ph[j].re ? ', opening with the rhythm of the first one' : j && ph[j].s - ph[j - 1].e >= 8 ? ', after a real breath' : ''));
+      if (!what.length) what.push('the phrase from the last bar runs on over the bar line');
+      if (hi) what.push('the highest note of the whole line is here');
+      return { role: !has ? 'rest' : end ? 'E' : hi ? 'K' : js.length && ph[js[0]].re ? 'V' : js.includes(0) ? 'A' : 'C', what: what.join('; '), cad: end ? (o.contour > 0 ? 'half' : 'full') : null, exact: !has, arp: false };
+    });
+    const quiet = 1 - notes.reduce((a, n) => a + n.len, 0) / total, iv = notes.slice(1).map((n, i) => Math.abs(n.midi - notes[i].midi)), st = iv.filter((d) => d > 0 && d <= 2).length / iv.length;
+    const score = (quiet > 0.12 && quiet < 0.42 ? 1 : 0) + (st > 0.38 && st < 0.8 ? 0.8 : 0) + (ph.some((f) => f.re) ? 0.8 : 0) + (ph.length >= Math.max(2, count / 3) ? 0.6 : 0) + (ph.some((f) => f.s % 16) ? 0.4 : 0) - 1.5 * Math.max(0, iv.filter((d) => d === 0).length / iv.length - 0.22) * 5 + (notes[notes.length - 1].midi % 12 === X.key ? 0.3 : 0) + (ev[pk].len >= 3 ? 0.4 : 0);
+    return { notes, metas, plan: metas.map((m) => ({ role: m.role, cad: m.cad })), LO, HI, live: true, score, picks: { form: 'live', shape: 'live' + ph.length, cell: 'live' + (ph[0].on.map((x) => x - ph[0].s).slice(0, 5).join('')), dens: 'live', reg: 'mid', peak: top % 12 } };
+  }
   /* ----- joining the bars: for every other way of writing -----
      A line written bar by bar can sound like bars. Good players carry it over the bar line (David Bruce, "How to write a great
      melody over chords"): a suspension holds a note of the last chord into the new one, then steps to where it belongs; a leaning
@@ -8153,6 +8334,40 @@
     }
     return notes;
   }
+  /* ----- the summit -----
+     A line that touches its highest note early has nowhere left to go. In R&B the last climb comes just before home: the long note of
+     that bar goes above everything so far, rings, and then the line tumbles down to where the last bar starts. */
+  function aiSummit(list, X, ctx) {
+    const n = X.span.length, g = X.g;
+    if (n < 3 || !AI_SOUL[X.o.style]) return list;
+    const k = Math.min(n - 2, Math.round((n - 1) * 0.66)), b = X.span[k], inf = X.info[k], notes = list.slice().sort((p, q) => p.step - q.step);
+    const inB = (x) => x.step >= b.start && x.step < b.start + b.steps;
+    const rest = Math.max.apply(null, notes.map((x) => x.midi)), here = notes.filter((x) => x.midi === rest);
+    if (here.length === 1 && inB(here[0]) && here[0].len >= 2 * g) return list;   // already so
+    const ok = (m) => inf.allowed.has(m % 12), tone = (m) => inf.tones.includes(m % 12);
+    const tries = notes.map((x, j) => j).filter((j) => inB(notes[j]) && notes[j].len >= g).sort((x, y) => notes[y].len - notes[x].len || y - x);   // the longest note first
+    for (const i of tries) {
+    const N = notes[i], p = notes[i - 1], q = notes[i + 1];
+    let best = null;
+    for (let t = rest + 5; t > rest; t--) {
+      if (!tone(t) || t > ctx.HI + 7 || t > 86 || (p && t - p.midi > 7)) continue;
+      const falls = [[]];
+      for (let x = t - 1; x >= t - 7; x--) if (ok(x)) { falls.push([x]); for (let y = x - 1; y >= x - 7; y--) if (ok(y)) falls.push([x, y]); }
+      falls.forEach((f) => {
+        const unit = N.len >= 4 * g ? g : Math.max(1, g / 2), hold = N.len - f.length * unit;
+        if (hold < Math.min(N.len, 2 * g) || !Number.isInteger(unit)) return;
+        const add = [Object.assign({}, N, { midi: t, len: hold, top: 1 })].concat(f.map((m, j) => ({ step: N.step + hold + j * unit, len: unit, midi: m, v: 0.7, bar: N.bar })));
+        const next = notes.slice(0, i).concat(add, notes.slice(i + 1)).map((x) => Object.assign({}, x));
+        if (aiCheck(next, Object.assign({}, ctx, { HI: Math.max(ctx.HI, t) })).length) return;
+        const path = [t].concat(f, q ? [q.midi] : []), iv = path.slice(1).map((m, j) => path[j] - m);
+        const s = (t - rest) * 0.8 - Math.max.apply(null, iv.concat([0])) * 0.5 - iv.filter((d) => d <= 0).length * 2 + f.filter(tone).length * 0.6 + (f.length ? 0.5 : 0);
+        if (!best || s > best.s) best = { s, next };
+      });
+    }
+    if (best) return best.next;
+    }
+    return list;
+  }
   /* ----- loud and soft -----
      A line played at one volume sounds typed in. Here it swells toward its highest note and falls away after it; long notes and
      beats get weight; pull-offs, quick notes and repeats are lighter; and each phrase ends softer than it began. */
@@ -8236,7 +8451,8 @@
       const n = notes[i], bi = barOf(n), inf = ctx.info[bi], pc = n.midi % 12;
       const b = ctx.span[bi];
       if (n.midi < ctx.LO - 2 || n.midi > ctx.HI + 2) issues.push({ i, code: 'range', msg: 'outside the range' });
-      if (n.step + n.len > b.start + b.steps || n.len < 1) issues.push({ i, code: 'bar', msg: 'runs past its bar' });
+      const over = n.step + n.len > b.start + b.steps, nb = ctx.span[bi + 1];
+      if (n.len < 1 || (over && !(ctx.tie && nb && n.step + n.len <= nb.start + nb.steps && ctx.info[bi + 1].tones.includes(pc)))) issues.push({ i, code: 'bar', msg: 'runs past its bar' });
       if (i && notes[i - 1].step === n.step) issues.push({ i, code: 'overlap', msg: 'two notes at once in a melody' });
       const onBeat = (n.step - b.start) % (2 * ctx.g) === 0 && (n.step - b.start) % (4 * ctx.g) === 0;
       if ((onBeat || n.len >= 3 * ctx.g) && !inf.tones.includes(pc) && !isBlue(n.midi)) {
@@ -8358,14 +8574,14 @@
   const AI_TECH_W = {
     _: { bend: 0.35, rel: 0.2, vib: 0.75, slide: 0.45, leg: 0.6, harm: 0.15, pm: 0, ghost: 0, pinch: 0, tap: 0.12, ds: 0.1, curl: 0.15, multi: 0 },
     blues: { bend: 1, rel: 0.6, vib: 1, slide: 0.45, leg: 0.6, harm: 0, wide: 1, curl: 0.8, ds: 0.2 },
-    rock: { bend: 0.9, rel: 0.45, vib: 1, slide: 0.4, leg: 0.7, harm: 0.05, pm: 0.35, pinch: 0.3, wide: 1 },
+    rock: { bend: 0.9, rel: 0.45, vib: 1, slide: 0.4, leg: 0.7, harm: 0.05, pm: 0.35, pinch: 0.3, wide: 1, ds: 0.35 },
     metal: { bend: 0.55, rel: 0.3, vib: 0.9, slide: 0.3, leg: 1, harm: 0.05, pm: 0.9, pinch: 0.55, wide: 1 },
     country: { bend: 0.85, rel: 0.55, vib: 0.3, slide: 0.6, leg: 0.8, harm: 0.1 },
-    funk: { bend: 0.15, rel: 0.05, vib: 0.15, slide: 0.35, leg: 0.3, harm: 0, ghost: 0.7 },
-    jazz: { bend: 0, rel: 0, vib: 0.3, slide: 0.7, leg: 0.55, harm: 0.05 },
+    funk: { bend: 0.15, rel: 0.05, vib: 0.15, slide: 0.35, leg: 0.3, harm: 0, ghost: 0.7, ds: 0.3 },
+    jazz: { bend: 0, rel: 0, vib: 0.3, slide: 0.7, leg: 0.55, harm: 0.05, ds: 0.12 },
     latin: { bend: 0.1, rel: 0, vib: 0.5, slide: 0.6, leg: 0.7, harm: 0.1 },
     neosoul: { bend: 0.3, rel: 0.2, vib: 0.5, slide: 0.8, leg: 0.7, harm: 0.2 },
-    pop: { bend: 0.35, rel: 0.2, vib: 0.7, slide: 0.45, leg: 0.6, harm: 0.15 },
+    pop: { bend: 0.35, rel: 0.2, vib: 0.7, slide: 0.45, leg: 0.6, harm: 0.15, ds: 0.2 },
     jpop: { bend: 0.3, rel: 0.15, vib: 0.7, slide: 0.5, leg: 0.6, harm: 0.25 },
     lukthung: { bend: 0.45, rel: 0.35, vib: 1, slide: 1, leg: 0.6, harm: 0.05, wide: 1 },
     morlam: { bend: 0.3, rel: 0.2, vib: 0.8, slide: 0.8, leg: 0.8, harm: 0 },
@@ -8723,7 +8939,7 @@
         + (r.scaleName ? `<p class="imai-prog"><b>Scale: ${esc(r.scaleName)}.</b> Why: ${esc(r.scaleWhy)}.${r.scaleSrc ? ` <span class="imai-srcs">From: <a href="${r.scaleSrc[1]}" target="_blank" rel="noopener">${esc(r.scaleSrc[0])}</a></span>` : ''}</p>` : '')
         + (AI.scaleNote ? `<p class="imai-prog">${esc(AI.scaleNote)}</p>` : '')
         + (() => { const u = r.used || {}; const parts = [['bend', 'bend', 'bends'], ['rel', 'release', 'releases'], ['vib', 'vibrato', 'vibratos'], ['slide', 'slide', 'slides'], ['ham', 'hammer-on', 'hammer-ons'], ['pull', 'pull-off', 'pull-offs'], ['harm', 'harmonic', 'harmonics'], ['tap', 'tapped note', 'tapped notes'], ['curl', 'curl', 'curls'], ['ds', 'double-stop', 'double-stops'], ['perc', 'body tap', 'body taps'], ['rnb', 'R&B vocal run', 'R&B vocal runs'], ['picado', 'picado run', 'picado runs'], ['flow', 'rap flow', 'rap flows'], ['leap', 'vocal leap', 'vocal leaps'], ['bs', 'thumb bass line', 'thumb bass lines'], ['pm', 'palm mute', 'palm mutes'], ['ghost', 'ghost note', 'ghost notes']].filter(([k]) => u[k]).map(([k, a, b]) => u[k] + ' ' + (u[k] === 1 ? a : b)); const snd = r.inst ? SAMPLED[r.inst] || 'Synth' : null; return (parts.length || snd) ? `<p class="imai-prog"><b>Guitar techniques:</b> ${parts.length ? esc(parts.join(', ')) + ', marked on the roll and in the tab' : r.techLvl ? 'none this time (the line has few held notes)' : 'off'}.${snd ? ` <b>Sound:</b> ${esc(snd)}, the usual sound for this style (change it under the track).` : ''}</p>` : ''; })()
-        + (r.formName ? `<p class="imai-prog"><b>Shape of the idea:</b> ${esc(r.formName)}.${r.hookName ? ' <b>The hook:</b> ' + esc(r.hookName) + '.' : ''}</p>` : '')
+        + (r.formName ? `<p class="imai-prog"><b>Shape of the idea:</b> ${esc(r.formName)}.${/180 improvised/.test(r.formName) ? ' <span class="imai-srcs">From: <a href="https://zenodo.org/records/3371780" target="_blank" rel="noopener">GuitarSet</a> (CC BY 4.0)</span>' : ''}${r.hookName ? ' <b>The hook:</b> ' + esc(r.hookName) + '.' : ''}</p>` : '')
         + (AI.chordExpl ? `<p class="imai-prog"><b>Why these chords:</b> ${esc(AI.chordExpl)}.</p>` : '')
         + `<ol class="imai-bars">${r.expl.map((x) => `<li><span>Bar ${x.bar + 1} \u00b7 ${esc(x.chord)}</span>${esc(x.text)}</li>`).join('')}</ol>`
         + `<details class="imai-teach"><summary>Teach me the ideas behind it</summary><ul>${r.tips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${r.techTips && r.techTips.length ? `<p><b>Playing the techniques</b></p><ul>${r.techTips.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="imai-srcs">From: ${AI_TECH_SRC.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(' \u00b7 ')}</p>` : ''}<p>Words you can use: slow, fast, sad, happy, high, low, dreamy, dark, mysterious, bittersweet, Spanish, Japanese, rising, falling, blues, jazz, rock, country, funk, pop, question and answer, repeat the riff, lots of space, approach notes, build to a peak, 2 bars, from bar 5, start on Am, end on C, in E minor, with bends, vibrato, slides, legato, harmonics, pinch harmonics, palm mutes, ghost notes, expressive, no techniques. Name a scale to use it: Dorian, Phrygian, Lydian, Mixolydian, natural or harmonic or melodic minor, major or minor pentatonic, blues scale, Phrygian dominant, double harmonic, Hungarian minor, Hirajoshi.</p>`
@@ -8754,7 +8970,10 @@
       }
     }
     if (w.own) AI.chords = 'own';
-    if (AI_SOUL[o0.style] && IM.grid === 2) { imSetGrid(4); IM.len = Math.min(8, (IM.len || 1) * 2); }   // R&B lives between the eighths
+    if ((AI_SOUL[o0.style] || aiIsLive(o0, AI.text)) && IM.grid === 2) { imSetGrid(4); IM.len = Math.min(8, (IM.len || 1) * 2); }   // people play between the eighths
+    if (/straight/i.test(AI.text)) { IM.swing = 0; IM.swingAuto = false; }
+    else if (/swing|swung|shuffle/i.test(AI.text) || o0.style === 'jazz' || o0.style === 'blues') { if (!IM.swing) { IM.swing = IM_SWING; IM.swingAuto = true; } }
+    else if (IM.swingAuto) { IM.swing = 0; IM.swingAuto = false; }
     // the scale: one you named, one for your words, or one that fits the chords
     const prng = aiRng(AI.seed * 31 + 7);
     let pk = aiPickScale(AI.text, o0, IM.key, imBars(), { hist: AI.hist, again: !!again, rnd: prng, own: AI.chords === 'own', minor: w.minor });
@@ -8856,6 +9075,7 @@
     $('imScale').innerHTML = options(IM_SCALES.map((s) => [s[0], s[0]]), IM.scale);
     $('imBacking').innerHTML = options(bk, IM.backing);
     seg('imGrid', 'imgrid', [['2', '8ths'], ['4', '16ths']], String(IM.grid));
+    seg('imFeel', 'imfeel', [['0', 'Straight'], ['1', 'Swing']], IM.swing ? '1' : '0');
     seg('imStyle', 'imstyle', [['strum', 'Strum'], ['hold', 'Pad']].concat(IM.backing === 'mine' ? [['mine', 'My pattern']] : []).concat([['off', 'Off']]), IM.style === 'mine' && IM.backing !== 'mine' ? 'strum' : IM.style);
     const mb = $('imMine');
     if (mb) { mb.hidden = !P.slots.length; mb.setAttribute('aria-pressed', String(IM.backing === 'mine')); }
@@ -11014,6 +11234,7 @@
     if (Array.isArray(cfg.tracks) && cfg.tracks.length) { IM.tracks = imTracksFrom(cfg.tracks); IM.cur = 0; }
     else { imMelodyTrack(); IM.notes = (cfg.notes || []).map((n) => Object.assign({}, n)); }
     if (cfg.grid === 4) IM.grid = 4; else IM.grid = 2;
+    IM.swing = cfg.swing ? IM_SWING : 0;
     IM.sel = -1;
     IM.selIds = new Set();
     IM.cursor = 0;
@@ -11046,6 +11267,7 @@
     if (sg) {
       const k = sg.getAttribute('data-seg'), v = sg.getAttribute('data-v');
       if (k === 'imgrid' && +v !== IM.grid) imSetGrid(+v);
+      if (k === 'imfeel') { IM.swing = v === '1' ? IM_SWING : 0; IM.swingAuto = false; }
       if (k === 'imstyle') IM.style = v;
       if (k === 'imlen') IM.len = +v;
       imSave(); renderImprov();
@@ -11079,7 +11301,7 @@
       try { list = JSON.parse(localStorage.getItem('fretboard-solos') || '[]'); } catch (err) {}
       const name = (IM.name || '').trim() || 'My melody ' + (list.length + 1);
       list = list.filter((s) => s.name !== name);
-      list.push({ name, key: IM.key, scale: IM.scale, backing: IM.backing, seventh: IM.seventh, style: IM.style, grid: IM.grid, bpm: IM.bpm, reps: IM.reps, chromatic: IM.chromatic, notes: IM.notes, tracks: imTracksOut() });
+      list.push({ name, key: IM.key, scale: IM.scale, backing: IM.backing, seventh: IM.seventh, style: IM.style, grid: IM.grid, swing: IM.swing || 0, bpm: IM.bpm, reps: IM.reps, chromatic: IM.chromatic, notes: IM.notes, tracks: imTracksOut() });
       try { localStorage.setItem('fretboard-solos', JSON.stringify(list.slice(-30))); } catch (err) {} try { progDirty(); } catch (err) {}
       IM.name = name; renderImSaved(); flash('Saved \u201c' + name + '\u201d');
       return true;
@@ -11674,12 +11896,12 @@
       bars.forEach((b) => {
         const slot = { name: b.name, tones: b.tones, beats: b.beats, frets: b.frets, bass: b.bass };
         const plan = slotPlan(slot, IM.style === 'mine' ? (b.style || P.style) : IM.style === 'hold' ? 'hold' : 'strum', bs, beat);
-        plan.notes.forEach((n) => { const t = songAc + (b.start - from) * stepDur + n.t; if (t >= songAc - 0.01) pluckAt(n.midi, t, n.dur, { vol: n.vol * 0.5, sustain: true, dest: IREC.out, cut: n.cut }); });
+        plan.notes.forEach((n) => { const t = songAc + (b.start - imSw(from)) * stepDur + imSwT(n.t, bs, imBackSty(b)); if (t >= songAc - 0.01) pluckAt(n.midi, t, n.dur, { vol: n.vol * 0.5, sustain: true, dest: IREC.out, cut: n.cut }); });
         beat += b.beats;
       });
       IM.tracks.forEach((tr, ti) => {
         if (ti === IM.cur || tr.mute) return;
-        tr.notes.forEach((n) => { const t = songAc + (n.step - from) * stepDur; if (t >= songAc - 0.01 && n.step < (IREC.endStep || Infinity)) imVoice(tr.kind, n.midi, t, Math.max(0.25, n.len * stepDur + 0.15), (n.v || 0.8) * (tr.vol === undefined ? 1 : tr.vol) * 0.8, IREC.out, { inst: tr.inst }); });
+        tr.notes.forEach((n) => { const t = songAc + (imSw(n.step) - imSw(from)) * stepDur; if (t >= songAc - 0.01 && n.step < (IREC.endStep || Infinity)) imVoice(tr.kind, n.midi, t, Math.max(0.25, n.len * stepDur + 0.15), (n.v || 0.8) * (tr.vol === undefined ? 1 : tr.vol) * 0.8, IREC.out, { inst: tr.inst }); });
       });
       keepListening = false;
     }
@@ -11735,7 +11957,7 @@
     raw.forEach((n) => {
       if (n.midi > 88 || n.midi < 38) return;
       const t0 = IREC.mcAt + n.t0 - 0.012 - IREC.songMc, t1 = IREC.mcAt + n.t1 - IREC.songMc;
-      const step = IREC.from + Math.round(t0 / IREC.stepDur);
+      const step = Math.round(imUnSw(imSw(IREC.from) + t0 / IREC.stepDur));
       if (step < IREC.from || step >= IREC.endStep) return;
       const len = Math.max(1, Math.round((t1 - t0) / IREC.stepDur));
       const prev = out[out.length - 1];

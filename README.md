@@ -43,4 +43,5 @@ Optional:
 ## Credits
 
 Electric guitar sounds (clean, jazz, overdrive, distortion, muted): notes from Karoryfer Samples (Black And Green Guitars, Shinyguitar, Emilyguitar), CC0, played through a modelled amp.
+Improviser timing and note choices: counts measured from the 180 improvised solos in GuitarSet (Q. Xi, R. Bittner, J. Pauwels, X. Ye, J. P. Bello, ISMIR 2018), CC BY 4.0, https://zenodo.org/records/3371780. The site contains the counts only, no solos.
 Acoustic guitar sounds: Musyng Kite soundfont, licensed CC BY-SA 3.0, prepared as MIDI.js soundfonts by Benjamin Gleitzman (github.com/gleitz/midi-js-soundfonts, MIT).
