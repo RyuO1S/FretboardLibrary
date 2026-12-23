@@ -42,4 +42,5 @@ Optional:
 
 ## Credits
 
-Guitar sounds: Musyng Kite soundfont, licensed CC BY-SA 3.0, prepared as MIDI.js soundfonts by Benjamin Gleitzman (github.com/gleitz/midi-js-soundfonts, MIT).
+Electric guitar sounds (clean, jazz, overdrive, distortion, muted): notes from Karoryfer Samples (Black And Green Guitars, Shinyguitar, Emilyguitar), CC0, played through a modelled amp.
+Acoustic guitar sounds: Musyng Kite soundfont, licensed CC BY-SA 3.0, prepared as MIDI.js soundfonts by Benjamin Gleitzman (github.com/gleitz/midi-js-soundfonts, MIT).
