@@ -2,8 +2,8 @@
    The page itself is fetched fresh when there is a connection (so updates arrive at once) and kept for when there is none;
    guitar sounds and icons are kept once loaded (they never change); fonts and the sign-in library are refreshed in the background.
    Sign-in and saving (supabase.co) always go to the network. */
-const CORE = 'fbl-core-v2', EXT = 'fbl-ext-v1';
-const PRECACHE = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'snd/steel.json', 'snd/steel.mp3'];
+const CORE = 'fbl-core-v5', EXT = 'fbl-ext-v1';
+const PRECACHE = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'snd/steel.json?v=2', 'snd/steel.mp3?v=2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CORE).then((c) => Promise.all(PRECACHE.map((u) => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
